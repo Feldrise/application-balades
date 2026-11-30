@@ -132,6 +132,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                                 maxLength: 100,
                                 decoration: const InputDecoration(labelText: 'Nom du bénéficiaire (facultatif)'),
                               ),
+                              const SizedBox(height: 12),
                               TextFormField(
                                 key: const Key('offer-message'),
                                 controller: _message,
@@ -139,6 +140,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                                 maxLines: 3,
                                 decoration: const InputDecoration(labelText: 'Message imprimé sur le bon (facultatif)'),
                               ),
+                              const SizedBox(height: 12),
                               TextFormField(
                                 key: const Key('offer-reason'),
                                 controller: _reason,
