@@ -15,6 +15,12 @@ String adminReservationErrorMessage(Object error) {
       return 'Cette réservation est annulée : remettez-la d\'abord en attente ou confirmée.';
     case 'invalid_price':
       return 'Ce tarif n\'existe pas pour cette balade.';
+    case 'gift_voucher_expired':
+      return 'Ce bon est expiré : il ne peut plus être recrédité. Arrangez-vous directement avec la personne.';
+    case 'gift_voucher_cancelled':
+      return 'Ce bon est annulé : il ne peut plus être recrédité. Arrangez-vous directement avec la personne.';
+    case 'recredit_exceeds_net_amount':
+      return 'Le recrédit dépasse ce qui reste de cette utilisation du bon.';
     default:
       return error.message;
   }

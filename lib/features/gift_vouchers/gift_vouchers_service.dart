@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:balade/core/constants.dart';
+import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -41,6 +42,134 @@ class GiftVoucherBalance {
 
   /// active, expired, exhausted or cancelled.
   final String status;
+}
+
+/// What the signed-in account can do with the gift vouchers.
+class GiftVoucherAccess {
+  const GiftVoucherAccess({this.manage = false, this.offer = false});
+
+  factory GiftVoucherAccess.fromJson(Map<String, Object?> json) => GiftVoucherAccess(manage: json['manage'] == true, offer: json['offer'] == true);
+
+  /// Sees and cancels vouchers: an admin managing the payments all of them, a collector, current or former, his own.
+  final bool manage;
+
+  /// Offers vouchers: an admin managing the payments, or the current collector.
+  final bool offer;
+}
+
+/// A use of a gift voucher, as its collector sees it.
+class ManagedGiftVoucherUse {
+  const ManagedGiftVoucherUse({
+    required this.id,
+    required this.createdAt,
+    required this.reservationId,
+    required this.rambleTitle,
+    required this.rambleDate,
+    required this.guideName,
+    required this.amount,
+    required this.recreditedAmount,
+    required this.netAmount,
+  });
+
+  factory ManagedGiftVoucherUse.fromJson(Map<String, Object?> json) => ManagedGiftVoucherUse(
+    id: (json['id']! as num).toInt(),
+    createdAt: DateTime.parse(json['created_at']! as String),
+    reservationId: (json['reservation_id']! as num).toInt(),
+    rambleTitle: (json['ramble_title'] as String?) ?? '',
+    rambleDate: json['ramble_date'] == null ? null : DateTime.parse(json['ramble_date']! as String),
+    guideName: (json['guide_name'] as String?) ?? '',
+    amount: (json['amount']! as num).toInt(),
+    recreditedAmount: (json['recredited_amount'] as num?)?.toInt() ?? 0,
+    netAmount: (json['net_amount']! as num).toInt(),
+  );
+
+  final int id;
+  final DateTime createdAt;
+  final int reservationId;
+  final String rambleTitle;
+  final DateTime? rambleDate;
+
+  /// The guide the use is owed to: the paying guide of the balade when the voucher was used.
+  final String guideName;
+
+  /// Amounts in cents: taken from the voucher, given back to it since, and kept.
+  final int amount;
+  final int recreditedAmount;
+  final int netAmount;
+}
+
+/// A gift voucher as its collector sees it.
+class ManagedGiftVoucher {
+  const ManagedGiftVoucher({
+    required this.id,
+    required this.code,
+    required this.kind,
+    required this.initialAmount,
+    required this.balance,
+    required this.issuedAt,
+    required this.expiresAt,
+    required this.status,
+    this.cancellationReason,
+    this.buyerName,
+    this.buyerEmail,
+    this.recipientEmail,
+    this.internalReason,
+    this.beneficiaryName,
+    this.message,
+    this.uses = const [],
+  });
+
+  factory ManagedGiftVoucher.fromJson(Map<String, Object?> json) => ManagedGiftVoucher(
+    id: (json['id']! as num).toInt(),
+    code: json['code']! as String,
+    kind: json['kind']! as String,
+    initialAmount: (json['initial_amount']! as num).toInt(),
+    balance: (json['balance']! as num).toInt(),
+    issuedAt: DateTime.parse(json['issued_at']! as String),
+    expiresAt: DateTime.parse(json['expires_at']! as String),
+    status: json['status']! as String,
+    cancellationReason: json['cancellation_reason'] as String?,
+    buyerName: json['buyer_name'] as String?,
+    buyerEmail: json['buyer_email'] as String?,
+    recipientEmail: json['recipient_email'] as String?,
+    internalReason: json['internal_reason'] as String?,
+    beneficiaryName: json['beneficiary_name'] as String?,
+    message: json['message'] as String?,
+    uses: [for (final use in (json['uses'] as List?) ?? const []) ManagedGiftVoucherUse.fromJson(use as Map<String, Object?>)],
+  );
+
+  final int id;
+
+  /// The code, in groups separated by dashes.
+  final String code;
+
+  /// purchased or offered.
+  final String kind;
+
+  /// Amounts in cents.
+  final int initialAmount;
+  final int balance;
+  final DateTime issuedAt;
+  final DateTime expiresAt;
+
+  /// active, expired, exhausted or cancelled.
+  final String status;
+  final String? cancellationReason;
+
+  /// The buyer of a purchased voucher.
+  final String? buyerName;
+  final String? buyerEmail;
+
+  /// The recipient of an offered voucher, and why it was offered.
+  final String? recipientEmail;
+  final String? internalReason;
+
+  final String? beneficiaryName;
+  final String? message;
+  final List<ManagedGiftVoucherUse> uses;
+
+  /// The buyer's email of a purchased voucher, the recipient's of an offered one.
+  String? get email => kind == 'offered' ? recipientEmail : buyerEmail;
 }
 
 /// The gift vouchers on the API: their purchase and lookup, without account, and the designation of their collector.
@@ -92,6 +221,49 @@ class GiftVouchersService {
     _decode(response, 200);
   }
 
+  /// What the signed-in account can do with the vouchers.
+  Future<GiftVoucherAccess> access({required String token}) async {
+    final response = await _send(() => _client.get(Uri.parse('$_serviceUrl/access'), headers: _headers(token)));
+    return GiftVoucherAccess.fromJson(_decode(response, 200) as Map<String, Object?>);
+  }
+
+  /// The vouchers the account manages, newest first, found by part of their code or email, their [status] and [kind].
+  Future<List<ManagedGiftVoucher>> list({required String token, String search = '', String? status, String? kind}) async {
+    final query = {if (search.trim().isNotEmpty) 'search': search.trim(), 'status': ?status, 'kind': ?kind};
+    final response = await _send(() => _client.get(Uri.parse(_serviceUrl).replace(queryParameters: query.isEmpty ? null : query), headers: _headers(token)));
+    return [for (final voucher in _decode(response, 200) as List) ManagedGiftVoucher.fromJson(voucher as Map<String, Object?>)];
+  }
+
+  /// The voucher [id], with its uses.
+  Future<ManagedGiftVoucher> voucher(int id, {required String token}) async {
+    final response = await _send(() => _client.get(Uri.parse('$_serviceUrl/$id'), headers: _headers(token)));
+    return ManagedGiftVoucher.fromJson(_decode(response, 200) as Map<String, Object?>);
+  }
+
+  /// Offers a voucher of [amount] cents, emailed to [recipientEmail] with its code and the printable voucher.
+  Future<ManagedGiftVoucher> offer({required String token, required int amount, required String recipientEmail, String? beneficiaryName, String? message, String? internalReason}) async {
+    final response = await _send(
+      () => _client.post(
+        Uri.parse('$_serviceUrl/offered'),
+        headers: _headers(token),
+        body: jsonEncode({
+          'amount': amount,
+          'recipient_email': recipientEmail,
+          if (beneficiaryName != null && beneficiaryName.isNotEmpty) 'beneficiary_name': beneficiaryName,
+          if (message != null && message.isNotEmpty) 'message': message,
+          if (internalReason != null && internalReason.isNotEmpty) 'internal_reason': internalReason,
+        }),
+      ),
+    );
+    return ManagedGiftVoucher.fromJson(_decode(response, 201) as Map<String, Object?>);
+  }
+
+  /// Cancels the voucher [id] with [reason]: its balance goes to 0, its uses stay due.
+  Future<ManagedGiftVoucher> cancel(int id, {required String reason, required String token}) async {
+    final response = await _send(() => _client.post(Uri.parse('$_serviceUrl/$id/cancel'), headers: _headers(token), body: jsonEncode({'reason': reason})));
+    return ManagedGiftVoucher.fromJson(_decode(response, 200) as Map<String, Object?>);
+  }
+
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
       return await request();
@@ -121,12 +293,33 @@ class GiftVouchersService {
 
 final giftVouchersServiceProvider = Provider<GiftVouchersService>((ref) => GiftVouchersService());
 
+/// What the signed-in account can do with the gift vouchers: nothing when signed out or when the API cannot tell.
+final giftVoucherAccessProvider = FutureProvider<GiftVoucherAccess>((ref) async {
+  final token = ref.watch(authenticationProvider)?.token;
+  if (token == null) return const GiftVoucherAccess();
+  try {
+    return await ref.watch(giftVouchersServiceProvider).access(token: token);
+  } on GiftVoucherException {
+    return const GiftVoucherAccess();
+  }
+});
+
+/// « Actif », « Expiré », « Épuisé » or « Annulé ».
+String giftVoucherStatusLabel(String status) => switch (status) {
+  'expired' => 'Expiré',
+  'exhausted' => 'Épuisé',
+  'cancelled' => 'Annulé',
+  _ => 'Actif',
+};
+
 /// The message told to the user when the API refuses a request on gift vouchers.
 String giftVoucherErrorMessage(GiftVoucherException e) => switch (e.reason) {
   'gift_vouchers_unavailable' => 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.',
   'invalid_gift_voucher_amount' => 'Le montant doit être un nombre entier d\'euros, de 10 € à 300 €.',
   'gift_voucher_unknown' => 'Aucun bon cadeau ne correspond à ce code. Vérifiez votre saisie.',
   'too_many_attempts' => 'Trop de codes erronés ont été saisis depuis votre connexion. Réessayez dans une heure.',
+  'no_collector' => 'Aucun guide encaisseur n\'est désigné : un administrateur doit en désigner un dans les paramètres.',
+  'gift_voucher_cancelled' => 'Ce bon est déjà annulé.',
   'collector_without_online_payment' => 'Ce guide n\'a pas le paiement en ligne : il ne peut pas encaisser les bons cadeaux.',
   _ when e.statusCode == null => 'Impossible de joindre le serveur. Réessayez dans un instant.',
   _ => 'Une erreur est survenue. Réessayez dans un instant.',

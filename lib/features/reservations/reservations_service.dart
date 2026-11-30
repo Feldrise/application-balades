@@ -185,6 +185,14 @@ class ReservationsService {
     throw _exceptionFrom(response);
   }
 
+  /// Give back [amount] cents of the use [useId] of a gift voucher on the reservation to the voucher, for the guide of the
+  /// ramble or an admin managing the payments. The API refuses with `recredit_exceeds_net_amount`, `gift_voucher_expired`
+  /// or `gift_voucher_cancelled`.
+  Future<Reservation> recreditGiftVoucherUse(int id, int useId, int amount, {required String token}) async {
+    final response = await _client.post(Uri.parse('$_serviceUrl/$id/gift-voucher-uses/$useId/recredit'), headers: _headers(token), body: jsonEncode({'amount': amount}));
+    return _reservationFrom(response);
+  }
+
   /// Change the name and tariff of a participant, as long as the reservation is not paid
   Future<Reservation> updateParticipant(int id, int participantId, {required String firstName, required String lastName, required String priceLabel, required String token}) async {
     final response = await _client.put(

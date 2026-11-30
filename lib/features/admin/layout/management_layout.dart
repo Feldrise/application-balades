@@ -2,6 +2,7 @@ import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/admin/layout/management_navigation.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
+import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +19,8 @@ class ManagementLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final permission = ref.watch(permissionProvider);
-    final destinations = managementDestinations(permission);
+    final giftVouchers = ref.watch(giftVoucherAccessProvider).value?.manage ?? false;
+    final destinations = managementDestinations(permission, giftVouchers: giftVouchers);
     final selected = selectedDestination(destinations, GoRouterState.of(context).uri.path);
     final guideStatus = ref.watch(currentGuideProvider.select((s) => s.status));
     final showUnlinkedBanner = permission?.isGuide() == true && guideStatus == CurrentGuideStatus.unlinked;

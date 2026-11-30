@@ -3,6 +3,7 @@ import 'package:balade/features/admin/reservations_management/admin_reservation_
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
 import 'package:balade/features/admin/reservations_management/widgets/booker_contact_buttons.dart';
 import 'package:balade/features/admin/reservations_management/widgets/managed_participant_row.dart';
+import 'package:balade/features/admin/reservations_management/widgets/recredit_dialog.dart';
 import 'package:balade/features/admin/reservations_management/widgets/reservation_edit_dialog.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
@@ -73,7 +74,13 @@ class _ReservationDetail extends ConsumerWidget {
         const SizedBox(height: 12),
         Text('PARTICIPANTS · ${reservation.participants.length}', style: theme.textTheme.labelSmall),
         for (final participant in reservation.participants) ManagedParticipantRow(participant: participant),
-        if (_PaymentParts.hasParts(reservation)) ...[const SizedBox(height: 12), _PaymentParts(reservation: reservation)],
+        if (_PaymentParts.hasParts(reservation)) ...[
+          const SizedBox(height: 12),
+          _PaymentParts(
+            reservation: reservation,
+            onRecredit: permission?.isGuide() == true || permission?.canManagePayments() == true ? (use) => _recredit(context, use, changed) : null,
+          ),
+        ],
         const SizedBox(height: 12),
         Text('DATES', style: theme.textTheme.labelSmall),
         const SizedBox(height: 4),
@@ -122,6 +129,15 @@ class _ReservationDetail extends ConsumerWidget {
     );
   }
 
+  /// Recredits the use once the guide chose the amount, and reloads the reservation.
+  Future<void> _recredit(BuildContext context, ReservationGiftVoucherUse use, VoidCallback changed) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final recredited = await showDialog<int>(context: context, builder: (context) => RecreditDialog(reservation: reservation, use: use));
+    if (recredited == null || !context.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text('${formatMoney(recredited)} recrédités sur le bon')));
+    changed();
+  }
+
   Future<void> _delete(BuildContext context, WidgetRef ref, VoidCallback changed) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -154,9 +170,12 @@ class _ReservationDetail extends ConsumerWidget {
 
 /// What the reservation paid by card, by gift voucher and by offered voucher, apart, with the uses of the vouchers.
 class _PaymentParts extends StatelessWidget {
-  const _PaymentParts({required this.reservation});
+  const _PaymentParts({required this.reservation, this.onRecredit});
 
   final Reservation reservation;
+
+  /// Recredits a use, null when the account cannot.
+  final ValueChanged<ReservationGiftVoucherUse>? onRecredit;
 
   static bool hasParts(Reservation reservation) =>
       reservation.amountPaidByCard + reservation.amountPaidByGiftVoucher + reservation.amountPaidByOfferedVoucher > 0 || reservation.giftVoucherUses.isNotEmpty;
@@ -183,7 +202,13 @@ class _PaymentParts extends StatelessWidget {
         if (reservation.amountPaidByGiftVoucher > 0) part('Bon cadeau', reservation.amountPaidByGiftVoucher),
         if (reservation.amountPaidByOfferedVoucher > 0) part('Bon offert', reservation.amountPaidByOfferedVoucher),
         if (reservation.amountDue > 0) part('Reste à payer', reservation.amountDue),
-        for (final use in reservation.giftVoucherUses) Text('${giftVoucherUseLabel(use)} : ${formatMoney(use.netAmount)}', style: theme.textTheme.bodySmall),
+        for (final use in reservation.giftVoucherUses)
+          Row(
+            children: [
+              Expanded(child: Text('${giftVoucherUseLabel(use)} : ${formatMoney(use.netAmount)}', style: theme.textTheme.bodySmall)),
+              if (onRecredit != null && use.netAmount > 0) TextButton(onPressed: () => onRecredit!(use), child: const Text('Recréditer')),
+            ],
+          ),
       ],
     );
   }
