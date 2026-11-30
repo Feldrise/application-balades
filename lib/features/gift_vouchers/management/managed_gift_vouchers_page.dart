@@ -80,6 +80,18 @@ class _VoucherListState extends ConsumerState<_VoucherList> {
             child: ListView(
               padding: EdgeInsets.all(gutter),
               children: [
+                ManagementPanel(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.payments_outlined, color: ManagementColors.green),
+                      title: const Text('Reversements'),
+                      subtitle: const Text('Ce que vous devez aux guides et vos virements'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.go('/admin/bons-cadeaux/reversements'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
                   runSpacing: 8,

@@ -10,8 +10,9 @@ String formatCents(int cents) {
   return rest == 0 ? '$euros €' : '$euros,${rest.toString().padLeft(2, '0')} €';
 }
 
-/// Formats an amount of money in cents, « 0 € » when it is zero: a balance or an amount left to pay, never a price.
-String formatMoney(int cents) => cents == 0 ? '0 €' : formatCents(cents);
+/// Formats an amount of money in cents, « 0 € » when it is zero, « -10 € » when negative: a balance, an amount left
+/// to pay or owed, never a price.
+String formatMoney(int cents) => cents == 0 ? '0 €' : (cents < 0 ? '-${formatCents(-cents)}' : formatCents(cents));
 
 /// « Bon cadeau » for a purchased gift voucher, « Bon offert » for an offered one.
 String giftVoucherKindLabel(String kind) => kind == 'offered' ? 'Bon offert' : 'Bon cadeau';

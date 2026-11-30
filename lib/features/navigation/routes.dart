@@ -13,7 +13,10 @@ import 'package:balade/features/gift_vouchers/gift_voucher_balance_page.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_vouchers_page.dart';
+import 'package:balade/features/gift_vouchers/management/new_payout_page.dart';
 import 'package:balade/features/gift_vouchers/management/offer_gift_voucher_page.dart';
+import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
+import 'package:balade/features/gift_vouchers/owed_gift_vouchers_page.dart';
 import 'package:balade/features/navigation/main_page/main_page.dart';
 import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
@@ -185,6 +188,12 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
         GoRoute(
           path: "/admin/mon-profil",
           pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GuideProfilePage()),
+          routes: [
+            GoRoute(
+              path: "bons-cadeaux",
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const OwedGiftVouchersPage()),
+            ),
+          ],
         ),
         GoRoute(
           path: "/admin/bons-cadeaux",
@@ -193,6 +202,23 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
             GoRoute(
               path: "offrir",
               pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const OfferGiftVoucherPage()),
+            ),
+            GoRoute(
+              path: "reversements",
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const PayoutsPage()),
+              routes: [
+                GoRoute(
+                  path: "nouveau",
+                  pageBuilder: (context, state) {
+                    final collectorId = int.tryParse(state.uri.queryParameters['collecteur'] ?? '');
+                    final guideId = int.tryParse(state.uri.queryParameters['guide'] ?? '');
+                    final child = collectorId == null || guideId == null
+                        ? const Scaffold(body: Center(child: Text('Reversement introuvable')))
+                        : NewPayoutPage(collectorId: collectorId, guideId: guideId);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+              ],
             ),
             GoRoute(
               path: ":id",

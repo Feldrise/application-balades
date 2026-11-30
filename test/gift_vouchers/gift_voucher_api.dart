@@ -62,6 +62,45 @@ Map<String, Object?> managedUse(int id, {int amount = 2400, int recredited = 0, 
   'net_amount': amount - recredited,
 };
 
+/// A line of what a collector owes a guide: a use ([kind] use) or a recredit of a use settled ([kind] adjustment, of a
+/// negative [amount]).
+Map<String, Object?> debtLine(int id, {String kind = 'use', int amount = 2500, String rambleTitle = 'Champignons de Paimpont', String code = 'ABCD-EFGH-JKMN-PQRS'}) => {
+  'kind': kind,
+  'id': id,
+  'use_id': kind == 'use' ? id : 100 + id,
+  'created_at': '2026-12-02T10:00:00+01:00',
+  'code': code,
+  'reservation_id': 40 + id,
+  'ramble_id': 1,
+  'ramble_title': rambleTitle,
+  'ramble_date': '2026-12-14T10:00:00+01:00',
+  'amount': amount,
+};
+
+/// What the collector [collectorName] owes the guide [guideName], the total of its [lines].
+Map<String, Object?> guideBalance(int guideId, String guideName, List<Map<String, Object?>> lines, {int collectorId = 7, String collectorName = 'Vera Lemoine'}) => {
+  'collector_guide_id': collectorId,
+  'collector_name': collectorName,
+  'guide_id': guideId,
+  'guide_name': guideName,
+  'total': lines.fold<int>(0, (total, line) => total + (line['amount']! as int)),
+  'lines': lines,
+};
+
+/// A payout of the collector Vera to the guide [guideName].
+Map<String, Object?> payout(int id, {int guideId = 8, String guideName = 'Val Morin', String paidOn = '2026-12-01', int amount = 2500, bool cancelled = false, List<Map<String, Object?>>? lines}) => {
+  'id': id,
+  'created_at': '${paidOn}T10:00:00+01:00',
+  'collector_guide_id': 7,
+  'collector_name': 'Vera Lemoine',
+  'guide_id': guideId,
+  'guide_name': guideName,
+  'paid_on': paidOn,
+  'amount': amount,
+  'cancelled_at': cancelled ? '2026-12-03T10:00:00+01:00' : null,
+  'lines': lines ?? [debtLine(90 + id, amount: amount)],
+};
+
 /// The fake API with the gift voucher routes: availability, purchase, lookup and collector, and the management of the
 /// vouchers by their collector.
 class GiftVoucherApi extends FakeApi {
@@ -75,9 +114,16 @@ class GiftVoucherApi extends FakeApi {
     this.access = const {'manage': false, 'offer': false},
     List<Map<String, Object?>> managed = const [],
     this.offerRefusal,
+    Map<String, Object?>? debts,
+    List<Map<String, Object?>> payouts = const [],
+    this.payoutRefusal,
+    this.owed,
     super.rambles,
     super.guides,
+    super.myGuide,
   }) : managed = [...managed],
+       debts = debts ?? {'debts': [], 'offered': []},
+       payouts = [...payouts],
        vouchers = {for (final v in vouchers) _normalized(v['code']! as String): v};
 
   bool available;
@@ -112,6 +158,24 @@ class GiftVoucherApi extends FakeApi {
   /// The cancellations sent, as (voucher id, reason).
   final List<(int, String)> cancellations = [];
 
+  /// What the collectors the account sees owe the guides.
+  Map<String, Object?> debts;
+
+  /// The payouts the account sees, latest first; a payout recorded is added, a cancellation marks it.
+  final List<Map<String, Object?>> payouts;
+
+  /// When set, the API refuses the payout with this answer.
+  http.Response? payoutRefusal;
+
+  /// The bodies of the payouts sent.
+  final List<Map<String, Object?>> payoutsSent = [];
+
+  /// The ids of the payouts cancelled.
+  final List<int> payoutCancellations = [];
+
+  /// What the guide of the account is owed; null answers 403 (not a guide).
+  Map<String, Object?>? owed;
+
   /// The bodies of the purchases sent.
   final List<Map<String, Object?>> purchases = [];
 
@@ -135,6 +199,25 @@ class GiftVoucherApi extends FakeApi {
             if ((query['kind'] ?? '').isEmpty || v['kind'] == query['kind'])
               if (search.isEmpty || jsonEncode(v).toLowerCase().contains(search)) v,
       ]);
+    }
+    if (path.endsWith('/gift-vouchers/debts')) return json(debts);
+    if (path.endsWith('/gift-vouchers/owed')) return owed == null ? refusal(403, 'forbidden') : json(owed!);
+    if (request.method == 'GET' && path.endsWith('/gift-vouchers/payouts')) return json(payouts);
+    if (request.method == 'POST' && path.endsWith('/gift-vouchers/payouts')) {
+      final body = jsonDecode(request.body) as Map<String, Object?>;
+      payoutsSent.add(body);
+      if (payoutRefusal != null) return payoutRefusal!;
+      final recorded = payout(200 + payoutsSent.length, guideId: body['guide_id']! as int, paidOn: body['paid_on']! as String);
+      payouts.insert(0, recorded);
+      return json(recorded, status: 201);
+    }
+    final cancelledPayout = RegExp(r'/gift-vouchers/payouts/(\d+)/cancel$').firstMatch(path);
+    if (cancelledPayout != null) {
+      final id = int.parse(cancelledPayout.group(1)!);
+      payoutCancellations.add(id);
+      final index = payouts.indexWhere((p) => p['id'] == id);
+      payouts[index] = {...payouts[index], 'cancelled_at': '2026-12-05T10:00:00+01:00'};
+      return json(payouts[index]);
     }
     if (request.method == 'POST' && path.endsWith('/gift-vouchers/offered')) {
       final body = jsonDecode(request.body) as Map<String, Object?>;

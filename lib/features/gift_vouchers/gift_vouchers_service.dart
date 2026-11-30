@@ -172,6 +172,152 @@ class ManagedGiftVoucher {
   String? get email => kind == 'offered' ? recipientEmail : buyerEmail;
 }
 
+/// A line of what a collector owes a guide: a use of a bought voucher on a balade of the guide, or an adjustment, a
+/// recredit of a use already paid out, of a negative amount.
+class GiftVoucherDebtLine {
+  const GiftVoucherDebtLine({
+    required this.kind,
+    required this.id,
+    required this.createdAt,
+    required this.code,
+    required this.rambleTitle,
+    required this.rambleDate,
+    required this.amount,
+  });
+
+  factory GiftVoucherDebtLine.fromJson(Map<String, Object?> json) => GiftVoucherDebtLine(
+    kind: json['kind']! as String,
+    id: (json['id']! as num).toInt(),
+    createdAt: DateTime.parse(json['created_at']! as String),
+    code: (json['code'] as String?) ?? '',
+    rambleTitle: (json['ramble_title'] as String?) ?? '',
+    rambleDate: json['ramble_date'] == null ? null : DateTime.parse(json['ramble_date']! as String),
+    amount: (json['amount']! as num).toInt(),
+  );
+
+  /// use or adjustment.
+  final String kind;
+
+  /// The id of the use, or of the recredit of an adjustment.
+  final int id;
+  final DateTime createdAt;
+
+  /// The code of the voucher, in groups separated by dashes.
+  final String code;
+  final String rambleTitle;
+  final DateTime? rambleDate;
+
+  /// In cents, negative for an adjustment.
+  final int amount;
+
+  bool get isAdjustment => kind == 'adjustment';
+}
+
+/// What a collector owes a guide, or what offered vouchers paid him.
+class GiftVoucherGuideBalance {
+  const GiftVoucherGuideBalance({
+    required this.collectorGuideId,
+    required this.collectorName,
+    required this.guideId,
+    required this.guideName,
+    required this.total,
+    required this.lines,
+  });
+
+  factory GiftVoucherGuideBalance.fromJson(Map<String, Object?> json) => GiftVoucherGuideBalance(
+    collectorGuideId: (json['collector_guide_id']! as num).toInt(),
+    collectorName: (json['collector_name'] as String?) ?? '',
+    guideId: (json['guide_id']! as num).toInt(),
+    guideName: (json['guide_name'] as String?) ?? '',
+    total: (json['total']! as num).toInt(),
+    lines: [for (final line in (json['lines'] as List?) ?? const []) GiftVoucherDebtLine.fromJson(line as Map<String, Object?>)],
+  );
+
+  final int collectorGuideId;
+  final String collectorName;
+  final int guideId;
+  final String guideName;
+
+  /// In cents: negative when recredits of uses paid out outweigh the uses due.
+  final int total;
+  final List<GiftVoucherDebtLine> lines;
+}
+
+List<GiftVoucherGuideBalance> _balances(Object? json) => [for (final balance in (json as List?) ?? const []) GiftVoucherGuideBalance.fromJson(balance as Map<String, Object?>)];
+
+/// What the collectors owe the guides, and apart what offered vouchers paid them, never owed.
+class GiftVoucherDebts {
+  const GiftVoucherDebts({required this.debts, required this.offered});
+
+  factory GiftVoucherDebts.fromJson(Map<String, Object?> json) => GiftVoucherDebts(debts: _balances(json['debts']), offered: _balances(json['offered']));
+
+  final List<GiftVoucherGuideBalance> debts;
+  final List<GiftVoucherGuideBalance> offered;
+}
+
+/// A transfer, made outside the platform, from a collector to a guide, with the lines it settled.
+class GiftVoucherPayout {
+  const GiftVoucherPayout({
+    required this.id,
+    required this.collectorGuideId,
+    required this.collectorName,
+    required this.guideId,
+    required this.guideName,
+    required this.paidOn,
+    required this.amount,
+    required this.cancelledAt,
+    required this.lines,
+  });
+
+  factory GiftVoucherPayout.fromJson(Map<String, Object?> json) => GiftVoucherPayout(
+    id: (json['id']! as num).toInt(),
+    collectorGuideId: (json['collector_guide_id']! as num).toInt(),
+    collectorName: (json['collector_name'] as String?) ?? '',
+    guideId: (json['guide_id']! as num).toInt(),
+    guideName: (json['guide_name'] as String?) ?? '',
+    paidOn: DateTime.parse(json['paid_on']! as String),
+    amount: (json['amount']! as num).toInt(),
+    cancelledAt: json['cancelled_at'] == null ? null : DateTime.parse(json['cancelled_at']! as String),
+    lines: [for (final line in (json['lines'] as List?) ?? const []) GiftVoucherDebtLine.fromJson(line as Map<String, Object?>)],
+  );
+
+  final int id;
+  final int collectorGuideId;
+  final String collectorName;
+  final int guideId;
+  final String guideName;
+
+  /// The day of the transfer.
+  final DateTime paidOn;
+
+  /// In cents.
+  final int amount;
+  final DateTime? cancelledAt;
+  final List<GiftVoucherDebtLine> lines;
+
+  bool get isCancelled => cancelledAt != null;
+}
+
+/// What a guide is owed for the gift vouchers used on his balades.
+class GiftVoucherOwed {
+  const GiftVoucherOwed({required this.due, required this.payouts, required this.offered});
+
+  factory GiftVoucherOwed.fromJson(Map<String, Object?> json) => GiftVoucherOwed(
+    due: _balances(json['due']),
+    payouts: [for (final payout in (json['payouts'] as List?) ?? const []) GiftVoucherPayout.fromJson(payout as Map<String, Object?>)],
+    offered: _balances(json['offered']),
+  );
+
+  /// What each collector owes him, not paid out yet.
+  final List<GiftVoucherGuideBalance> due;
+
+  /// The payouts made to him, latest first.
+  final List<GiftVoucherPayout> payouts;
+
+  /// What offered vouchers paid him, never owed.
+  final List<GiftVoucherGuideBalance> offered;
+}
+
 /// The gift vouchers on the API: their purchase and lookup, without account, and the designation of their collector.
 class GiftVouchersService {
   GiftVouchersService({http.Client? client, String? baseUrl}) : _client = client ?? http.Client(), _serviceUrl = '${baseUrl ?? kApiBaseUrl}/gift-vouchers';
@@ -264,6 +410,51 @@ class GiftVouchersService {
     return ManagedGiftVoucher.fromJson(_decode(response, 200) as Map<String, Object?>);
   }
 
+  /// What the collectors the account sees owe each guide, and apart what offered vouchers paid them.
+  Future<GiftVoucherDebts> debts({required String token}) async {
+    final response = await _send(() => _client.get(Uri.parse('$_serviceUrl/debts'), headers: _headers(token)));
+    return GiftVoucherDebts.fromJson(_decode(response, 200) as Map<String, Object?>);
+  }
+
+  /// The payouts of the collectors the account sees, cancelled ones included, latest first.
+  Future<List<GiftVoucherPayout>> payouts({required String token}) async {
+    final response = await _send(() => _client.get(Uri.parse('$_serviceUrl/payouts'), headers: _headers(token)));
+    return [for (final payout in _decode(response, 200) as List) GiftVoucherPayout.fromJson(payout as Map<String, Object?>)];
+  }
+
+  /// Records the payout of [collectorGuideId] to [guideId] on [paidOn], settling the uses [useIds] and the adjustments
+  /// [adjustmentIds].
+  Future<GiftVoucherPayout> payOut({
+    required String token,
+    required int collectorGuideId,
+    required int guideId,
+    required DateTime paidOn,
+    required List<int> useIds,
+    required List<int> adjustmentIds,
+  }) async {
+    final day = '${paidOn.year.toString().padLeft(4, '0')}-${paidOn.month.toString().padLeft(2, '0')}-${paidOn.day.toString().padLeft(2, '0')}';
+    final response = await _send(
+      () => _client.post(
+        Uri.parse('$_serviceUrl/payouts'),
+        headers: _headers(token),
+        body: jsonEncode({'collector_guide_id': collectorGuideId, 'guide_id': guideId, 'paid_on': day, 'use_ids': useIds, 'adjustment_ids': adjustmentIds}),
+      ),
+    );
+    return GiftVoucherPayout.fromJson(_decode(response, 201) as Map<String, Object?>);
+  }
+
+  /// Cancels the payout [id]: the lines it settled are due again.
+  Future<GiftVoucherPayout> cancelPayout(int id, {required String token}) async {
+    final response = await _send(() => _client.post(Uri.parse('$_serviceUrl/payouts/$id/cancel'), headers: _headers(token)));
+    return GiftVoucherPayout.fromJson(_decode(response, 200) as Map<String, Object?>);
+  }
+
+  /// What the guide of the account is owed, what was paid out to him, and what offered vouchers paid him.
+  Future<GiftVoucherOwed> owed({required String token}) async {
+    final response = await _send(() => _client.get(Uri.parse('$_serviceUrl/owed'), headers: _headers(token)));
+    return GiftVoucherOwed.fromJson(_decode(response, 200) as Map<String, Object?>);
+  }
+
   Future<http.Response> _send(Future<http.Response> Function() request) async {
     try {
       return await request();
@@ -320,6 +511,9 @@ String giftVoucherErrorMessage(GiftVoucherException e) => switch (e.reason) {
   'too_many_attempts' => 'Trop de codes erronés ont été saisis depuis votre connexion. Réessayez dans une heure.',
   'no_collector' => 'Aucun guide encaisseur n\'est désigné : un administrateur doit en désigner un dans les paramètres.',
   'gift_voucher_cancelled' => 'Ce bon est déjà annulé.',
+  'payout_line_unavailable' => 'Une des lignes a déjà été reversée ou n\'est plus due. Rechargez les reversements.',
+  'payout_not_positive' => 'Le montant d\'un reversement doit être positif : cochez des utilisations dues.',
+  'payout_cancelled' => 'Ce reversement est déjà annulé.',
   'collector_without_online_payment' => 'Ce guide n\'a pas le paiement en ligne : il ne peut pas encaisser les bons cadeaux.',
   _ when e.statusCode == null => 'Impossible de joindre le serveur. Réessayez dans un instant.',
   _ => 'Une erreur est survenue. Réessayez dans un instant.',
