@@ -1,5 +1,5 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
-import 'package:balade/features/payments/providers/payment_providers.dart';
+import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -8,7 +8,6 @@ import 'package:balade/features/reservations/widgets/reservation_actions.dart';
 import 'package:balade/features/reservations/widgets/reservation_notices.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_stripe/flutter_stripe.dart' hide Card;
 import 'package:go_router/go_router.dart';
 
 /// Pays what a confirmed reservation owes, on confirmation or after an addition of participants:
@@ -74,12 +73,10 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
     });
 
     try {
-      final stripe = ref.read(stripeServiceProvider);
-      stripe.initialize(payment.publishableKey);
-      final result = await stripe.confirmPayment(payment.clientSecret);
+      final outcome = await ref.read(cardPaymentsProvider).pay(publishableKey: payment.publishableKey, clientSecret: payment.clientSecret);
       if (!mounted) return;
 
-      if (result.status == PaymentIntentsStatus.Succeeded) {
+      if (outcome == CardPaymentOutcome.succeeded) {
         ref.invalidate(userReservationsProvider);
         ref.invalidate(reservationProvider);
         await _showSuccess();
@@ -184,7 +181,7 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
                           ],
                         ),
                         const SizedBox(height: 16),
-                        _GuideCardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
+                        ref.read(cardPaymentsProvider).cardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
                       ],
                     ),
                   ),
@@ -250,29 +247,5 @@ class _AmountRow extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// The Stripe card field, set up with the publishable key of the guide who receives the payment.
-class _GuideCardField extends ConsumerStatefulWidget {
-  const _GuideCardField({required this.publishableKey, required this.onChanged});
-
-  final String publishableKey;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  ConsumerState<_GuideCardField> createState() => _GuideCardFieldState();
-}
-
-class _GuideCardFieldState extends ConsumerState<_GuideCardField> {
-  @override
-  void initState() {
-    super.initState();
-    ref.read(stripeServiceProvider).initialize(widget.publishableKey);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CardField(onCardChanged: (card) => widget.onChanged(card?.complete ?? false));
   }
 }
