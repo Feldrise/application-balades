@@ -28,10 +28,17 @@ abstract class Reservation with _$Reservation {
     @Default(<ReservationPayment>[]) List<ReservationPayment> payments,
     // After a removal or a cancellation, the booker is invited to contact the guide for a refund
     @JsonKey(name: 'has_successful_payment') @Default(false) bool hasSuccessfulPayment,
-    // Amount in cents paid and kept: the succeeded payments minus their refunds
+    // Amount in cents paid and kept, by card and gift voucher: the succeeded payments minus their refunds, and the
+    // uses of gift vouchers minus what was recredited
     @JsonKey(name: 'amount_paid') @Default(0) int amountPaid,
     // Amount in cents left to pay: the estimated amount minus the amount paid
     @JsonKey(name: 'amount_due') @Default(0) int amountDue,
+    // The amounts taken from gift vouchers to pay it
+    @JsonKey(name: 'gift_voucher_uses') @Default(<ReservationGiftVoucherUse>[]) List<ReservationGiftVoucherUse> giftVoucherUses,
+    // The parts of the amount paid by card, by purchased gift vouchers and by offered vouchers, in cents
+    @JsonKey(name: 'amount_paid_by_card') @Default(0) int amountPaidByCard,
+    @JsonKey(name: 'amount_paid_by_gift_voucher') @Default(0) int amountPaidByGiftVoucher,
+    @JsonKey(name: 'amount_paid_by_offered_voucher') @Default(0) int amountPaidByOfferedVoucher,
     ReservationRambleSummary? ramble,
   }) = _Reservation;
 
@@ -72,6 +79,25 @@ abstract class ReservationPayment with _$ReservationPayment {
   }) = _ReservationPayment;
 
   factory ReservationPayment.fromJson(Map<String, Object?> json) => _$ReservationPaymentFromJson(json);
+}
+
+/// An amount taken from a gift voucher to pay a reservation.
+@freezed
+abstract class ReservationGiftVoucherUse with _$ReservationGiftVoucherUse {
+  const factory ReservationGiftVoucherUse(
+    int id, {
+    @JsonKey(name: 'created_at') @DateSerializer() required DateTime createdAt,
+    // Code of the voucher, hidden but its last 4 characters: ****-****-****-PQRS
+    required String code,
+    // purchased (bon cadeau) or offered (bon offert)
+    required String kind,
+    // Amounts in cents: taken from the voucher, given back to it since, and kept
+    required int amount,
+    @JsonKey(name: 'recredited_amount') @Default(0) int recreditedAmount,
+    @JsonKey(name: 'net_amount') required int netAmount,
+  }) = _ReservationGiftVoucherUse;
+
+  factory ReservationGiftVoucherUse.fromJson(Map<String, Object?> json) => _$ReservationGiftVoucherUseFromJson(json);
 }
 
 @freezed

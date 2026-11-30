@@ -73,6 +73,7 @@ class _ReservationDetail extends ConsumerWidget {
         const SizedBox(height: 12),
         Text('PARTICIPANTS · ${reservation.participants.length}', style: theme.textTheme.labelSmall),
         for (final participant in reservation.participants) ManagedParticipantRow(participant: participant),
+        if (_PaymentParts.hasParts(reservation)) ...[const SizedBox(height: 12), _PaymentParts(reservation: reservation)],
         const SizedBox(height: 12),
         Text('DATES', style: theme.textTheme.labelSmall),
         const SizedBox(height: 4),
@@ -148,5 +149,42 @@ class _ReservationDetail extends ConsumerWidget {
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Erreur : ${adminReservationErrorMessage(e)}')));
     }
+  }
+}
+
+/// What the reservation paid by card, by gift voucher and by offered voucher, apart, with the uses of the vouchers.
+class _PaymentParts extends StatelessWidget {
+  const _PaymentParts({required this.reservation});
+
+  final Reservation reservation;
+
+  static bool hasParts(Reservation reservation) =>
+      reservation.amountPaidByCard + reservation.amountPaidByGiftVoucher + reservation.amountPaidByOfferedVoucher > 0 || reservation.giftVoucherUses.isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    Widget part(String label, int amount) => Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Text(formatMoney(amount), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('PAIEMENT', style: theme.textTheme.labelSmall),
+        if (reservation.amountPaidByCard > 0) part('Carte bancaire', reservation.amountPaidByCard),
+        if (reservation.amountPaidByGiftVoucher > 0) part('Bon cadeau', reservation.amountPaidByGiftVoucher),
+        if (reservation.amountPaidByOfferedVoucher > 0) part('Bon offert', reservation.amountPaidByOfferedVoucher),
+        if (reservation.amountDue > 0) part('Reste à payer', reservation.amountDue),
+        for (final use in reservation.giftVoucherUses) Text('${giftVoucherUseLabel(use)} : ${formatMoney(use.netAmount)}', style: theme.textTheme.bodySmall),
+      ],
+    );
   }
 }

@@ -219,7 +219,7 @@ String currentLocation(WidgetTester tester) => GoRouter.of(tester.element(find.b
 /// Pumps the routed app on [location], signed in as [user], on a screen of [size].
 /// Must run inside [withFakeApi] with the same [api]: services calling `http` directly reach it through the zone,
 /// [ReservationsService] through [reservationsServiceProvider].
-Future<void> pumpManagementApp(WidgetTester tester, {required FakeApi api, required String location, required AuthedUser user, required Size size}) async {
+Future<void> pumpManagementApp(WidgetTester tester, {required FakeApi api, required String location, required AuthedUser user, required Size size, FakeCardPayments? cardPayments}) async {
   await initializeDateFormatting('fr');
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = size;
@@ -233,7 +233,7 @@ Future<void> pumpManagementApp(WidgetTester tester, {required FakeApi api, requi
         // ReservationsService.instance keeps the client of the first test that touches it: pages get the fake one through the provider
         reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle))),
         giftVouchersServiceProvider.overrideWithValue(GiftVouchersService(client: MockClient(api.handle))),
-        cardPaymentsProvider.overrideWithValue(FakeCardPayments()),
+        cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(
         theme: MaterialTheme(Typography.material2021().black).light(),

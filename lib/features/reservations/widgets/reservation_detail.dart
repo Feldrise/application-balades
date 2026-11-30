@@ -405,7 +405,21 @@ class _Amount extends StatelessWidget {
           ],
         ),
         for (final payment in reservation.payments) _paymentRow(theme, payment),
+        for (final use in reservation.giftVoucherUses) _row(theme, giftVoucherUseLabel(use), formatMoney(use.netAmount)),
+        if (reservation.status == 'confirmed' && reservation.amountDue > 0 && reservation.amountPaid > 0) _row(theme, 'Reste à payer', formatMoney(reservation.amountDue)),
       ],
+    );
+  }
+
+  Widget _row(ThemeData theme, String label, String amount) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: theme.textTheme.bodySmall)),
+          Text(amount, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
     );
   }
 
