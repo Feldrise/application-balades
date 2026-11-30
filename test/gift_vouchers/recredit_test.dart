@@ -96,7 +96,7 @@ void main() {
       expectNoOverflow(tester);
 
       await _openClaire(tester);
-      expect(find.textContaining('· 12 € recrédité'), findsOneWidget, reason: 'the reservation reloaded');
+      expect(find.text('Payé 12 € : 24 € moins 12 € recrédité'), findsOneWidget, reason: 'the reservation reloaded');
       expect(find.text('Reste à payer'), findsOneWidget);
     });
   });

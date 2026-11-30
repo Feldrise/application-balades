@@ -205,11 +205,26 @@ class _PaymentParts extends StatelessWidget {
         for (final use in reservation.giftVoucherUses)
           Row(
             children: [
-              Expanded(child: Text('${giftVoucherUseLabel(use)} : ${formatMoney(use.netAmount)}', style: theme.textTheme.bodySmall)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${giftVoucherKindLabel(use.kind)} ${use.code}', style: theme.textTheme.bodySmall),
+                    Text(_paidByUse(use), style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
               if (onRecredit != null && use.netAmount > 0) TextButton(onPressed: () => onRecredit!(use), child: const Text('Recréditer')),
             ],
           ),
       ],
     );
+  }
+
+  /// What a use still pays, and how, e.g. « Payé 15 € : 23 € moins 8 € recrédité ».
+  static String _paidByUse(ReservationGiftVoucherUse use) {
+    final paid = 'Payé ${formatMoney(use.netAmount)}';
+    if (use.recreditedAmount == 0) return paid;
+    return '$paid : ${formatMoney(use.amount)} moins ${formatMoney(use.recreditedAmount)} recrédité';
   }
 }

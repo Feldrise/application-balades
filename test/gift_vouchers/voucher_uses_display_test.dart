@@ -74,6 +74,8 @@ void main() {
       expect(find.text('10 €'), findsNWidgets(2), reason: 'by card, and by gift voucher');
       expect(find.text('4 €'), findsOneWidget, reason: 'by offered voucher, net of what was recredited');
       expect(find.textContaining('****-****-****-PQRS'), findsOneWidget);
+      expect(find.text('Bon offert ****-****-****-0001'), findsOneWidget);
+      expect(find.text('Payé 4 € : 5 € moins 1 € recrédité'), findsOneWidget, reason: 'the net amount is not read as the amount recredited');
       expect(tester.takeException(), isNull, reason: 'nothing overflows at 390 px');
     });
   });
