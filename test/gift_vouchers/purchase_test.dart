@@ -190,4 +190,19 @@ void main() {
       expect(find.textContaining('Payer'), findsNothing);
     });
   });
+
+  testWidgets('too many purchases started from the connection tell to wait, not to check a code', (tester) async {
+    final api = GiftVoucherApi(purchaseRefusal: refusal(429, 'too_many_attempts'));
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/bon-cadeau', size: phone);
+      await _fillBuyer(tester);
+      await tester.tap(find.widgetWithText(ChoiceChip, '30 €'));
+      await _tapButton(tester, 'Continuer vers le paiement');
+
+      expect(find.textContaining('Trop d\'achats ont été commencés depuis votre connexion'), findsOneWidget);
+      expect(find.textContaining('codes'), findsNothing);
+      expect(find.textContaining('Payer'), findsNothing);
+      expectNoOverflow(tester);
+    });
+  });
 }

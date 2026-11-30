@@ -503,6 +503,12 @@ String giftVoucherStatusLabel(String status) => switch (status) {
   _ => 'Actif',
 };
 
+/// The message told to the buyer when the API refuses to start a purchase.
+String giftVoucherPurchaseErrorMessage(GiftVoucherException e) => switch (e.reason) {
+  'too_many_attempts' => 'Trop d\'achats ont été commencés depuis votre connexion. Réessayez dans une heure.',
+  _ => giftVoucherErrorMessage(e),
+};
+
 /// The message told to the user when the API refuses a request on gift vouchers.
 String giftVoucherErrorMessage(GiftVoucherException e) => switch (e.reason) {
   'gift_vouchers_unavailable' => 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.',

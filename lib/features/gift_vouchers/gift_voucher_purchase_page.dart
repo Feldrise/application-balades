@@ -83,7 +83,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         });
       }
     } on GiftVoucherException catch (e) {
-      if (mounted) setState(() => _error = giftVoucherErrorMessage(e));
+      if (mounted) setState(() => _error = giftVoucherPurchaseErrorMessage(e));
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
