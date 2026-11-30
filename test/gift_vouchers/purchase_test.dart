@@ -108,11 +108,26 @@ void main() {
       await _tapButton(tester, 'Continuer vers le paiement');
 
       expect(find.text('Indiquez votre nom'), findsOneWidget);
-      expect(find.text('Veuillez entrer une adresse e-mail valide.'), findsOneWidget);
+      expect(find.text('Indiquez un email valide.'), findsOneWidget);
       expect(find.text('Choisissez un montant'), findsOneWidget);
       expect(api.purchases, isEmpty);
     });
   });
+
+  for (final email in ['alice+cadeau@example.com', 'alice@example.photography']) {
+    testWidgets('any email the API accepts is accepted, as $email', (tester) async {
+      final api = GiftVoucherApi();
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: '/bon-cadeau', size: phone);
+        await tester.enterText(find.widgetWithText(TextFormField, 'Votre nom *'), 'Alice Martin');
+        await tester.enterText(find.widgetWithText(TextFormField, 'Votre email *'), email);
+        await tester.tap(find.widgetWithText(ChoiceChip, '50 €'));
+        await _tapButton(tester, 'Continuer vers le paiement');
+
+        expect(api.purchases.single['buyer_email'], email);
+      });
+    });
+  }
 
   testWidgets('a card payment that does not succeed says so and can be tried again', (tester) async {
     final api = GiftVoucherApi();

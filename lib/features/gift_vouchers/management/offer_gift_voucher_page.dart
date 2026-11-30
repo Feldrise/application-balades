@@ -1,5 +1,6 @@
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
+import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/gift_vouchers/euros_input.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/gift_vouchers/management/gift_voucher_access_gate.dart';
@@ -122,7 +123,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                                 controller: _recipient,
                                 keyboardType: TextInputType.emailAddress,
                                 decoration: const InputDecoration(labelText: 'Email du destinataire'),
-                                validator: (text) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((text ?? '').trim()) ? null : 'Indiquez un email valide.',
+                                validator: emailInputError,
                               ),
                               const SizedBox(height: 12),
                               TextFormField(

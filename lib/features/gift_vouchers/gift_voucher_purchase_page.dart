@@ -1,5 +1,5 @@
-import 'package:balade/core/form_validator.dart';
 import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -223,7 +223,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(labelText: 'Votre email *', helperText: 'Le bon vous y est envoyé'),
-            validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez votre email' : FormValidator.emailValidator(value?.trim()),
+            validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
           ),
           const SizedBox(height: 20),
           Text('Sur le bon (facultatif)', style: theme.textTheme.titleMedium),
