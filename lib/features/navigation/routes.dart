@@ -127,7 +127,7 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
           pageBuilder: (context, state) => _buildPageWithDefaultTransition(
             context: context,
             state: state,
-            child: UserReservationsPage(addToReservationId: int.tryParse(state.uri.queryParameters['ajouter'] ?? '')),
+            child: const UserReservationsPage(),
           ),
           routes: [
             GoRoute(

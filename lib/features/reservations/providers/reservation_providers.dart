@@ -21,6 +21,18 @@ final userReservationsProvider = FutureProvider.autoDispose<List<Reservation>>((
   return service.fetchUserReservations(token: authed.token);
 });
 
+/// The reservations of the connected booker, each with its balade (null when it could not be loaded): its cover, its
+/// guides, and whether it is paid online.
+final bookerReservationsProvider = FutureProvider.autoDispose<List<(Reservation, Ramble?)>>((ref) async {
+  final reservations = await ref.watch(userReservationsProvider.future);
+  final ids = {for (final reservation in reservations) reservation.rambleId};
+  final rambles = <int, Ramble?>{};
+  await Future.wait([
+    for (final id in ids) ref.watch(reservationRambleProvider(id).future).then<void>((ramble) => rambles[id] = ramble, onError: (_) => rambles[id] = null),
+  ]);
+  return [for (final reservation in reservations) (reservation, rambles[reservation.rambleId])];
+});
+
 /// One reservation of the connected booker, as the target of the link of the confirmation request.
 final reservationProvider = FutureProvider.autoDispose.family<Reservation, int>((ref, id) async {
   final authed = ref.watch(authenticationProvider);
@@ -57,7 +69,13 @@ class ReservationFormState {
   final int? existingReservationId;
 
   ReservationFormState copyWith({ReservationDraft? draft, bool? isSubmitting, String? error, Reservation? created, int? existingReservationId}) {
-    return ReservationFormState(draft: draft ?? this.draft, isSubmitting: isSubmitting ?? this.isSubmitting, error: error, created: created ?? this.created, existingReservationId: existingReservationId);
+    return ReservationFormState(
+      draft: draft ?? this.draft,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      error: error,
+      created: created ?? this.created,
+      existingReservationId: existingReservationId,
+    );
   }
 }
 
@@ -115,4 +133,7 @@ class ReservationFormNotifier extends StateNotifier<ReservationFormState> {
 }
 
 /// The current time for the reservation rules, replaced in tests.
-final reservationClockProvider = Provider<DateTime Function()>((ref) => () => clock.now());
+final reservationClockProvider = Provider<DateTime Function()>(
+  (ref) =>
+      () => clock.now(),
+);

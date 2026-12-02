@@ -42,9 +42,9 @@ void main() {
     testWidgets('an explicit redirection wins over the landing of the role', (tester) async {
       final api = LoginApi(accounts: [adminUser]);
       await withFakeApi(api, () async {
-        await pumpSignedOutApp(tester, api: api, location: '/connexion?redirection=%2Fmes-reservations%3Fajouter%3D12');
+        await pumpSignedOutApp(tester, api: api, location: '/connexion?redirection=%2Fbalades%2F3%2Freserver');
         await _logIn(tester, 'admin@example.com');
-        expect(currentLocation(tester), '/mes-reservations?ajouter=12');
+        expect(currentLocation(tester), '/balades/3/reserver');
       });
     });
   });

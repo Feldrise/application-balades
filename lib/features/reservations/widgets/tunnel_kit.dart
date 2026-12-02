@@ -2,7 +2,9 @@ import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/themes/charte.dart';
+import 'package:balade/features/reservations/booking_progress.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// The building blocks of the pages of the reservation journey, charter A2: the page on the grid, its title, the two
 /// columns of desktop, the panels and ticket-like boxes, the notices, the amounts and the dated steps.
@@ -457,3 +459,82 @@ String peopleCount(int count) => count > 1 ? '$count personnes' : '1 personne';
 
 /// « 3 participants », « 1 participant ».
 String participantsCount(int count) => count > 1 ? '$count participants' : '1 participant';
+
+/// The status of a reservation in a pill, mixing where it stands and what is left to do: yellow to confirm now,
+/// cream when still to confirm or to pay, pale green when confirmed, grey in the waiting list, pale pink cancelled.
+class BookingStatusPill extends StatelessWidget {
+  const BookingStatusPill({super.key, required this.status, this.size = 12.5});
+
+  final BookingStatus status;
+  final double size;
+
+  static const _ochreText = Color(0xff6b5200);
+
+  @override
+  Widget build(BuildContext context) {
+    final (foreground, background, icon) = switch (status) {
+      BookingStatus.toConfirmNow => (Charte.ink, Charte.yellow, Icons.notifications_active_outlined),
+      BookingStatus.toConfirm => (_ochreText, Charte.cream, Icons.schedule),
+      BookingStatus.toPay => (_ochreText, Charte.cream, Icons.credit_card),
+      BookingStatus.confirmed || BookingStatus.paid => (Charte.shadowGreen, Charte.paleGreen, Icons.check_circle_outline),
+      BookingStatus.waitingList => (const Color(0xff3d4a40), const Color(0xffe9ede8), Icons.hourglass_top),
+      BookingStatus.cancelled => (Charte.darkRed, Charte.palePink, Icons.block),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(99)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: size + 3, color: foreground),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              status.label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: 0, color: foreground),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A page of the booker asked signed out: [message], and the login that comes back to [redirection].
+class SignInInvite extends StatelessWidget {
+  const SignInInvite({super.key, required this.title, required this.message, required this.redirection});
+
+  final String title;
+  final String message;
+  final String redirection;
+
+  @override
+  Widget build(BuildContext context) {
+    return TunnelPage(
+      maxWidth: 680,
+      children: [
+        TunnelTitle(overline: 'Votre espace', title: title),
+        const SizedBox(height: 24),
+        TunnelPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(message, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(
+                'Un code vous est envoyé par email : pas de mot de passe à retenir.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.muted),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => GoRouter.of(context).go(Uri(path: '/connexion', queryParameters: {'redirection': redirection}).toString()),
+                icon: const Icon(Icons.login),
+                label: const Text('Se connecter'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
