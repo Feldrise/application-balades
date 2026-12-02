@@ -33,6 +33,9 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
   bool _isSaving = false;
   String? _error;
 
+  /// The errors the API told on the text fields, by field, until the next attempt.
+  final Map<String, String> _fieldErrors = {};
+
   @override
   void dispose() {
     for (final controller in [_amount, _recipient, _beneficiary, _message, _reason]) {
@@ -42,6 +45,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
   }
 
   Future<void> _offer() async {
+    _fieldErrors.clear();
     if (!_form.currentState!.validate()) return;
     final token = ref.read(authenticationProvider)?.token;
     if (token == null) return;
@@ -65,7 +69,14 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Bon offert envoyé à $recipient')));
       context.go('/admin/bons-cadeaux/${voucher.id}');
     } on GiftVoucherException catch (e) {
-      if (mounted) setState(() => _error = giftVoucherErrorMessage(e));
+      if (!mounted) return;
+      final tooLong = giftVoucherTextTooLong(e);
+      if (tooLong == null) {
+        setState(() => _error = giftVoucherErrorMessage(e));
+      } else {
+        setState(() => _fieldErrors[tooLong.field] = tooLong.error);
+        _form.currentState!.validate();
+      }
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -129,16 +140,18 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                               TextFormField(
                                 key: const Key('offer-beneficiary'),
                                 controller: _beneficiary,
-                                maxLength: 100,
+                                maxLength: giftVoucherNameMaxLength,
                                 decoration: const InputDecoration(labelText: 'Nom du bénéficiaire (facultatif)'),
+                                validator: (_) => _fieldErrors['beneficiary_name'],
                               ),
                               const SizedBox(height: 12),
                               TextFormField(
                                 key: const Key('offer-message'),
                                 controller: _message,
-                                maxLength: 500,
+                                maxLength: giftVoucherMessageMaxLength,
                                 maxLines: 3,
                                 decoration: const InputDecoration(labelText: 'Message imprimé sur le bon (facultatif)'),
+                                validator: (_) => _fieldErrors['message'],
                               ),
                               const SizedBox(height: 12),
                               TextFormField(

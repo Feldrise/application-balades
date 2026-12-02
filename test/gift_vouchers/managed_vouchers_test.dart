@@ -180,4 +180,46 @@ void main() {
       expect(_listed(api), isEmpty);
     });
   });
+
+  testWidgets('the texts of an offer printed on the voucher stop at what fits its page', (tester) async {
+    final api = GiftVoucherApi(rambles: [balade(1, inDays: 2)], access: _collecting);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/bons-cadeaux/offrir', user: guide, size: phone);
+
+      await tester.enterText(find.byKey(const Key('offer-amount')), '20');
+      await tester.enterText(find.byKey(const Key('offer-recipient')), 'winner@example.com');
+      await tester.enterText(find.byKey(const Key('offer-beneficiary')), 'b' * 70);
+      await tester.enterText(find.byKey(const Key('offer-message')), 'm' * 350);
+      await tester.pump();
+      expect(find.text('300/300'), findsOneWidget);
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Offrir le bon'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Offrir le bon'));
+      await tester.pumpAndSettle();
+
+      expect(api.offers.single['beneficiary_name'], 'b' * 60);
+      expect(api.offers.single['message'], 'm' * 300);
+    });
+  });
+
+  for (final (field, key, limit) in [('beneficiary_name', 'offer-beneficiary', 60), ('message', 'offer-message', 300)]) {
+    testWidgets('an offer with its $field refused as too long by the API is told on its field', (tester) async {
+      final api = GiftVoucherApi(
+        rambles: [balade(1, inDays: 2)],
+        access: _collecting,
+        offerRefusal: json({'status': 'invalid request', 'error': '$field is limited to $limit characters'}, status: 400),
+      );
+      await withFakeApi(api, () async {
+        await pumpManagementApp(tester, api: api, location: '/admin/bons-cadeaux/offrir', user: guide, size: phone);
+
+        await tester.enterText(find.byKey(const Key('offer-amount')), '20');
+        await tester.enterText(find.byKey(const Key('offer-recipient')), 'winner@example.com');
+        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Offrir le bon'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Offrir le bon'));
+        await tester.pumpAndSettle();
+
+        expect(find.descendant(of: find.byKey(Key(key)), matching: find.text('$limit caractères au plus.')), findsOneWidget);
+        expect(find.textContaining('Une erreur est survenue'), findsNothing);
+      });
+    });
+  }
 }

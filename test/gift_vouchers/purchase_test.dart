@@ -205,4 +205,50 @@ void main() {
       expectNoOverflow(tester);
     });
   });
+
+  testWidgets('the texts printed on the voucher stop at what fits its page, the message with a counter', (tester) async {
+    final api = GiftVoucherApi();
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/bon-cadeau', size: phone);
+
+      expect(find.text('0/300'), findsOneWidget, reason: 'the message tells how much is left');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Votre nom *'), 'n' * 70);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Votre email *'), 'alice@example.com');
+      await tester.tap(find.widgetWithText(ChoiceChip, '50 €'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Nom du bénéficiaire'), 'b' * 70);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Message personnel'), 'm' * 350);
+      await tester.pump();
+      expect(find.text('300/300'), findsOneWidget);
+      await _tapButton(tester, 'Continuer vers le paiement');
+
+      expect(api.purchases.single, {
+        'buyer_name': 'n' * 60,
+        'buyer_email': 'alice@example.com',
+        'amount': 5000,
+        'beneficiary_name': 'b' * 60,
+        'message': 'm' * 300,
+      });
+      expectNoOverflow(tester);
+    });
+  });
+
+  for (final (field, label, limit) in [
+    ('buyer_name', 'Votre nom *', 60),
+    ('beneficiary_name', 'Nom du bénéficiaire', 60),
+    ('message', 'Message personnel', 300),
+  ]) {
+    testWidgets('a $field refused as too long by the API is told on its field', (tester) async {
+      final api = GiftVoucherApi(purchaseRefusal: json({'status': 'invalid request', 'error': '$field is limited to $limit characters'}, status: 400));
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: '/bon-cadeau', size: phone);
+
+        await _fillBuyer(tester);
+        await tester.tap(find.widgetWithText(ChoiceChip, '50 €'));
+        await _tapButton(tester, 'Continuer vers le paiement');
+
+        expect(find.descendant(of: find.widgetWithText(TextFormField, label), matching: find.text('$limit caractères au plus.')), findsOneWidget);
+        expect(find.textContaining('Une erreur est survenue'), findsNothing);
+      });
+    });
+  }
 }

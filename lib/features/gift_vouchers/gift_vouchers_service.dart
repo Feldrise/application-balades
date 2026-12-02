@@ -503,6 +503,18 @@ String giftVoucherStatusLabel(String status) => switch (status) {
   _ => 'Actif',
 };
 
+/// The lengths the API accepts for the texts printed on the voucher, for it to fit its single page.
+const giftVoucherNameMaxLength = 60;
+const giftVoucherMessageMaxLength = 300;
+
+/// The text field the API refused as too long to fit the printed voucher (`buyer_name`, `beneficiary_name` or `message`),
+/// and the error to tell on it; null when the request is refused for another reason.
+({String field, String error})? giftVoucherTextTooLong(GiftVoucherException e) {
+  final match = RegExp(r'^(\w+) is limited to (\d+) characters$').firstMatch(e.message);
+  if (e.statusCode != 400 || match == null) return null;
+  return (field: match.group(1)!, error: '${match.group(2)} caractères au plus.');
+}
+
 /// The message told to the buyer when the API refuses to start a purchase.
 String giftVoucherPurchaseErrorMessage(GiftVoucherException e) => switch (e.reason) {
   'too_many_attempts' => 'Trop d\'achats ont été commencés depuis votre connexion. Réessayez dans une heure.',

@@ -16,9 +16,6 @@ const _suggestedAmounts = [20, 30, 50, 100];
 const _minimumAmount = 10;
 const _maximumAmount = 300;
 
-/// The length the API accepts for the personal message.
-const _messageMaxLength = 500;
-
 /// Whether gift vouchers can be bought right now.
 final giftVoucherAvailabilityProvider = FutureProvider.autoDispose<bool>((ref) => ref.read(giftVouchersServiceProvider).isAvailable());
 
@@ -51,6 +48,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   PaymentToMake? _payment;
   String? _error;
 
+  /// The errors the API told on the text fields, by field, until the next attempt.
+  final Map<String, String> _fieldErrors = {};
+
   @override
   void dispose() {
     for (final controller in [_name, _email, _freeAmount, _beneficiary, _message]) {
@@ -66,6 +66,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     setState(() {
       _submitted = true;
       _error = null;
+      _fieldErrors.clear();
     });
     final formValid = _formKey.currentState!.validate();
     final amount = _amount;
@@ -83,7 +84,14 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         });
       }
     } on GiftVoucherException catch (e) {
-      if (mounted) setState(() => _error = giftVoucherPurchaseErrorMessage(e));
+      if (!mounted) return;
+      final tooLong = giftVoucherTextTooLong(e);
+      if (tooLong == null) {
+        setState(() => _error = giftVoucherPurchaseErrorMessage(e));
+      } else {
+        setState(() => _fieldErrors[tooLong.field] = tooLong.error);
+        _formKey.currentState!.validate();
+      }
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
@@ -215,8 +223,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           TextFormField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
+            maxLength: giftVoucherNameMaxLength,
             decoration: const InputDecoration(labelText: 'Votre nom *'),
-            validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez votre nom' : null,
+            validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez votre nom' : _fieldErrors['buyer_name'],
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -231,15 +240,17 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           TextFormField(
             controller: _beneficiary,
             textCapitalization: TextCapitalization.words,
-            maxLength: 100,
+            maxLength: giftVoucherNameMaxLength,
             decoration: const InputDecoration(labelText: 'Nom du bénéficiaire'),
+            validator: (_) => _fieldErrors['beneficiary_name'],
           ),
           const SizedBox(height: 4),
           TextFormField(
             controller: _message,
             maxLines: 4,
-            maxLength: _messageMaxLength,
+            maxLength: giftVoucherMessageMaxLength,
             decoration: const InputDecoration(labelText: 'Message personnel', alignLabelWithHint: true),
+            validator: (_) => _fieldErrors['message'],
           ),
           if (_error != null) ...[const SizedBox(height: 12), _Notice(message: _error!)],
           const SizedBox(height: 16),
