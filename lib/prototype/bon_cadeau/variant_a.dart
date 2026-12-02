@@ -30,7 +30,7 @@ class _GiftAState extends State<GiftA> {
     final gap = wide ? 112.0 : 64.0;
     return ListView(
       children: [
-        _hero(context, wide),
+        giftHero(context, wide, onCompose: () => _goTo(_form), onBalance: () => _goTo(_balance)),
         Padding(
           padding: EdgeInsets.only(top: wide ? 72 : 48),
           child: Grid(child: perksRow(context)),
@@ -50,7 +50,7 @@ class _GiftAState extends State<GiftA> {
         ),
         Padding(
           padding: EdgeInsets.only(top: gap),
-          child: _Programme(),
+          child: GiftProgramme(),
         ),
         Padding(
           padding: EdgeInsets.only(top: gap),
@@ -73,92 +73,92 @@ class _GiftAState extends State<GiftA> {
         ),
         Padding(
           padding: EdgeInsets.only(top: gap),
-          child: KeyedSubtree(key: _balance, child: _BalanceBand()),
+          child: KeyedSubtree(key: _balance, child: GiftBalanceBand()),
         ),
         const Padding(padding: EdgeInsets.only(top: 96), child: SiteFooter()),
       ],
     );
   }
+}
 
-  Widget _hero(BuildContext context, bool wide) {
-    final title = Text.rich(
-      TextSpan(
-        style: c.titleFont(wide ? 46 : 30, weight: FontWeight.w900),
+Widget giftHero(BuildContext context, bool wide, {required VoidCallback onCompose, required VoidCallback onBalance, String ctaLabel = 'Composer mon bon'}) {
+  final title = Text.rich(
+    TextSpan(
+      style: c.titleFont(wide ? 46 : 30, weight: FontWeight.w900),
+      children: [
+        TextSpan(text: wide ? 'Offrez une balade nature,\nils choisiront ' : 'Offrez une balade nature, ils choisiront '),
+        highlighted('la date', c.titleFont(wide ? 46 : 30, weight: FontWeight.w900)),
+      ],
+    ),
+  );
+  final text = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      overline('Bon cadeau'),
+      const SizedBox(height: 12),
+      title,
+      const SizedBox(height: 14),
+      Text('Un bon du montant de votre choix, valable 12 mois sur toutes les balades avec paiement en ligne, quel que soit le guide.', style: c.bodyFont(wide ? 18 : 16, color: muted)),
+      const SizedBox(height: 26),
+      Wrap(
+        spacing: 18,
+        runSpacing: 14,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          TextSpan(text: wide ? 'Offrez une balade nature,\nils choisiront ' : 'Offrez une balade nature, ils choisiront '),
-          highlighted('la date', c.titleFont(wide ? 46 : 30, weight: FontWeight.w900)),
+          cta(ctaLabel, onCompose, icon: Icons.card_giftcard),
+          arrowLink('J\'ai reçu un bon', onBalance),
         ],
       ),
-    );
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        overline('Bon cadeau'),
-        const SizedBox(height: 12),
-        title,
-        const SizedBox(height: 14),
-        Text('Un bon du montant de votre choix, valable 12 mois sur toutes les balades avec paiement en ligne, quel que soit le guide.', style: c.bodyFont(wide ? 18 : 16, color: muted)),
-        const SizedBox(height: 26),
-        Wrap(
-          spacing: 18,
-          runSpacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            cta('Composer mon bon', () => _goTo(_form), icon: Icons.card_giftcard),
-            arrowLink('J\'ai reçu un bon', () => _goTo(_balance)),
-          ],
-        ),
-      ],
-    );
-    final preview = Transform.rotate(angle: -0.035, child: liveVoucher());
-    if (wide) {
-      return Grid(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 56),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(flex: 5, child: text),
-              const SizedBox(width: 56),
-              Expanded(
-                flex: 6,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Padding(padding: const EdgeInsets.only(top: 30, bottom: 90, left: 70), child: preview),
-                    Positioned(left: -40, bottom: -30, child: c.illustration(2, height: 190)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    ],
+  );
+  final preview = Transform.rotate(angle: -0.035, child: liveVoucher());
+  if (wide) {
     return Grid(
       child: Padding(
-        padding: const EdgeInsets.only(top: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.only(top: 56),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            text,
-            const SizedBox(height: 32),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Padding(padding: const EdgeInsets.only(bottom: 70), child: preview),
-                Positioned(right: -4, bottom: -10, child: c.illustration(2, height: 120)),
-              ],
+            Expanded(flex: 5, child: text),
+            const SizedBox(width: 56),
+            Expanded(
+              flex: 6,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(padding: const EdgeInsets.only(top: 30, bottom: 90, left: 70), child: preview),
+                  Positioned(left: -40, bottom: -30, child: c.illustration(2, height: 190)),
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
   }
+  return Grid(
+    child: Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          text,
+          const SizedBox(height: 32),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(padding: const EdgeInsets.only(bottom: 70), child: preview),
+              Positioned(right: -4, bottom: -10, child: c.illustration(2, height: 120)),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Ce que le bon permet de vivre : trois balades au programme, sans cartes.
-class _Programme extends StatelessWidget {
+class GiftProgramme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
@@ -333,7 +333,7 @@ class _FormBand extends StatelessWidget {
 }
 
 /// « Vous avez reçu un bon ? » : la consultation du solde, en bas de la page de vente.
-class _BalanceBand extends StatelessWidget {
+class GiftBalanceBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);

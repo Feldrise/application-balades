@@ -1,25 +1,27 @@
 // PROTOTYPE — throwaway (branche proto/bon-cadeau).
-// Trois variantes de la page bon cadeau `/bon-cadeau` et de son solde `/bon-cadeau/solde`, à choisir avec ?variant=A|B|C
+// Trois variantes de la page bon cadeau `/bon-cadeau` et de son solde `/bon-cadeau/solde`, à choisir avec ?variant=A|A2|B|C
 // ou la barre flottante (← →). Rien n'est envoyé à l'API : paiement et solde sont factices.
 import 'package:balade/prototype/accueil/accueil_kit.dart';
 import 'package:balade/prototype/accueil/variant_a2.dart';
 import 'package:balade/prototype/bon_cadeau/bon_cadeau_kit.dart';
 import 'package:balade/prototype/bon_cadeau/variant_a.dart';
+import 'package:balade/prototype/bon_cadeau/variant_a2.dart';
 import 'package:balade/prototype/bon_cadeau/variant_b.dart';
 import 'package:balade/prototype/bon_cadeau/variant_c.dart';
 import 'package:balade/prototype/charte/prototype_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-const _keys = ['A', 'B', 'C'];
-const _labels = ['A · Page de vente', 'B · Atelier du bon', 'C · Offrir une balade'];
+const _keys = ['A', 'A2', 'B', 'C'];
+const _labels = ['A · Page de vente', 'A2 · Page de vente resserrée', 'B · Atelier du bon', 'C · Offrir une balade'];
 const _pitches = [
   'Page longue qui raconte : bon en aperçu, atouts, mode d\'emploi du PDF, balades au programme, puis le formulaire (20/30/50/100 €), FAQ, solde en bas.',
+  'A avec les recommandations : formules (une personne 20 €, un duo 40 €, une famille 70 €) chiffrées sur le vrai programme, 40 € présélectionné, formulaire tout de suite sur mobile, aperçu au-dessus du bouton.',
   'La page est le formulaire : bon en grand qui se met à jour, montant au curseur avec son équivalent en balades. Onglet « J\'ai reçu un bon » en haut.',
   'Assistant en 3 étapes : pour qui (une personne 20 €, un duo 40 €, une famille 70 €, ou libre), votre mot, vos coordonnées. Solde en lien discret.',
 ];
 
-final giftVariant = ValueNotifier<int>(0);
+final giftVariant = ValueNotifier<int>(1);
 
 void _sync(GoRouterState state) {
   final v = _keys.indexOf(state.uri.queryParameters['variant'] ?? '');
@@ -39,7 +41,8 @@ class ProtoBonCadeau extends StatelessWidget {
         if (draft.stage != GiftStage.form) return const CheckoutView();
         return switch (giftVariant.value) {
           0 => const GiftA(),
-          1 => const GiftB(),
+          1 => const GiftA2(),
+          2 => const GiftB(),
           _ => const GiftC(),
         };
       },
@@ -59,7 +62,7 @@ class ProtoSolde extends StatelessWidget {
       builder: (context, v, _) {
         final wide = isWide(context);
         final intro = Text('Saisissez le code inscrit sur le bon : vous verrez ce qu\'il reste à utiliser, et jusqu\'à quand.', style: c.bodyFont(wide ? 17 : 15.5, color: muted));
-        final content = v == 1
+        final content = v == 2
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -129,4 +132,4 @@ class GiftSwitcher extends StatelessWidget {
 }
 
 /// La barre fixe de B sur mobile : le sélecteur remonte au-dessus.
-bool giftHasStickyBar(BuildContext context, String path) => path == '/bon-cadeau' && giftVariant.value == 1 && !isWide(context) && draft.stage == GiftStage.form;
+bool giftHasStickyBar(BuildContext context, String path) => path == '/bon-cadeau' && giftVariant.value == 2 && !isWide(context) && draft.stage == GiftStage.form;
