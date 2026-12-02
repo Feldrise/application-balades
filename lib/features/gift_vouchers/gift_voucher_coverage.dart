@@ -61,7 +61,7 @@ String coverageText(List<Ramble>? payable, int amount, {String? balade}) {
     return '$start ${suggested.who} (${suggested.detail}) $share. $range : $rule';
   }
 
-  final usual = adults[adults.length ~/ 2];
+  final usual = _mostCommon(adults);
   final places = (amount / usual).floor();
   final what = switch (places) {
     0 => 'une partie d\'une place adulte',
@@ -69,6 +69,16 @@ String coverageText(List<Ramble>? payable, int amount, {String? balade}) {
     _ => '$places places adultes',
   };
   return '$start environ $what au tarif le plus courant (${euros(usual)}). $range.';
+}
+
+/// The most common of [sorted] tariffs (sorted ascending), the lowest of the equally common.
+double _mostCommon(List<double> sorted) {
+  final counts = <double, int>{};
+  for (final tariff in sorted) {
+    counts[tariff] = (counts[tariff] ?? 0) + 1;
+  }
+  // Ascending order: the first of the most counted is the lowest
+  return counts.entries.reduce((best, entry) => entry.value > best.value ? entry : best).key;
 }
 
 /// The amount of a voucher for an adult place on the balade whose adult tariff is [tariff] euros: rounded up to whole

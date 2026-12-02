@@ -143,6 +143,30 @@ void main() {
         });
       });
 
+      testWidgets('a free amount counts places at the most common adult tariff, the lowest of equals', (tester) async {
+        await _onPage(
+          size: size,
+          makeApi: (_) => GiftVoucherApi(
+            rambles: [
+              _priced(1, 'Les lichens', inDays: 3, prices: [10]),
+              _priced(2, 'Les mousses', inDays: 4, prices: [10]),
+              _priced(3, 'Oiseaux du canal', inDays: 5, prices: [20]),
+              _priced(4, 'Nuit des chouettes', inDays: 6, prices: [30]),
+              _priced(5, 'Arbres remarquables', inDays: 7, prices: [40]),
+            ],
+          ),
+          tester,
+          (api) async {
+            await _tap(tester, _amount('Autre'));
+            await _enter(tester, 'Montant en euros', '35');
+            expect(
+              find.text('Avec 35 €, de quoi offrir environ 3 places adultes au tarif le plus courant (10 €). Les tarifs vont de 10 € à 40 € par adulte selon la balade.'),
+              findsOneWidget,
+            );
+          },
+        );
+      });
+
       testWidgets('without a collector, only the form gives way to a notice', (tester) async {
         await _onPage(size: size, makeApi: (rambles) => GiftVoucherApi(rambles: rambles, available: false), tester, (api) async {
           expect(find.textContaining('L\'achat de bons cadeaux est momentanément indisponible'), findsOneWidget);
@@ -180,7 +204,7 @@ void main() {
         await _enter(tester, 'Montant en euros', '35');
         expect(
           find.text(
-            'Avec 35 €, de quoi offrir environ 2 places adultes au tarif le plus courant (15 €). Les tarifs vont de 12 € à 25 € par adulte selon la balade.',
+            'Avec 35 €, de quoi offrir environ 2 places adultes au tarif le plus courant (12 €). Les tarifs vont de 12 € à 25 € par adulte selon la balade.',
           ),
           findsOneWidget,
         );
