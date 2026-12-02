@@ -187,11 +187,11 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
         ),
       if (_error != null) ...[const SizedBox(height: 12), TunnelNotice(_error!, kind: NoticeKind.error)],
       const SizedBox(height: 14),
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ActionLink('Payer plus tard', onTap: _isPaying ? null : () => context.go('/mes-reservations/${widget.reservationId}')),
-          Text(' depuis votre réservation, même après la balade.', style: text.bodyMedium?.copyWith(color: Charte.muted)),
+          Text('Vous pourrez payer depuis votre réservation, même après la balade.', style: text.bodyMedium?.copyWith(color: Charte.muted)),
         ],
       ),
     ];

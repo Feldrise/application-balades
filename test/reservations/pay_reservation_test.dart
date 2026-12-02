@@ -108,15 +108,20 @@ void main() {
     );
   });
 
-  testWidgets('the booker may pay later, from the reservation', (tester) async {
-    await _onPayment(
-      tester,
-      check: () async {
-        await _tap(tester, find.text('Payer plus tard'));
-        expect(currentLocation(tester), '/mes-reservations/12');
-      },
-    );
-  });
+  for (final (name, size) in _sizes) {
+    testWidgets('the booker may pay later, from the reservation, told so in a whole sentence, $name', (tester) async {
+      await _onPayment(
+        tester,
+        size: size,
+        check: () async {
+          expect(find.textContaining('depuis votre réservation, même après la balade.'), findsOneWidget);
+          expect(find.text('Vous pourrez payer depuis votre réservation, même après la balade.'), findsOneWidget);
+          await _tap(tester, find.text('Payer plus tard'));
+          expect(currentLocation(tester), '/mes-reservations/12');
+        },
+      );
+    });
+  }
 
   testWidgets('a visitor is asked to sign in, and comes back to the payment', (tester) async {
     final api = BookerApi(
