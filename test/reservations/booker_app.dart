@@ -118,6 +118,18 @@ class BookerApi extends FakeApi {
       if (participants.isEmpty) bookings[index] = {...bookings[index], 'status': 'cancelled'};
       return _ok(bookings[index]);
     }
+    final participantUpdated = RegExp(r'/reservations/(\d+)/participants/(\d+)$').firstMatch(path);
+    if (request.method == 'PUT' && participantUpdated != null) {
+      requests.add(request);
+      final body = jsonDecode(request.body) as Map<String, Object?>;
+      final index = _indexOf(participantUpdated.group(1)!);
+      final participants = [
+        for (final p in (bookings[index]['participants'] as List).cast<Map<String, Object?>>())
+          '${p['id']}' == participantUpdated.group(2) ? {...p, 'first_name': body['first_name'], 'last_name': body['last_name'], 'price_label': body['price_label']} : p,
+      ];
+      bookings[index] = _withParticipants(bookings[index], participants);
+      return _ok(bookings[index]);
+    }
     final participantsAdded = RegExp(r'/reservations/(\d+)/participants$').firstMatch(path)?.group(1);
     if (request.method == 'POST' && participantsAdded != null) {
       requests.add(request);

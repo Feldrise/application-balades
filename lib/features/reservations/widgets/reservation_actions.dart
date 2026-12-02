@@ -164,7 +164,7 @@ Future<void> removeParticipant(BuildContext context, WidgetRef ref, Reservation 
   if (!confirmed || !context.mounted) return;
 
   final saved = await _runChange(context, ref, (service, token) => service.removeParticipant(reservation.id, participant.id, token: token));
-  if (saved != null && context.mounted) await _afterRelease(context, saved, isLast ? 'Réservation annulée' : 'Participant retiré');
+  if (saved != null && context.mounted) _afterRelease(context, isLast ? 'Réservation annulée' : 'Participant retiré');
 }
 
 /// Cancels the whole reservation after confirmation.
@@ -178,144 +178,37 @@ Future<void> cancelReservation(BuildContext context, WidgetRef ref, Reservation 
   if (!confirmed || !context.mounted) return;
 
   final saved = await _runChange(context, ref, (service, token) => service.cancelReservation(reservation.id, token: token));
-  if (saved != null && context.mounted) await _afterRelease(context, saved, 'Réservation annulée');
+  if (saved != null && context.mounted) _afterRelease(context, 'Réservation annulée');
 }
 
-/// After a removal or a cancellation, invites the booker of a paid reservation to contact the guide.
-Future<void> _afterRelease(BuildContext context, Reservation saved, String done) async {
-  if (!saved.hasSuccessfulPayment) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
-    return;
-  }
-  await showDialog<void>(context: context, builder: (_) => ContactGuideDialog(rambleId: saved.rambleId, title: done));
+/// After a removal or a cancellation, tells it is done; the booker of a paid reservation is invited to contact the
+/// guide on the page (see [refundToAskTheGuide]).
+void _afterRelease(BuildContext context, String done) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
+
+/// More was paid than the reservation now costs, after a removal or a cancellation: no refund is automatic, the
+/// booker is invited to contact the guide (ADR 0002).
+bool refundToAskTheGuide(Reservation reservation) {
+  if (reservation.amountPaid <= 0) return false;
+  if (reservation.status == 'cancelled') return true;
+  return !reservation.hasMissingPrices && reservation.amountPaid > reservation.estimatedAmount;
 }
 
-/// Changes the name or tariff of a participant before payment, or specifies their missing tariff once paid.
-Future<void> editParticipant(BuildContext context, WidgetRef ref, Reservation reservation, Participant participant) async {
-  final result = await showDialog<({String firstName, String lastName, String priceLabel})>(
-    context: context,
-    builder: (_) => _EditParticipantDialog(reservation: reservation, participant: participant),
-  );
-  if (result == null || !context.mounted) return;
-
+/// Changes the name or tariff of a participant before payment, or specifies their missing tariff once paid. Returns
+/// whether it was saved; a refusal is told.
+Future<bool> saveParticipant(
+  BuildContext context,
+  WidgetRef ref,
+  Reservation reservation,
+  Participant participant, {
+  required String firstName,
+  required String lastName,
+  required String priceLabel,
+}) async {
   final saved = await _runChange(
     context,
     ref,
-    (service, token) => service.updateParticipant(reservation.id, participant.id, firstName: result.firstName, lastName: result.lastName, priceLabel: result.priceLabel, token: token),
+    (service, token) => service.updateParticipant(reservation.id, participant.id, firstName: firstName, lastName: lastName, priceLabel: priceLabel, token: token),
   );
   if (saved != null && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Participant modifié')));
-}
-
-/// No automatic refund: the booker of a paid reservation is invited to contact the guide.
-class ContactGuideDialog extends ConsumerWidget {
-  const ContactGuideDialog({super.key, required this.rambleId, required this.title});
-
-  final int rambleId;
-  final String title;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final guides = ref.watch(reservationRambleProvider(rambleId)).value?.guides ?? const [];
-
-    return AlertDialog(
-      icon: Icon(Icons.support_agent, color: theme.colorScheme.primary, size: 40),
-      title: Text(title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Vous aviez déjà payé cette réservation. Aucun remboursement n\'est automatique : contactez le guide de la balade pour en discuter.'),
-          for (final guide in guides) ...[
-            const SizedBox(height: 12),
-            Text('${guide.firstName} ${guide.lastName}', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-            if (guide.email.isNotEmpty) SelectableText(guide.email),
-            if (guide.phone != null && guide.phone!.isNotEmpty) SelectableText(guide.phone!),
-          ],
-        ],
-      ),
-      actions: [FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Compris'))],
-    );
-  }
-}
-
-class _EditParticipantDialog extends ConsumerStatefulWidget {
-  const _EditParticipantDialog({required this.reservation, required this.participant});
-
-  final Reservation reservation;
-  final Participant participant;
-
-  @override
-  ConsumerState<_EditParticipantDialog> createState() => _EditParticipantDialogState();
-}
-
-class _EditParticipantDialogState extends ConsumerState<_EditParticipantDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final _firstName = TextEditingController(text: widget.participant.firstName);
-  late final _lastName = TextEditingController(text: widget.participant.lastName);
-  late String? _priceLabel = widget.participant.priceMissing ? null : widget.participant.priceLabel;
-
-  @override
-  void dispose() {
-    _firstName.dispose();
-    _lastName.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final rambleAsync = ref.watch(reservationRambleProvider(widget.reservation.rambleId));
-    final prices = rambleAsync.value?.prices ?? const [];
-
-    return AlertDialog(
-      title: Text(widget.reservation.hasSuccessfulPayment ? 'Préciser le tarif' : 'Modifier le participant'),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _firstName,
-              enabled: !widget.reservation.hasSuccessfulPayment,
-              decoration: const InputDecoration(labelText: 'Prénom *', border: OutlineInputBorder()),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) => (value?.trim().isEmpty ?? true) ? 'Prénom requis' : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _lastName,
-              enabled: !widget.reservation.hasSuccessfulPayment,
-              decoration: const InputDecoration(labelText: 'Nom *', border: OutlineInputBorder()),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) => (value?.trim().isEmpty ?? true) ? 'Nom requis' : null,
-            ),
-            if (rambleAsync.isLoading) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
-            if (prices.length > 1) ...[
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: prices.any((p) => p.label == _priceLabel) ? _priceLabel : null,
-                decoration: const InputDecoration(labelText: 'Tarif *', border: OutlineInputBorder()),
-                items: [for (final price in prices) DropdownMenuItem(value: price.label, child: Text(price.label))],
-                onChanged: (value) => setState(() => _priceLabel = value),
-                validator: (value) => value == null ? 'Tarif requis' : null,
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
-        FilledButton(
-          onPressed: rambleAsync.isLoading
-              ? null
-              : () {
-                  if (!_formKey.currentState!.validate()) return;
-                  final priceLabel = prices.length > 1 ? _priceLabel! : (prices.isEmpty ? widget.participant.priceLabel : prices.first.label);
-                  Navigator.of(context).pop((firstName: _firstName.text.trim(), lastName: _lastName.text.trim(), priceLabel: priceLabel));
-                },
-          child: const Text('Enregistrer'),
-        ),
-      ],
-    );
-  }
+  return saved != null;
 }
