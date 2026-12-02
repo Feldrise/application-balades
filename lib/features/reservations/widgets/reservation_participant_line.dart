@@ -1,31 +1,80 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
+import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
-/// One participant of the reservation: first name, last name and tariff. Only the contact gives an email.
-class ReservationParticipantLine extends StatefulWidget {
-  const ReservationParticipantLine({super.key, required this.participant, required this.number, required this.tariffLabels, required this.onChanged, this.onRemove, this.canBeBooker = true});
+/// « Les participants »: « Je participe moi-même » when [canBeBooker], then the first and last name of each line, its
+/// tariff in a pill when the balade has a choice of tariffs. The tariff is set by the counters only.
+class ParticipantsFields extends StatelessWidget {
+  const ParticipantsFields({super.key, required this.draft, required this.onChanged, this.canBeBooker = true, this.firstNumber = 1});
 
-  final DraftParticipant participant;
-  final int number;
-
-  /// Tariffs to choose from; empty when the ramble has no tariff choice.
-  final List<String> tariffLabels;
-  final void Function({String? firstName, String? lastName, String? priceLabel, bool? isBooker}) onChanged;
-  final VoidCallback? onRemove;
+  final ReservationDraft draft;
+  final void Function(int index, {String? firstName, String? lastName, bool? isBooker}) onChanged;
 
   /// False when the booker is already a participant of the reservation.
   final bool canBeBooker;
 
+  /// The number of the first line, after the participants already in the reservation.
+  final int firstNumber;
+
   @override
-  State<ReservationParticipantLine> createState() => _ReservationParticipantLineState();
+  Widget build(BuildContext context) {
+    final wide = PublicLayout.isWide(context);
+    final bookerComes = canBeBooker && draft.participants.first.isBooker;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Prénom et nom de chacun, pour la liste du guide.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.muted)),
+        const SizedBox(height: 8),
+        if (canBeBooker)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            dense: true,
+            value: bookerComes,
+            onChanged: (value) => onChanged(0, isBooker: value ?? false),
+            title: const Text('Je participe moi-même'),
+          ),
+        const SizedBox(height: 8),
+        for (final (i, participant) in draft.participants.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: _NameLine(
+              key: ValueKey(participant.key),
+              participant: participant,
+              title: i == 0 && bookerComes ? 'Vous' : 'Participant ${firstNumber + i}',
+              tariff: draft.hasTariffChoice ? '${participant.priceLabel} · ${formatEuros(_amountOf(participant.priceLabel))}' : null,
+              gap: wide ? 14 : 10,
+              onChanged: ({firstName, lastName}) => onChanged(i, firstName: firstName, lastName: lastName),
+            ),
+          ),
+      ],
+    );
+  }
+
+  double _amountOf(String label) => draft.prices.where((p) => p.label == label).firstOrNull?.amount ?? 0;
 }
 
-class _ReservationParticipantLineState extends State<ReservationParticipantLine> {
-  late final TextEditingController _firstName = TextEditingController(text: widget.participant.firstName);
-  late final TextEditingController _lastName = TextEditingController(text: widget.participant.lastName);
+class _NameLine extends StatefulWidget {
+  const _NameLine({super.key, required this.participant, required this.title, required this.tariff, required this.gap, required this.onChanged});
+
+  final DraftParticipant participant;
+  final String title;
+  final String? tariff;
+  final double gap;
+  final void Function({String? firstName, String? lastName}) onChanged;
 
   @override
-  void didUpdateWidget(ReservationParticipantLine oldWidget) {
+  State<_NameLine> createState() => _NameLineState();
+}
+
+class _NameLineState extends State<_NameLine> {
+  late final _firstName = TextEditingController(text: widget.participant.firstName);
+  late final _lastName = TextEditingController(text: widget.participant.lastName);
+
+  @override
+  void didUpdateWidget(_NameLine oldWidget) {
     super.didUpdateWidget(oldWidget);
     // The line can be prefilled after it is built.
     if (_firstName.text != widget.participant.firstName) _firstName.text = widget.participant.firstName;
@@ -41,77 +90,50 @@ class _ReservationParticipantLineState extends State<ReservationParticipantLine>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final participant = widget.participant;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Row(
-              children: [
-                Icon(participant.isBooker ? Icons.person : Icons.person_outline, color: theme.colorScheme.primary, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text('Participant ${widget.number}', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                ),
-                if (widget.onRemove != null)
-                  IconButton(
-                    onPressed: widget.onRemove,
-                    icon: Icon(Icons.remove_circle_outline, color: theme.colorScheme.error),
-                    tooltip: 'Retirer ce participant',
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _firstName,
-                    decoration: const InputDecoration(labelText: 'Prénom *', border: OutlineInputBorder()),
-                    textCapitalization: TextCapitalization.words,
-                    onChanged: (value) => widget.onChanged(firstName: value),
-                    validator: (value) => (value?.trim().isEmpty ?? true) ? 'Prénom requis' : null,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _lastName,
-                    decoration: const InputDecoration(labelText: 'Nom *', border: OutlineInputBorder()),
-                    textCapitalization: TextCapitalization.words,
-                    onChanged: (value) => widget.onChanged(lastName: value),
-                    validator: (value) => (value?.trim().isEmpty ?? true) ? 'Nom requis' : null,
-                  ),
-                ),
-              ],
-            ),
-            if (widget.tariffLabels.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: widget.tariffLabels.contains(participant.priceLabel) ? participant.priceLabel : null,
-                decoration: const InputDecoration(labelText: 'Tarif *', border: OutlineInputBorder()),
-                items: [for (final label in widget.tariffLabels) DropdownMenuItem(value: label, child: Text(label))],
-                onChanged: (value) => widget.onChanged(priceLabel: value),
-                validator: (value) => value == null ? 'Tarif requis' : null,
-              ),
-            ],
-            if (widget.canBeBooker)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                dense: true,
-                value: participant.isBooker,
-                onChanged: (value) => widget.onChanged(isBooker: value ?? false),
-                title: const Text('C\'est moi (la personne qui réserve)'),
+            Text(widget.title, style: text.titleSmall),
+            if (widget.tariff != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: Charte.paleGreen, borderRadius: BorderRadius.circular(99)),
+                child: Text(widget.tariff!, style: text.labelSmall?.copyWith(letterSpacing: 0, color: Charte.shadowGreen)),
               ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: _firstName,
+                decoration: const InputDecoration(labelText: 'Prénom'),
+                textCapitalization: TextCapitalization.words,
+                onChanged: (value) => widget.onChanged(firstName: value),
+                validator: (value) => (value?.trim().isEmpty ?? true) ? 'Prénom requis' : null,
+              ),
+            ),
+            SizedBox(width: widget.gap),
+            Expanded(
+              child: TextFormField(
+                controller: _lastName,
+                decoration: const InputDecoration(labelText: 'Nom'),
+                textCapitalization: TextCapitalization.words,
+                onChanged: (value) => widget.onChanged(lastName: value),
+                validator: (value) => (value?.trim().isEmpty ?? true) ? 'Nom requis' : null,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

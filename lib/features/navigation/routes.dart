@@ -24,7 +24,11 @@ import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/public_ramble_details_page.dart';
 import 'package:balade/features/ramble/public_rambles_page/public_rambles_page.dart';
+import 'package:balade/features/reservations/confirm_reservation_page.dart';
+import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/reservation_booked_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
+import 'package:balade/features/reservations/reservation_paid_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/reserve_ramble_page.dart';
@@ -106,17 +110,23 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                     return _buildPageWithDefaultTransition(context: context, state: state, child: child);
                   },
                 ),
+                GoRoute(
+                  path: "reservee",
+                  // The reservation saved comes with the navigation: without it (page reloaded), back to the balade
+                  redirect: (context, state) => state.extra is Reservation ? null : '/balades/${state.pathParameters['id']}',
+                  pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                    context: context,
+                    state: state,
+                    child: ReservationBookedPage(reservation: state.extra! as Reservation),
+                  ),
+                ),
               ],
             ),
           ],
         ),
         GoRoute(
           path: "/mes-reservations",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
-            context: context,
-            state: state,
-            child: UserReservationsPage(addToReservationId: int.tryParse(state.uri.queryParameters['ajouter'] ?? '')),
-          ),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const UserReservationsPage()),
           routes: [
             GoRoute(
               path: ":id",
@@ -126,6 +136,27 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                 return _buildPageWithDefaultTransition(context: context, state: state, child: child);
               },
               routes: [
+                GoRoute(
+                  path: "confirmer",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ConfirmReservationPage(reservationId: id);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+                GoRoute(
+                  path: "payee",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final payment = state.extra is PaymentMade ? state.extra as PaymentMade : null;
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ReservationPaidPage(reservationId: id, payment: payment);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
                 GoRoute(
                   path: "paiement",
                   pageBuilder: (context, state) {

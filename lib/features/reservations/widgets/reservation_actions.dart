@@ -2,7 +2,6 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
-import 'package:balade/features/reservations/widgets/add_participants_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -109,11 +108,6 @@ String reservationErrorMessage(ReservationException error) {
     default:
       return error.message;
   }
-}
-
-/// Opens the sheet to add participants to [reservation].
-Future<void> showAddParticipantsSheet(BuildContext context, Reservation reservation) {
-  return showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => AddParticipantsSheet(reservation: reservation));
 }
 
 /// Runs [change] with the booker's token, refreshes "Mes réservations" and tells the refusal of the API.

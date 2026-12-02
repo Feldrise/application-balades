@@ -1,26 +1,10 @@
-import 'package:balade/features/ramble/models/ramble/ramble.dart';
-import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// +/− counters of the reservation being filled in: one per tariff, or a single "Personnes" counter.
-class ReservationCounters extends ConsumerWidget {
-  const ReservationCounters({super.key, required this.ramble});
-
-  final Ramble ramble;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final form = ref.watch(reservationFormProvider(ramble));
-    final notifier = ref.read(reservationFormProvider(ramble).notifier);
-
-    return DraftCounters(draft: form.draft, onIncrement: notifier.increment, onDecrement: notifier.decrement);
-  }
-}
-
-/// +/− counters of a draft: one per tariff, or a single "Personnes" counter.
+/// « Combien êtes-vous ? »: one +/− counter per tariff with its price, or a single « Personnes » counter. The counters
+/// alone set the tariff of each participant.
 class DraftCounters extends StatelessWidget {
   const DraftCounters({super.key, required this.draft, required this.onIncrement, required this.onDecrement});
 
@@ -32,10 +16,9 @@ class DraftCounters extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!draft.hasTariffChoice) {
       final label = draft.prices.isEmpty ? '' : draft.prices.first.label;
-      final amount = draft.prices.isEmpty ? null : formatEuros(draft.prices.first.amount);
       return _CounterRow(
         title: 'Personnes',
-        subtitle: amount,
+        subtitle: draft.prices.isEmpty ? null : formatEuros(draft.prices.first.amount),
         count: draft.total,
         onIncrement: draft.canIncrement ? () => onIncrement(label) : null,
         onDecrement: draft.canDecrement(label) ? () => onDecrement(label) : null,
@@ -44,7 +27,8 @@ class DraftCounters extends StatelessWidget {
 
     return Column(
       children: [
-        for (final price in draft.prices)
+        for (final (i, price) in draft.prices.indexed) ...[
+          if (i > 0) const Divider(height: 1, color: Charte.line),
           _CounterRow(
             title: price.label,
             subtitle: formatEuros(price.amount),
@@ -52,6 +36,7 @@ class DraftCounters extends StatelessWidget {
             onIncrement: draft.canIncrement ? () => onIncrement(price.label) : null,
             onDecrement: draft.canDecrement(price.label) ? () => onDecrement(price.label) : null,
           ),
+        ],
       ],
     );
   }
@@ -68,28 +53,51 @@ class _CounterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text(title, style: text.titleMedium),
+                if (subtitle != null) Text(subtitle!, style: text.bodySmall),
               ],
             ),
           ),
-          IconButton.outlined(onPressed: onDecrement, icon: const Icon(Icons.remove), tooltip: 'Retirer une personne ($title)'),
+          _RoundButton(icon: Icons.remove, tooltip: 'Retirer une personne ($title)', onTap: onDecrement),
           SizedBox(
-            width: 40,
-            child: Text('$count', textAlign: TextAlign.center, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            width: 44,
+            child: Text('$count', textAlign: TextAlign.center, style: text.titleLarge),
           ),
-          IconButton.outlined(onPressed: onIncrement, icon: const Icon(Icons.add), tooltip: 'Ajouter une personne ($title)'),
+          _RoundButton(icon: Icons.add, tooltip: 'Ajouter une personne ($title)', onTap: onIncrement),
         ],
+      ),
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return IconButton(
+      onPressed: onTap,
+      tooltip: tooltip,
+      icon: Icon(icon, size: 20),
+      style: IconButton.styleFrom(
+        foregroundColor: Charte.shadowGreen,
+        disabledForegroundColor: Charte.line,
+        side: BorderSide(color: enabled ? Charte.shadowGreen : Charte.line, width: 2),
+        fixedSize: const Size(40, 40),
       ),
     );
   }

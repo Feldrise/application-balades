@@ -1,6 +1,5 @@
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
-import 'package:intl/intl.dart';
 
 /// Formats an amount in cents, "Gratuit" when it is zero.
 String formatCents(int cents) {
@@ -48,22 +47,14 @@ String bookerName(Reservation reservation) {
 bool isReservationPaid(Reservation reservation) => reservation.amountPaid > 0 && reservation.amountDue <= 0;
 
 /// The payment of a reservation as the management area shows it: « Payé 24 € » once paid, else the amount.
-String formatReservationPayment(Reservation reservation) => isReservationPaid(reservation) ? 'Payé ${formatCents(reservation.amountPaid)}' : formatReservationAmount(reservation);
+String formatReservationPayment(Reservation reservation) =>
+    isReservationPaid(reservation) ? 'Payé ${formatCents(reservation.amountPaid)}' : formatReservationAmount(reservation);
 
 /// The tariff of a participant, e.g. « Adulte · 12 € », or « tarif à préciser » when it is unknown (migrated data).
 String formatParticipantTariff(Participant participant) {
   if (participant.priceMissing) return 'tarif à préciser';
   if (participant.priceLabel.isEmpty) return '';
   return '${participant.priceLabel} · ${formatEuros(participant.priceAmount)}';
-}
-
-/// « À confirmer entre le 28 novembre à 10:00 et le 30 novembre à 22:00 », null when the ramble has no date.
-String? confirmationPeriodText(Reservation reservation) {
-  final opening = confirmationOpening(reservation);
-  final deadline = confirmationDeadline(reservation);
-  if (opening == null || deadline == null) return null;
-  final format = DateFormat('d MMMM \'à\' HH:mm', 'fr');
-  return 'À confirmer entre le ${format.format(opening.toLocal())} et le ${format.format(deadline.toLocal())}';
 }
 
 /// Where a reservation stands, in plain words for the booker.
