@@ -108,6 +108,7 @@ ThemeData a2Theme() {
     cardTheme: CardThemeData(
       color: Charte.surface,
       elevation: 0,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: Charte.line),
@@ -169,7 +170,10 @@ ThemeData a2Theme() {
       showCheckmark: false,
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: Charte.shadowGreen),
-    snackBarTheme: SnackBarThemeData(backgroundColor: Charte.ink, contentTextStyle: text.bodyMedium?.copyWith(color: Colors.white)),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: Charte.ink,
+      contentTextStyle: text.bodyMedium?.copyWith(color: Colors.white),
+    ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Charte.surface,
       surfaceTintColor: Colors.transparent,

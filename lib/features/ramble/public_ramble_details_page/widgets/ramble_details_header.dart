@@ -1,11 +1,12 @@
 import 'package:balade/themes/charte.dart';
 import 'package:balade/core/constants.dart';
-import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/admin/design/calendar_date_block.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// The top of a balade page, in the visual language of the management area: the green header with the title,
+/// The top of a balade page: the title,
 /// then the cover and a band with the calendar date block, the type, the difficulty, the place and the time.
 class RambleDetailsHeader extends StatelessWidget {
   const RambleDetailsHeader({super.key, required this.ramble, this.onBack, this.onShare, this.onFavorite, this.isFavorite = false});
@@ -23,27 +24,26 @@ class RambleDetailsHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ManagementPageHeader(
+        PublicPageHeader(
           title: ramble.title,
-          linkToPublicSite: false,
           leading: onBack == null ? null : IconButton(tooltip: 'Retour', onPressed: onBack, icon: const Icon(Icons.arrow_back)),
           actions: [
             if (onFavorite != null)
               IconButton(
                 tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
                 onPressed: onFavorite,
-                icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? Charte.accentBottom : Colors.white),
+                icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: isFavorite ? Charte.darkRed : null),
               ),
-            if (onShare != null)
-              IconButton(
-                tooltip: 'Partager',
-                onPressed: onShare,
-                icon: const Icon(Icons.share, color: Colors.white),
-              ),
+            if (onShare != null) IconButton(tooltip: 'Partager', onPressed: onShare, icon: const Icon(Icons.share)),
           ],
         ),
-        SizedBox(height: isMobile ? 160 : 240, child: _buildCover(context)),
-        _buildBand(context),
+        PublicGrid(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: SizedBox(height: isMobile ? 180 : 280, child: _buildCover(context)),
+          ),
+        ),
+        PublicGrid(child: _buildBand(context)),
       ],
     );
   }
@@ -53,10 +53,10 @@ class RambleDetailsHeader extends StatelessWidget {
     final date = ramble.date;
 
     return Material(
-      color: Charte.surface,
+      color: Colors.transparent,
       shape: const Border(bottom: BorderSide(color: Charte.line)),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: ManagementBreakpoints.gutter(context), vertical: 14),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

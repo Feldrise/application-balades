@@ -18,9 +18,9 @@ class ReservationDetailsPage extends ConsumerWidget {
     final authed = ref.watch(authenticationProvider);
 
     if (authed == null) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(
+      return BookerPageFrame(
+        title: 'Ma réservation',
+        child: Center(
           child: Card(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -50,7 +50,7 @@ class ReservationDetailsPage extends ConsumerWidget {
         ref.invalidate(reservationProvider(reservationId));
         ref.invalidate(reservationRambleProvider);
       },
-      icon: const Icon(Icons.refresh, color: Colors.white),
+      icon: const Icon(Icons.refresh),
       tooltip: 'Actualiser',
     );
 
@@ -58,18 +58,24 @@ class ReservationDetailsPage extends ConsumerWidget {
       title: 'Ma réservation',
       leading: IconButton(onPressed: () => context.go('/mes-reservations'), icon: const Icon(Icons.arrow_back), tooltip: 'Mes réservations'),
       actions: [refresh],
-      scrollable: reservationAsync.hasValue,
       child: reservationAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(child: CircularProgressIndicator()),
+        ),
         error: (e, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: Colors.red.shade300),
+              Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
               const SizedBox(height: 16),
               Text('Impossible de charger cette réservation', style: theme.textTheme.titleMedium),
               const SizedBox(height: 16),
-              FilledButton.icon(onPressed: () => ref.invalidate(reservationProvider(reservationId)), icon: const Icon(Icons.refresh), label: const Text('Réessayer')),
+              FilledButton.icon(
+                onPressed: () => ref.invalidate(reservationProvider(reservationId)),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Réessayer'),
+              ),
             ],
           ),
         ),

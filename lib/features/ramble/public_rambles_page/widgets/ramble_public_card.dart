@@ -79,9 +79,11 @@ class RamblePublicCard extends StatelessWidget {
                                 children: [
                                   Icon(Icons.cancel, size: 16, color: Charte.darkRed),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    'Balade annulée',
-                                    style: theme.textTheme.bodySmall?.copyWith(color: Charte.darkRed, fontWeight: FontWeight.w600),
+                                  Flexible(
+                                    child: Text(
+                                      'Balade annulée',
+                                      style: theme.textTheme.bodySmall?.copyWith(color: Charte.darkRed, fontWeight: FontWeight.w600),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -129,7 +131,14 @@ class RamblePublicCard extends StatelessWidget {
                           children: [
                             Icon(Icons.calendar_today, size: 16, color: colorScheme.onSurfaceVariant),
                             const SizedBox(width: 4),
-                            Text(DateFormat('dd/MM/yyyy').format(ramble.date!), style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant)),
+                            Flexible(
+                              child: Text(
+                                DateFormat('dd/MM/yyyy').format(ramble.date!),
+                                style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                             if (ramble.date != null) ...[
                               const SizedBox(width: 8),
                               Text(

@@ -89,7 +89,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(NavigationBar), findsNothing);
-      expect(currentLocation(tester), '/balades');
+      expect(currentLocation(tester), '/');
     });
   });
 

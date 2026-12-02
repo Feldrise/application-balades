@@ -114,7 +114,7 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
+        icon: Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary, size: 48),
         title: const Text('Paiement réussi !'),
         content: const Text('Votre réservation est confirmée et payée.'),
         actions: [
@@ -187,9 +187,9 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
                 ),
               ),
               const SizedBox(height: 16),
-              for (final used in _vouchersUsed) ...[ReservationNotice(icon: Icons.check_circle_outline, color: Colors.green, message: giftVoucherUsedText(used)), const SizedBox(height: 8)],
+              for (final used in _vouchersUsed) ...[ReservationNotice(icon: Icons.check_circle_outline, color: Theme.of(context).colorScheme.primary, message: giftVoucherUsedText(used)), const SizedBox(height: 8)],
               if (_paidByVouchers) ...[
-                const ReservationNotice(icon: Icons.check_circle, color: Colors.green, message: 'Votre réservation est payée : vos bons cadeaux couvrent tout, il n\'y a rien à payer par carte.'),
+                ReservationNotice(icon: Icons.check_circle, color: Theme.of(context).colorScheme.primary, message: 'Votre réservation est payée : vos bons cadeaux couvrent tout, il n\'y a rien à payer par carte.'),
                 const SizedBox(height: 16),
               ],
               if (vouchersAccepted) ...[GiftVoucherPaymentField(reservationId: widget.reservationId, onUsed: _voucherUsed, enabled: !_isPaying), const SizedBox(height: 16)],

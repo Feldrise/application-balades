@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,54 +63,54 @@ void main() {
     });
   });
 
-  testWidgets('the root opens the balades catalogue', (tester) async {
-    final api = LoginApi(rambles: [balade(1, inDays: 10)]);
-    await withFakeApi(api, () async {
-      await pumpSignedOutApp(tester, api: api, location: '/', size: desktop);
-      expect(currentLocation(tester), '/balades');
-    });
-  });
-
   for (final size in [phone, desktop]) {
-    testWidgets('the navigation only lists pages that exist, account and logout included (${size.width.toInt()} px)', (tester) async {
+    testWidgets('a signed-in booker signs out from the public site, without « Mon compte » nor « Aide » (${size.width.toInt()} px)', (tester) async {
       final api = LoginApi(accounts: [booker]);
       await withFakeApi(api, () async {
         await pumpSignedOutApp(tester, api: api, location: '/connexion', size: size);
         await _logIn(tester, 'claire@example.com');
+        expect(currentLocation(tester), '/mes-reservations');
 
-        if (size == phone) {
-          await tester.tap(find.byIcon(Icons.menu));
+        /// Where signing in and out are: the menu of a phone, the footer on desktop.
+        Future<Finder> openAccountLinks() async {
+          if (size == phone) {
+            await tester.tap(find.byTooltip('Menu'));
+            await tester.pumpAndSettle();
+            return find.byType(PublicMenu);
+          }
+          final footer = find.byType(PublicFooter);
+          await tester.ensureVisible(footer);
           await tester.pumpAndSettle();
+          return footer;
         }
 
-        expect(find.text('Balades'), findsOneWidget);
-        expect(find.text('Mes réservations'), findsWidgets);
-        for (final empty in ['Accueil', 'Mon compte', 'Aide']) {
-          expect(find.text(empty), findsNothing, reason: '$empty is an empty page');
+        var links = await openAccountLinks();
+        for (final gone in ['Mon compte', 'Aide']) {
+          expect(find.text(gone), findsNothing, reason: '$gone was an empty page');
         }
         expect(find.text('Administration'), findsNothing);
-        expect(find.text('claire@example.com'), findsWidgets);
 
-        await tester.tap(find.text('Déconnexion'));
+        await tester.tap(find.descendant(of: links, matching: find.text('Se déconnecter')));
         await tester.pumpAndSettle();
-        if (size == phone) {
-          await tester.tap(find.byIcon(Icons.menu));
-          await tester.pumpAndSettle();
-        }
-        expect(find.text('Se connecter'), findsOneWidget);
-        expect(find.text('Déconnexion'), findsNothing);
+        expect(find.byType(PublicMenu), findsNothing);
+
+        links = await openAccountLinks();
+        expect(find.descendant(of: links, matching: find.text('Se connecter')), findsOneWidget);
+        expect(find.text('Se déconnecter'), findsNothing);
       });
     });
   }
 
-  testWidgets('a guide finds the management area in the navigation', (tester) async {
+  testWidgets('a signed-in guide keeps the entry of the Espace guide in the top bar', (tester) async {
     final api = LoginApi(accounts: [guideUser], rambles: [balade(1, inDays: 10)]);
     await withFakeApi(api, () async {
       await pumpSignedOutApp(tester, api: api, location: '/connexion?redirection=%2Fbalades', size: desktop);
       await _logIn(tester, 'vera@example.com');
 
       expect(currentLocation(tester), '/balades');
-      expect(find.text('Espace guide'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(PublicTopBar), matching: find.text('Vous êtes guide ?')));
+      await tester.pumpAndSettle();
+      expect(currentLocation(tester), '/admin');
     });
   });
 }

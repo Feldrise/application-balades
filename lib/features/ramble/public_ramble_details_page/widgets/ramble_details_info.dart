@@ -64,7 +64,9 @@ class RambleDetailsInfo extends StatelessWidget {
                     children: [
                       Icon(Icons.description, color: colorScheme.primary, size: 20),
                       const SizedBox(width: 8),
-                      Expanded(child: Text('Description', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
+                      Expanded(
+                        child: Text('Description', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -87,7 +89,9 @@ class RambleDetailsInfo extends StatelessWidget {
                   children: [
                     Icon(Icons.info_outline, color: colorScheme.primary, size: 20),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Informations pratiques', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
+                    Expanded(
+                      child: Text('Informations pratiques', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -99,14 +103,18 @@ class RambleDetailsInfo extends StatelessWidget {
                 if (ramble.maxParticipants != null) _buildInfoRow(context, Icons.group, 'Nombre maximum de participants', ramble.maxParticipants.toString()),
 
                 // Meeting point
-                if (ramble.meetingPoint != null && ramble.meetingPoint!.isNotEmpty) _buildInfoRow(context, Icons.place, 'Point de rendez-vous', ramble.meetingPoint!),
+                if (ramble.meetingPoint != null && ramble.meetingPoint!.isNotEmpty)
+                  _buildInfoRow(context, Icons.place, 'Point de rendez-vous', ramble.meetingPoint!),
 
-                if (ramble.meetingLatitude != null && ramble.meetingLongitude != null) _buildMapsLink(context, ramble.meetingLatitude!, ramble.meetingLongitude!),
+                if (ramble.meetingLatitude != null && ramble.meetingLongitude != null)
+                  _buildMapsLink(context, ramble.meetingLatitude!, ramble.meetingLongitude!),
 
                 // Equipment needed
-                if (ramble.equipmentNeeded != null && ramble.equipmentNeeded!.isNotEmpty) _buildInfoRow(context, Icons.backpack, 'Équipements nécessaires et prérequis', ramble.equipmentNeeded!),
+                if (ramble.equipmentNeeded != null && ramble.equipmentNeeded!.isNotEmpty)
+                  _buildInfoRow(context, Icons.backpack, 'Équipements nécessaires et prérequis', ramble.equipmentNeeded!),
 
-                if (ramble.prerequisites != null && ramble.prerequisites!.isNotEmpty) _buildInfoRow(context, Icons.checklist, 'Conditions particulières', ramble.prerequisites!),
+                if (ramble.prerequisites != null && ramble.prerequisites!.isNotEmpty)
+                  _buildInfoRow(context, Icons.checklist, 'Conditions particulières', ramble.prerequisites!),
               ],
             ),
           ),
@@ -125,7 +133,9 @@ class RambleDetailsInfo extends StatelessWidget {
                     children: [
                       Icon(Icons.euro, color: colorScheme.primary, size: 20),
                       const SizedBox(width: 8),
-                      Expanded(child: Text('Tarifs', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
+                      Expanded(
+                        child: Text('Tarifs', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -195,7 +205,10 @@ class RambleDetailsInfo extends StatelessWidget {
           children: [
             Icon(Icons.map, size: 18, color: colorScheme.primary),
             const SizedBox(width: 12),
-            Text('Voir sur Google Maps', style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.primary, fontWeight: FontWeight.w500)),
+            Text(
+              'Voir sur Google Maps',
+              style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.primary, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +9,7 @@ import 'booker_app.dart';
 final _withinPeriod = Clock.fixed(DateTime.utc(2026, 11, 29, 10));
 
 void main() {
-  testWidgets('Mes réservations lists the reservations in the style of the management area and opens one', (tester) async {
+  testWidgets('Mes réservations lists the reservations with their status and opens one', (tester) async {
     final api = BookerApi(
       ramble: publicBalade(),
       bookings: [
@@ -21,8 +22,7 @@ void main() {
       await withClock(_withinPeriod, () async {
         await pumpManagementApp(tester, api: api, location: '/mes-reservations', user: booker, size: phone);
 
-        expect(find.text('Mes réservations'), findsOneWidget);
-        expect(find.byType(ManagementPageHeader), findsOneWidget);
+        expect(find.descendant(of: find.byType(PublicPageHeader), matching: find.text('Mes réservations')), findsOneWidget);
         expect(find.byType(CalendarDateBlock), findsNWidgets(3));
         expect(find.byType(ReservationStatusBadge), findsNWidgets(3));
         expect(find.text('À confirmer'), findsOneWidget);

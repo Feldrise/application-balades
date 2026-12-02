@@ -1,4 +1,4 @@
-import 'package:balade/themes/charte.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:flutter/material.dart';
@@ -18,18 +18,18 @@ Ramble _champignons({bool cancelled = false}) => balade(7, inDays: 20, title: 'S
   cancellationReason: 'Orage',
 );
 
-/// Whether [text] sits in the deep green header of the style D.
-Finder _inGreenHeader(String text) => find.descendant(of: find.byWidgetPredicate((w) => w is Material && w.color == Charte.shadowGreen), matching: find.text(text));
+/// Whether [text] is the title of the page.
+Finder _inPageHeader(String text) => find.descendant(of: find.byType(PublicPageHeader), matching: find.text(text));
 
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     group('the balade page $name', () {
-      testWidgets('has the green header and the calendar date block, and keeps its content', (tester) async {
+      testWidgets('has its title and the calendar date block, and keeps its content', (tester) async {
         final api = FakeApi(rambles: [_champignons()]);
         await withFakeApi(api, () async {
           await pumpPublicApp(tester, api: api, location: '/balades/7', size: size);
 
-          expect(_inGreenHeader('Sortie champignons'), findsOneWidget);
+          expect(_inPageHeader('Sortie champignons'), findsOneWidget);
           expect(find.byType(CalendarDateBlock), findsOneWidget);
           for (final text in ['Champignons', 'Facile', 'Paimpont', 'Une matinée en forêt.', 'Parking de l\'étang', 'Bottes et panier', 'Adulte', 'Enfant', 'Vera Lemoine']) {
             expect(find.textContaining(text), findsWidgets, reason: text);
@@ -75,7 +75,7 @@ void main() {
     });
 
     group('the catalogue $name, header and cancelled balade', () {
-      testWidgets('has the green header, and a cancelled card keeps its notice', (tester) async {
+      testWidgets('has its title, and a cancelled card keeps its notice', (tester) async {
         final api = FakeApi(
           rambles: [
             _champignons(cancelled: true),
@@ -85,7 +85,7 @@ void main() {
         await withFakeApi(api, () async {
           await pumpPublicApp(tester, api: api, location: '/balades', size: size);
 
-          expect(_inGreenHeader('Balades EcoLogiques'), findsOneWidget);
+          expect(_inPageHeader('Balades EcoLogiques'), findsOneWidget);
           expect(find.text('Observation des oiseaux'), findsOneWidget);
           expect(find.text('Balade annulée'), findsOneWidget);
           expect(find.text('Orage'), findsOneWidget);
