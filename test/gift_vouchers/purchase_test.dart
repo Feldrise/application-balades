@@ -167,6 +167,28 @@ void main() {
         );
       });
 
+      testWidgets('coming from a balade, names it by its identifier, even when another title has its tariff', (tester) async {
+        await _onPage(
+          size: size,
+          location: '/bon-cadeau?montant=12&balade=6',
+          makeApi: (rambles) => GiftVoucherApi(rambles: [...rambles, _priced(6, 'Les lichens', inDays: 6, prices: [12])]),
+          tester,
+          (api) async {
+            expect(find.widgetWithText(TextFormField, '12'), findsOneWidget);
+            expect(find.textContaining('Avec 12 €, de quoi offrir une place adulte sur Les lichens.'), findsOneWidget);
+          },
+        );
+      });
+
+      testWidgets('coming from a balade not found, falls back on the line of a free amount', (tester) async {
+        await _onPage(size: size, location: '/bon-cadeau?montant=25&balade=99', tester, (api) async {
+          expect(find.widgetWithText(TextFormField, '25'), findsOneWidget);
+          expect(find.textContaining('Avec 25 €, de quoi offrir environ 2 places adultes au tarif le plus courant'), findsOneWidget);
+          expect(find.textContaining('Nuit des chouettes'), findsWidgets, reason: 'the programme still lists it');
+          expect(find.textContaining('une place adulte sur'), findsNothing);
+        });
+      });
+
       testWidgets('without a collector, only the form gives way to a notice', (tester) async {
         await _onPage(size: size, makeApi: (rambles) => GiftVoucherApi(rambles: rambles, available: false), tester, (api) async {
           expect(find.textContaining('L\'achat de bons cadeaux est momentanément indisponible'), findsOneWidget);
@@ -213,7 +235,7 @@ void main() {
     });
 
     testWidgets('coming from a balade, names it with its adult tariff as the free amount', (tester) async {
-      await _onPage(location: '/bon-cadeau?montant=25', tester, (api) async {
+      await _onPage(location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
         expect(tester.getSemantics(_amount('Autre')), isSemantics(label: 'Autre · de 10 € à 300 €', isSelected: true));
         expect(find.widgetWithText(TextFormField, '25'), findsOneWidget);
         expect(find.textContaining('Avec 25 €, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);

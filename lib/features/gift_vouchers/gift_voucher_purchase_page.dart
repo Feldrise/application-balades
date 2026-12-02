@@ -45,8 +45,8 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   /// The amount chosen among the suggestions, in euros; null for a free amount.
   int? _suggested = defaultSuggestedAmount;
 
-  /// The adult tariff of the balade the buyer comes from (`?montant=`), and the amount it gave.
-  double? _tariff;
+  /// The balade the buyer comes from (`?balade=`), and the amount its adult tariff gave (`?montant=`).
+  int? _rambleId;
   int? _tariffAmount;
 
   _Stage _stage = _Stage.compose;
@@ -76,7 +76,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     _readParameters = true;
     final tariff = double.tryParse(GoRouterState.of(context).uri.queryParameters['montant'] ?? '');
     if (tariff != null && tariff > 0) {
-      _tariff = tariff;
+      _rambleId = int.tryParse(GoRouterState.of(context).uri.queryParameters['balade'] ?? '');
       _tariffAmount = amountForTariff(tariff);
       _suggested = null;
       _freeAmount.text = '$_tariffAmount';
@@ -179,7 +179,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
       controller.clear();
     }
     _suggested = defaultSuggestedAmount;
-    _tariff = null;
+    _rambleId = null;
     _payment = null;
     _error = null;
     _goTo(_Stage.compose);
@@ -220,7 +220,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
                   error: (e, _) =>
                       _Notice(message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.'),
                   data: (available) => available
-                      ? _buildForm(context, payable, loaded: !upcoming.isLoading)
+                      ? _buildForm(context, upcoming.valueOrNull, payable, loaded: !upcoming.isLoading)
                       : const _Notice(message: 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.'),
                 ),
               ],
@@ -255,12 +255,12 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   }
 
   /// The line under the amounts: what the amount lets offer on the programme.
-  String _coverage(List<Ramble>? payable, int amount) {
-    final fromBalade = _freeAmountChosen && _tariff != null && amount == _tariffAmount && payable != null ? baladeOfTariff(payable, _tariff!) : null;
-    return coverageText(payable, amount, balade: fromBalade);
+  String _coverage(List<Ramble>? upcoming, List<Ramble>? payable, int amount) {
+    final fromBalade = _freeAmountChosen && amount == _tariffAmount ? upcoming?.where((ramble) => ramble.id == _rambleId).firstOrNull : null;
+    return coverageText(payable, amount, balade: fromBalade?.title);
   }
 
-  Widget _buildForm(BuildContext context, List<Ramble>? payable, {required bool loaded}) {
+  Widget _buildForm(BuildContext context, List<Ramble>? upcoming, List<Ramble>? payable, {required bool loaded}) {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
     final amount = _amount;
@@ -327,7 +327,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(_coverage(payable, amount), style: text.bodyMedium?.copyWith(color: Charte.muted)),
+                  child: Text(_coverage(upcoming, payable, amount), style: text.bodyMedium?.copyWith(color: Charte.muted)),
                 ),
               ],
             ),

@@ -88,11 +88,10 @@ int amountForTariff(double tariff) {
   return euros < giftVoucherMinimumAmount ? giftVoucherMinimumAmount : euros;
 }
 
-/// The title of the balade with online payment whose adult tariff is [tariff], when a single title has it.
-String? baladeOfTariff(List<Ramble> payable, double tariff) {
-  final titles = {
-    for (final ramble in payable)
-      if (_adult(ramble) == tariff) ramble.title,
-  };
-  return titles.length == 1 ? titles.single : null;
+/// The gift voucher page offering the balade [rambleId]: its adult tariff as the free amount, and the balade itself
+/// to name it under the amounts.
+String offerBaladeLocation({required int rambleId, required double adultTariff}) {
+  // In euros, as `?montant=` takes it: « 12 », « 12.5 »
+  final amount = adultTariff == adultTariff.roundToDouble() ? adultTariff.toStringAsFixed(0) : '$adultTariff';
+  return Uri(path: '/bon-cadeau', queryParameters: {'montant': amount, 'balade': '$rambleId'}).toString();
 }
