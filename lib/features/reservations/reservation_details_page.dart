@@ -147,7 +147,6 @@ class _WhereItStands extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = progress.reservation.id;
-    final status = progress.reservation.status;
     return TunnelPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +163,7 @@ class _WhereItStands extends StatelessWidget {
                   )
                 : CallToActionButton(label: 'Payer ${formatMoney(progress.amountDue)}', onPressed: () => context.go(reservationPaymentLocation(id))),
           ],
-          if (status == 'pending' || (status == 'confirmed' && !progress.isPast)) ...[
+          if (progress.showsSteps) ...[
             const Filet(),
             StepsTimeline(steps: progress.steps, current: progress.currentStep),
           ],

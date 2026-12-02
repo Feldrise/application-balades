@@ -18,9 +18,12 @@ class BookingProgress {
 
   bool get pays => ramble?.paymentEnabled ?? false;
 
+  /// The status of the reservation; an unknown one is taken as cancelled.
+  ReservationStatus get _status => ReservationStatus.tryParse(reservation.status) ?? ReservationStatus.cancelled;
+
   DateTime? get rambleDate => (reservation.ramble?.date ?? ramble?.date)?.toLocal();
 
-  bool get isCancelled => reservation.status == 'cancelled';
+  bool get isCancelled => _status == ReservationStatus.cancelled;
 
   bool get isPast => rambleDate != null && rambleDate!.isBefore(now);
 
@@ -40,25 +43,21 @@ class BookingProgress {
 
   /// « À confirmer maintenant », « Confirmée · à payer »…
   BookingStatus get status {
-    switch (reservation.status) {
-      case 'pending':
-        return canConfirmNow ? BookingStatus.toConfirmNow : BookingStatus.toConfirm;
-      case 'confirmed':
-        if (toPay) return BookingStatus.toPay;
-        return isPaid ? BookingStatus.paid : BookingStatus.confirmed;
-      case 'waiting_list':
-        return BookingStatus.waitingList;
-      default:
-        return BookingStatus.cancelled;
-    }
+    return switch (_status) {
+      ReservationStatus.pending => canConfirmNow ? BookingStatus.toConfirmNow : BookingStatus.toConfirm,
+      ReservationStatus.confirmed when toPay => BookingStatus.toPay,
+      ReservationStatus.confirmed => isPaid ? BookingStatus.paid : BookingStatus.confirmed,
+      ReservationStatus.waitingList => BookingStatus.waitingList,
+      ReservationStatus.cancelled => BookingStatus.cancelled,
+    };
   }
 
   /// What comes next, in one sentence.
   String get nextStep {
     final deadline = confirmationDeadline(reservation)?.toLocal();
     final opening = confirmationOpening(reservation)?.toLocal();
-    switch (reservation.status) {
-      case 'pending':
+    switch (_status) {
+      case ReservationStatus.pending:
         if (deadline == null || opening == null) return 'Vous confirmerez qui vient 3 jours avant la balade, une fois sa date fixée.';
         // Only the confirmation has a deadline: the payment can wait, even after the balade (ADR 0002 and 0003).
         if (canConfirmNow) {
@@ -68,15 +67,15 @@ class BookingProgress {
           return 'Vous confirmerez qui vient entre le ${dayAndMonth(opening)} et le ${dayAndMonth(deadline)} à ${hourOf(deadline)}.$_paymentAfter';
         }
         return 'Le délai de confirmation est dépassé : la réservation n\'a pas été confirmée à temps.';
-      case 'confirmed':
+      case ReservationStatus.confirmed:
         if (pays && reservation.hasMissingPrices) return 'Précisez le tarif de chaque participant pour payer ce qui reste.';
         if (toPay) return 'Il reste ${formatMoney(amountDue)} à payer, même après la balade.';
         if (isPast) return 'Merci d\'être venus !';
         final date = rambleDate;
         return date == null ? 'Tout est en ordre.' : 'Tout est en ordre. Rendez-vous le ${dayAndMonth(date)} à ${hourOf(date)}.';
-      case 'waiting_list':
+      case ReservationStatus.waitingList:
         return 'Vous passerez en entier dès que la place le permettra. On vous écrit à ce moment-là.';
-      default:
+      case ReservationStatus.cancelled:
         return 'Cette réservation est annulée.';
     }
   }
@@ -84,9 +83,16 @@ class BookingProgress {
   /// When the payment comes, for a balade paid online: after the confirmation, without deadline.
   String get _paymentAfter => pays ? ' Le paiement suit, sans date limite : même après la balade.' : '';
 
+  /// The dated steps still say something: to confirm, or confirmed and the balade to come.
+  bool get showsSteps => switch (_status) {
+    ReservationStatus.pending => true,
+    ReservationStatus.confirmed => !isPast,
+    ReservationStatus.waitingList || ReservationStatus.cancelled => false,
+  };
+
   /// The dated steps, from the reservation to the balade.
   List<TunnelStep> get steps {
-    final confirmed = reservation.status == 'confirmed';
+    final confirmed = _status == ReservationStatus.confirmed;
     return bookingSteps(
       rambleDate: rambleDate,
       pays: pays,
@@ -99,11 +105,11 @@ class BookingProgress {
   }
 
   /// The step to do now: confirming (and paying), or going to the balade.
-  int? get currentStep => switch (reservation.status) {
-    'pending' => 1,
-    'confirmed' when toPay => 1,
-    'confirmed' => isPast ? null : 2,
-    _ => null,
+  int? get currentStep => switch (_status) {
+    ReservationStatus.pending => 1,
+    ReservationStatus.confirmed when toPay => 1,
+    ReservationStatus.confirmed => isPast ? null : 2,
+    ReservationStatus.waitingList || ReservationStatus.cancelled => null,
   };
 }
 
