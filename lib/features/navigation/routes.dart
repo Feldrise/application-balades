@@ -20,13 +20,12 @@ import 'package:balade/features/gift_vouchers/owed_gift_vouchers_page.dart';
 import 'package:balade/prototype/accueil/accueil_shell.dart';
 import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
-import 'package:balade/features/ramble/public_ramble_details_page/public_ramble_details_page.dart';
-import 'package:balade/features/ramble/public_rambles_page/public_rambles_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
 import 'package:balade/prototype/charte/charte_specimen_page.dart';
+import 'package:balade/prototype/catalogue/catalogue_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -75,7 +74,7 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
         ),
         GoRoute(
           path: "/balades",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const PublicRamblesPage()),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoCatalogue(state: state)), // PROTOTYPE — proto/catalogue-fiche, au lieu de PublicRamblesPage
           routes: [
             GoRoute(
               path: "/:id",
@@ -91,7 +90,7 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                 return _buildPageWithDefaultTransition(
                   context: context,
                   state: state,
-                  child: PublicRambleDetailsPage(rambleId: id),
+                  child: ProtoFiche(id: id, state: state), // PROTOTYPE — proto/catalogue-fiche, au lieu de PublicRambleDetailsPage
                 );
               },
             ),

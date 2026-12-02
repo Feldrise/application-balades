@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-const _cream = Color(0xfffff6d6);
+const cream = Color(0xfffff6d6);
 
 /// La grille unique : 1240 px max, 40 px de marge sur desktop, 20 sur mobile. Barre, sections et pied s'y alignent.
 class Grid extends StatelessWidget {
@@ -28,13 +28,13 @@ class Grid extends StatelessWidget {
   );
 }
 
-Widget _overline(String text, {Color color = Pdf.shadow}) => Text(
+Widget overline(String text, {Color color = Pdf.shadow}) => Text(
   text.toUpperCase(),
   style: c.uiFont(12, weight: FontWeight.w800, color: color, spacing: 1.4),
 );
 
 /// Titre de section : surtitre en capitales espacées, puis le titre.
-Widget _heading(BuildContext context, String overline, String title, {Widget? trailing}) {
+Widget heading(BuildContext context, String over, String title, {Widget? trailing}) {
   final wide = isWide(context);
   return Row(
     crossAxisAlignment: CrossAxisAlignment.end,
@@ -43,7 +43,7 @@ Widget _heading(BuildContext context, String overline, String title, {Widget? tr
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _overline(overline),
+            overline(over),
             const SizedBox(height: 8),
             Text(title, style: c.titleFont(wide ? 34 : 25, weight: FontWeight.w800)),
           ],
@@ -54,7 +54,7 @@ Widget _heading(BuildContext context, String overline, String title, {Widget? tr
   );
 }
 
-Widget _arrowLink(String label, VoidCallback onTap) => tappable(
+Widget arrowLink(String label, VoidCallback onTap) => tappable(
   Row(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -70,7 +70,7 @@ Widget _arrowLink(String label, VoidCallback onTap) => tappable(
 );
 
 /// Bouton d'appel jaune compact, pour la barre : même dessin, ombre de 3 px qui ne déborde pas de la barre.
-Widget _barCta(String label, {IconData? icon}) => Container(
+Widget barCta(String label, {IconData? icon}) => Container(
   height: 44,
   padding: const EdgeInsets.symmetric(horizontal: 16),
   decoration: BoxDecoration(
@@ -91,8 +91,8 @@ Widget _barCta(String label, {IconData? icon}) => Container(
   ),
 );
 
-class _DashedLine extends StatelessWidget {
-  const _DashedLine();
+class DashedLine extends StatelessWidget {
+  const DashedLine();
   static const color = Pdf.shadow;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -132,7 +132,7 @@ class HomeA2 extends StatelessWidget {
         ),
         Padding(
           padding: EdgeInsets.only(top: wide ? 120 : 80),
-          child: const _Footer(),
+          child: const SiteFooter(),
         ),
       ],
     );
@@ -230,7 +230,7 @@ class _Hero extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _overline('Balades nature guidées'),
+                        overline('Balades nature guidées'),
                         const SizedBox(height: 10),
                         _title(31),
                         const SizedBox(height: 12),
@@ -241,7 +241,7 @@ class _Hero extends StatelessWidget {
                         const SizedBox(height: 22),
                         tappable(c.ctaButton('Voir les balades'), () => context.go('/balades')),
                         const SizedBox(height: 14),
-                        _arrowLink('Offrir une balade', () => context.go('/bon-cadeau')),
+                        arrowLink('Offrir une balade', () => context.go('/bon-cadeau')),
                       ],
                     ),
                   ],
@@ -284,7 +284,7 @@ class _Hero extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _overline('Balades nature guidées · Rennes et Brocéliande'),
+                        overline('Balades nature guidées · Rennes et Brocéliande'),
                         const SizedBox(height: 18),
                         _title(titleSize),
                         const SizedBox(height: 20),
@@ -300,7 +300,7 @@ class _Hero extends StatelessWidget {
                           children: [
                             tappable(c.ctaButton('Voir les balades'), () => context.go('/balades')),
                             const SizedBox(width: 28),
-                            _arrowLink('Offrir une balade', () => context.go('/bon-cadeau')),
+                            arrowLink('Offrir une balade', () => context.go('/bon-cadeau')),
                           ],
                         ),
                       ],
@@ -388,7 +388,7 @@ class _NextBalades extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _overline(b.date),
+                overline(b.date),
                 const SizedBox(height: 6),
                 Text(b.title, style: c.titleFont(19)),
                 const SizedBox(height: 4),
@@ -425,12 +425,12 @@ class _NextBalades extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
-    final all = _arrowLink('Tout le programme', () => context.go('/balades'));
+    final all = arrowLink('Tout le programme', () => context.go('/balades'));
     if (!wide) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Grid(child: _heading(context, 'Au programme', 'Les prochaines balades')),
+          Grid(child: heading(context, 'Au programme', 'Les prochaines balades')),
           const SizedBox(height: 22),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -452,7 +452,7 @@ class _NextBalades extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _heading(context, 'Au programme', 'Les prochaines balades', trailing: all),
+          heading(context, 'Au programme', 'Les prochaines balades', trailing: all),
           const SizedBox(height: 36),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,10 +515,10 @@ class _GiftBand extends StatelessWidget {
     );
     final cta = tappable(c.ctaButton('Offrir un bon cadeau', icon: Icons.card_giftcard), () => context.go('/bon-cadeau'));
     return Container(
-      color: _cream,
+      color: cream,
       child: Column(
         children: [
-          const Padding(padding: EdgeInsets.only(top: 14), child: _DashedLine()),
+          const Padding(padding: EdgeInsets.only(top: 14), child: DashedLine()),
           Grid(
             child: wide
                 ? SizedBox(
@@ -585,7 +585,7 @@ class _GiftBand extends StatelessWidget {
                     ),
                   ),
           ),
-          const Padding(padding: EdgeInsets.only(bottom: 14), child: _DashedLine()),
+          const Padding(padding: EdgeInsets.only(bottom: 14), child: DashedLine()),
         ],
       ),
     );
@@ -647,7 +647,7 @@ class _Reviews extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _overline('Ils sont venus'),
+          overline('Ils sont venus'),
           SizedBox(height: wide ? 24 : 12),
           wide
               ? Row(
@@ -688,7 +688,7 @@ class _Guides extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _heading(context, 'Vos guides', 'Trois guides, trois façons de raconter le vivant'),
+          heading(context, 'Vos guides', 'Trois guides, trois façons de raconter le vivant'),
           SizedBox(height: wide ? 56 : 32),
           for (final (i, g) in protoGuides.indexed)
             Padding(
@@ -713,7 +713,7 @@ class _GuideRow extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _overline(g.topics.join(' · ')),
+        overline(g.topics.join(' · ')),
         const SizedBox(height: 10),
         Text(g.name, style: c.titleFont(wide ? 32 : 24)),
         const SizedBox(height: 12),
@@ -782,8 +782,8 @@ class _GuideRow extends StatelessWidget {
 // ---------------------------------------------------------------------------------------------------------------------
 // Pied de page vert ombre, l'homme aux jumelles posé dessus.
 
-class _Footer extends StatelessWidget {
-  const _Footer();
+class SiteFooter extends StatelessWidget {
+  const SiteFooter({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -812,7 +812,7 @@ class _Footer extends StatelessWidget {
     final group = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _overline('Pour les groupes', color: Pdf.yellow),
+        overline('Pour les groupes', color: Pdf.yellow),
         const SizedBox(height: 10),
         Text('École, entreprise, centre de loisirs : balades, ateliers et conférences sur devis.', style: c.bodyFont(15, color: soft)),
         const SizedBox(height: 10),
@@ -825,7 +825,7 @@ class _Footer extends StatelessWidget {
     final links = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _overline('Balade EcoLogique', color: Pdf.yellow),
+        overline('Balade EcoLogique', color: Pdf.yellow),
         const SizedBox(height: 6),
         footLink('Les balades', '/balades'),
         footLink('Offrir un bon cadeau', '/bon-cadeau'),
@@ -943,7 +943,7 @@ class NavA2 extends ConsumerWidget {
                 () => context.go('/admin'),
               ),
               const SizedBox(width: 24),
-              tappable(_barCta('Offrir un bon cadeau', icon: Icons.card_giftcard), () => context.go('/bon-cadeau')),
+              tappable(barCta('Offrir un bon cadeau', icon: Icons.card_giftcard), () => context.go('/bon-cadeau')),
             ],
           ),
         ),

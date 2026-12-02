@@ -7,6 +7,7 @@ import 'package:balade/prototype/accueil/variant_a.dart';
 import 'package:balade/prototype/accueil/variant_a2.dart';
 import 'package:balade/prototype/accueil/variant_b.dart';
 import 'package:balade/prototype/accueil/variant_c.dart';
+import 'package:balade/prototype/catalogue/catalogue_shell.dart';
 import 'package:balade/prototype/charte/prototype_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +58,9 @@ class _ProtoPublicShellState extends State<ProtoPublicShell> {
       final path = widget.path;
       final wide = isWide(context);
       final home = path == '/';
+      // proto/catalogue-fiche : sur /balades, la navigation A2 retenue et le sélecteur du catalogue.
+      final catalogue = path == '/balades' || path.startsWith('/balades/');
+      if (catalogue) index = 1;
       final Widget bar = switch (index) {
         0 => NavA(path: path),
         1 => NavA2(path: path),
@@ -84,9 +88,9 @@ class _ProtoPublicShellState extends State<ProtoPublicShell> {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: stickyCta ? 90 : 12,
+                bottom: stickyCta || (catalogue && !wide && path != '/balades') ? 90 : 12,
                 child: Center(
-                  child: PrototypeSwitcher(
+                  child: catalogue ? CatalogueSwitcher(path: path) : PrototypeSwitcher(
                     labels: _labels,
                     current: index,
                     caption: _pitches[index],
