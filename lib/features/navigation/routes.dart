@@ -26,6 +26,7 @@ import 'package:balade/features/reservations/reservation_details_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
+import 'package:balade/prototype/charte/charte_specimen_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,6 +63,8 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
   refreshListenable: refreshListenable,
   redirect: _loginBeforeManagementArea,
   routes: [
+    // PROTOTYPE — throwaway, charte graphique
+    GoRoute(path: '/prototype/charte', builder: (context, state) => CharteSpecimenPage(variant: state.uri.queryParameters['variant'])),
     ShellRoute(
       builder: (context, state, child) => MainPage(child: LoadingOverlay(child: child)),
       routes: [
