@@ -52,8 +52,10 @@ void main() {
           await withFakeApi(api, () async {
             await pumpPublicApp(tester, api: api, location: '/balades', size: size);
             final card = find.ancestor(of: find.text('Sortie champignons'), matching: find.byType(Card));
+            await tester.ensureVisible(card);
+            await tester.pumpAndSettle();
             final rect = tester.getRect(card);
-            await tester.tapAt(spot.withinRect(rect).translate(spot.x * -4, spot.y * -4));
+            await tester.tapAt(spot.withinRect(rect).translate(spot.x * -8, spot.y * -8));
             await tester.pumpAndSettle();
 
             expect(currentLocation(tester), '/balades/7', reason: '$spot');

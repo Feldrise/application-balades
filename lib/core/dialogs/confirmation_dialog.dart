@@ -19,7 +19,10 @@ class ConfirmationDialog extends StatelessWidget {
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(cancelButtonLabel ?? "Annuler")),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          style: FilledButton.styleFrom(foregroundColor: isDeletationConfirmation ? Colors.white : null, backgroundColor: isDeletationConfirmation ? Colors.red : null),
+          style: FilledButton.styleFrom(
+            foregroundColor: isDeletationConfirmation ? Theme.of(context).colorScheme.onError : null,
+            backgroundColor: isDeletationConfirmation ? Theme.of(context).colorScheme.error : null,
+          ),
           child: Text(validationButtonLabel ?? (isDeletationConfirmation ? "Supprimer" : "Continuer")),
         ),
       ],

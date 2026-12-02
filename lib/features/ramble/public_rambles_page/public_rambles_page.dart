@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/public_rambles_page/providers/public_rambles_provider.dart';
 import 'package:balade/features/ramble/public_rambles_page/widgets/public_rambles_filters.dart';
 import 'package:balade/features/ramble/public_rambles_page/widgets/ramble_public_card.dart';
@@ -45,114 +45,59 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
 
     // Responsive breakpoints
     final isMobile = screenWidth < 768;
-    final isTablet = screenWidth >= 768 && screenWidth < 1200;
     final isDesktop = screenWidth >= 1200;
 
-    return Theme(
-      data: managementTheme(Theme.of(context)),
-      child: Scaffold(
-        body: Column(
-          children: [
-            _buildHeader(isMobile),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  if (isDesktop) {
-                    return _buildDesktopLayout(state);
-                  } else if (isTablet) {
-                    return _buildTabletLayout(state);
-                  } else {
-                    return _buildMobileLayout(state);
-                  }
-                },
-              ),
-            ),
-          ],
+    return PublicPage(
+      controller: _scrollController,
+      children: [
+        _buildHeader(isMobile),
+        PublicGrid(
+          child: isDesktop
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(width: 320, child: PublicRamblesFilters()),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [_buildResultsHeader(state), _buildRambles(state, crossAxisCount: 3)],
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!isMobile) ...[const PublicRamblesFilters(), const SizedBox(height: 8)],
+                    _buildResultsHeader(state),
+                    _buildRambles(state, crossAxisCount: isMobile ? 1 : 2),
+                  ],
+                ),
         ),
-      ),
+      ],
     );
   }
 
-  /// The green header of the page, with the search field of the catalogue.
+  /// The title of the catalogue, with its search field.
   Widget _buildHeader(bool isMobile) {
-    return ManagementPageHeader(
+    return PublicPageHeader(
       title: 'Balades EcoLogiques',
-      linkToPublicSite: false,
       actions: [
-        IconButton(
-          tooltip: 'Offrir un bon cadeau',
-          onPressed: () => context.go('/bon-cadeau'),
-          icon: const Icon(Icons.card_giftcard, color: Colors.white),
-        ),
-        if (isMobile)
-          IconButton(
-            tooltip: 'Filtres',
-            onPressed: _showFiltersBottomSheet,
-            icon: const Icon(Icons.filter_list, color: Colors.white),
-          ),
-        IconButton(
-          tooltip: 'Actualiser',
-          onPressed: () => ref.read(publicRamblesProvider.notifier).refresh(),
-          icon: const Icon(Icons.refresh, color: Colors.white),
-        ),
+        IconButton(tooltip: 'Offrir un bon cadeau', onPressed: () => context.go('/bon-cadeau'), icon: const Icon(Icons.card_giftcard)),
+        if (isMobile) IconButton(tooltip: 'Filtres', onPressed: _showFiltersBottomSheet, icon: const Icon(Icons.filter_list)),
+        IconButton(tooltip: 'Actualiser', onPressed: () => ref.read(publicRamblesProvider.notifier).refresh(), icon: const Icon(Icons.refresh)),
       ],
-      bottom: ManagementHeaderSearchField(hint: 'Rechercher une balade...', controller: _searchController),
-    );
-  }
-
-  Widget _buildDesktopLayout(PublicRamblesState state) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Sidebar with filters
-        SizedBox(
-          width: 320,
-          child: Column(
-            children: [
-              const SizedBox(height: 16),
-              const Expanded(
-                child: SingleChildScrollView(padding: EdgeInsets.all(16), child: PublicRamblesFilters()),
-              ),
-            ],
-          ),
-        ),
-
-        // Main content
-        Expanded(
-          child: Column(
-            children: [
-              _buildResultsHeader(state),
-              Expanded(child: _buildRamblesGrid(state, crossAxisCount: 3)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTabletLayout(PublicRamblesState state) {
-    return Column(
-      children: [
-        const PublicRamblesFilters(),
-        const SizedBox(height: 8),
-        _buildResultsHeader(state),
-        Expanded(child: _buildRamblesGrid(state, crossAxisCount: 2)),
-      ],
-    );
-  }
-
-  Widget _buildMobileLayout(PublicRamblesState state) {
-    return Column(
-      children: [
-        _buildResultsHeader(state),
-        Expanded(child: _buildRamblesList(state)),
-      ],
+      bottom: TextField(
+        controller: _searchController,
+        decoration: const InputDecoration(hintText: 'Rechercher une balade...', prefixIcon: Icon(Icons.search)),
+      ),
     );
   }
 
   Widget _buildResultsHeader(PublicRamblesState state) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           if (state.isLoading)
@@ -174,21 +119,25 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
     );
   }
 
-  Widget _buildRamblesGrid(PublicRamblesState state, {required int crossAxisCount}) {
+  /// The balades found: a grid of [crossAxisCount] columns, or a list on a phone. It scrolls with the page.
+  Widget _buildRambles(PublicRamblesState state, {required int crossAxisCount}) {
     if (state.isLoading && state.rambles.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
 
     if (state.error != null) {
-      return Center(
+      return Padding(
+        padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, size: 64),
+            Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 16),
             Text('Erreur: ${state.error}'),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: () => ref.read(publicRamblesProvider.notifier).refresh(), child: const Text('Réessayer')),
+            FilledButton(onPressed: () => ref.read(publicRamblesProvider.notifier).refresh(), child: const Text('Réessayer')),
           ],
         ),
       );
@@ -198,16 +147,24 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
       return _buildEmptyState();
     }
 
+    if (crossAxisCount == 1) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final ramble in state.rambles)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: RamblePublicCard(ramble: ramble, expand: false, onTap: () => _onRambleDetails(ramble.id)),
+            ),
+        ],
+      );
+    }
+
     return GridView.builder(
-      controller: _scrollController,
-      padding: const EdgeInsets.all(16),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        childAspectRatio: 12 / 10,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        mainAxisExtent: 350,
-      ),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(top: 8),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: crossAxisCount, crossAxisSpacing: 16, mainAxisSpacing: 16, mainAxisExtent: 420),
       itemCount: state.rambles.length,
       itemBuilder: (context, index) {
         final ramble = state.rambles[index];
@@ -216,50 +173,12 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
     );
   }
 
-  Widget _buildRamblesList(PublicRamblesState state) {
-    if (state.isLoading && state.rambles.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (state.error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 64),
-            const SizedBox(height: 16),
-            Text('Erreur: ${state.error}'),
-            const SizedBox(height: 16),
-            ElevatedButton(onPressed: () => ref.read(publicRamblesProvider.notifier).refresh(), child: const Text('Réessayer')),
-          ],
-        ),
-      );
-    }
-
-    if (state.rambles.isEmpty) {
-      return _buildEmptyState();
-    }
-
-    return ListView.builder(
-      controller: _scrollController,
-      padding: const EdgeInsets.all(16),
-      itemCount: state.rambles.length,
-      itemBuilder: (context, index) {
-        final ramble = state.rambles[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: RamblePublicCard(ramble: ramble, expand: false, onTap: () => _onRambleDetails(ramble.id)),
-        );
-      },
-    );
-  }
-
   Widget _buildEmptyState() {
     final hasFilters = ref.read(publicRamblesProvider).filterState.hasActiveFilters;
 
-    return Center(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(hasFilters ? Icons.search_off : Icons.explore_off, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),

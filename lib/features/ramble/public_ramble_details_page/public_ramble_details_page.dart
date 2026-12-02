@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/ramble_details_header.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/ramble_details_info.dart';
@@ -81,19 +81,11 @@ class _PublicRambleDetailsPageState extends State<PublicRambleDetailsPage> {
         final isDesktop = screenWidth >= 1200;
         final isTablet = screenWidth >= 768 && screenWidth < 1200;
 
-        return Theme(
-          data: managementTheme(Theme.of(context)),
-          child: Scaffold(
-            body: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  RambleDetailsHeader(ramble: ramble, onBack: _goBack, onShare: _handleShare, onFavorite: _handleFavorite, isFavorite: isFavorite),
-                  _buildResponsiveContent(ramble, isDesktop, isTablet),
-                ],
-              ),
-            ),
-          ),
+        return PublicPage(
+          children: [
+            RambleDetailsHeader(ramble: ramble, onBack: _goBack, onShare: _handleShare, onFavorite: _handleFavorite, isFavorite: isFavorite),
+            PublicGrid(child: _buildResponsiveContent(ramble, isDesktop, isTablet)),
+          ],
         );
       },
     );
@@ -111,7 +103,7 @@ class _PublicRambleDetailsPageState extends State<PublicRambleDetailsPage> {
 
   Widget _buildDesktopLayout(Ramble ramble) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(vertical: 24),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -153,7 +145,7 @@ class _PublicRambleDetailsPageState extends State<PublicRambleDetailsPage> {
 
   Widget _buildTabletLayout(Ramble ramble) {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -184,7 +176,7 @@ class _PublicRambleDetailsPageState extends State<PublicRambleDetailsPage> {
 
         // Main information
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.zero,
           child: RambleDetailsInfo(ramble: ramble),
         ),
 
@@ -197,7 +189,7 @@ class _PublicRambleDetailsPageState extends State<PublicRambleDetailsPage> {
 
         // Registration section (bottom on mobile)
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           child: RambleRegistrationSection(
             ramble: ramble,
             onShare: _handleShare,

@@ -1,9 +1,10 @@
 import 'package:balade/core/form_validator.dart';
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/authentication_service.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/authentication/landing.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,7 +142,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       } on PlatformException catch (e) {
         final expired = '${e.details}'.contains('expired');
         _update(
-          () => _error = expired ? 'Ce code a expiré. Demandez un nouveau code avec « Renvoyer le code ».' : 'Ce code est incorrect. Vérifiez le code reçu par email, ou demandez-en un nouveau.',
+          () => _error = expired
+              ? 'Ce code a expiré. Demandez un nouveau code avec « Renvoyer le code ».'
+              : 'Ce code est incorrect. Vérifiez le code reçu par email, ou demandez-en un nouveau.',
         );
       } catch (_) {
         _update(() => _error = 'La connexion a échoué. Réessayez dans un instant.');
@@ -158,53 +161,49 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: managementTheme(Theme.of(context)),
-      child: Builder(
-        builder: (context) => Scaffold(
-          backgroundColor: ManagementColors.background,
-          body: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: ManagementColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: ManagementColors.border),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Header(step: _step),
-                        Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (_error != null) ...[_ErrorMessage(_error!), const SizedBox(height: 16)],
-                              ...switch (_step) {
-                                _Step.email => _emailStep(),
-                                _Step.newAccount => _newAccountStep(context),
-                                _Step.code => _codeStep(context),
-                              },
-                            ],
-                          ),
+    return PublicPage(
+      children: [
+        SizedBox(height: PublicLayout.isWide(context) ? 56 : 24),
+        PublicGrid(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Charte.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Charte.line),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Header(step: _step),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_error != null) ...[_ErrorMessage(_error!), const SizedBox(height: 16)],
+                            ...switch (_step) {
+                              _Step.email => _emailStep(),
+                              _Step.newAccount => _newAccountStep(context),
+                              _Step.code => _codeStep(context),
+                            },
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -256,7 +255,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final expiresAt = _codeExpiresAt;
     return [
       Text('Un code à 6 chiffres a été envoyé à $_email.', style: theme.textTheme.bodyMedium),
-      if (expiresAt != null) ...[const SizedBox(height: 4), Text('Le code expire à ${TimeOfDay.fromDateTime(expiresAt).format(context)}.', style: theme.textTheme.bodySmall)],
+      if (expiresAt != null) ...[
+        const SizedBox(height: 4),
+        Text('Le code expire à ${TimeOfDay.fromDateTime(expiresAt).format(context)}.', style: theme.textTheme.bodySmall),
+      ],
       const SizedBox(height: 16),
       TextFormField(
         controller: _codeController,
@@ -297,15 +299,16 @@ class _Header extends StatelessWidget {
       _Step.newAccount => 'Première visite : quelques informations pour créer votre compte.',
       _Step.code => 'Saisissez le code reçu par email.',
     };
-    return Container(
-      color: ManagementColors.deepGreen,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Connexion', style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white)),
-          const SizedBox(height: 4),
-          Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+          const AccentRule(),
+          const SizedBox(height: 12),
+          Text('Connexion', style: theme.textTheme.headlineMedium),
+          const SizedBox(height: 6),
+          Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: Charte.muted)),
         ],
       ),
     );
@@ -323,7 +326,6 @@ class _PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton.icon(
-      style: FilledButton.styleFrom(backgroundColor: ManagementColors.green, padding: const EdgeInsets.symmetric(vertical: 14)),
       onPressed: isLoading ? null : onPressed,
       icon: isLoading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(icon, size: 18),
       label: Text(label),
@@ -341,17 +343,17 @@ class _ErrorMessage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: ManagementColors.cancelled.withValues(alpha: 0.08),
+        color: Charte.darkRed.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ManagementColors.cancelled.withValues(alpha: 0.3)),
+        border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, color: ManagementColors.cancelled, size: 20),
+          const Icon(Icons.error_outline, color: Charte.darkRed, size: 20),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ManagementColors.cancelled)),
+            child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.darkRed)),
           ),
         ],
       ),

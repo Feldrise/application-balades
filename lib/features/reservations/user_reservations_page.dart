@@ -1,4 +1,3 @@
-import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
@@ -25,9 +24,9 @@ class UserReservationsPage extends ConsumerWidget {
     final authed = ref.watch(authenticationProvider);
 
     if (authed == null) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(
+      return BookerPageFrame(
+        title: 'Mes réservations',
+        child: Center(
           child: Card(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -39,7 +38,12 @@ class UserReservationsPage extends ConsumerWidget {
                   Text('Connectez-vous pour voir vos réservations', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: () => context.go(Uri(path: '/connexion', queryParameters: {if (addToReservationId != null) 'redirection': addParticipantsLocation(addToReservationId!)}).toString()),
+                    onPressed: () => context.go(
+                      Uri(
+                        path: '/connexion',
+                        queryParameters: {if (addToReservationId != null) 'redirection': addParticipantsLocation(addToReservationId!)},
+                      ).toString(),
+                    ),
                     icon: const Icon(Icons.login),
                     label: const Text('Se connecter'),
                   ),
@@ -53,14 +57,7 @@ class UserReservationsPage extends ConsumerWidget {
 
     return BookerPageFrame(
       title: 'Mes réservations',
-      actions: [
-        IconButton(
-          onPressed: () => ref.invalidate(userReservationsProvider),
-          icon: const Icon(Icons.refresh, color: Colors.white),
-          tooltip: 'Actualiser',
-        ),
-      ],
-      scrollable: false,
+      actions: [IconButton(onPressed: () => ref.invalidate(userReservationsProvider), icon: const Icon(Icons.refresh), tooltip: 'Actualiser')],
       child: _ReservationsContent(addToReservationId: addToReservationId),
     );
   }
@@ -100,7 +97,10 @@ class _ReservationsContentState extends ConsumerState<_ReservationsContent> {
     final reservationsAsync = ref.watch(userReservationsProvider);
 
     return reservationsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (e, st) {
         if (e.toString().contains('NOT_AUTHENTICATED')) {
           return const Center(child: Text('Veuillez vous reconnecter.'));
@@ -109,7 +109,7 @@ class _ReservationsContentState extends ConsumerState<_ReservationsContent> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: Colors.red.shade300),
+              Icon(Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error),
               const SizedBox(height: 16),
               Text('Erreur lors du chargement', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
@@ -124,17 +124,11 @@ class _ReservationsContentState extends ConsumerState<_ReservationsContent> {
         _openAddition(reservations);
         if (reservations.isEmpty) return const ReservationsEmptyState();
 
-        final gutter = ManagementBreakpoints.gutter(context);
-        return ListView.separated(
-          padding: EdgeInsets.fromLTRB(gutter, 16, gutter, 24),
-          itemCount: reservations.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 10),
-          itemBuilder: (context, index) => Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: ReservationCard(reservation: reservations[index]),
-            ),
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, reservation) in reservations.indexed) ...[if (index > 0) const SizedBox(height: 10), ReservationCard(reservation: reservation)],
+          ],
         );
       },
     );

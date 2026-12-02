@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,10 +12,10 @@ class ManagementActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: ManagementColors.surface,
+      color: Charte.surface,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: ManagementColors.border)),
+          border: Border(top: BorderSide(color: Charte.line)),
         ),
         child: SafeArea(
           top: false,

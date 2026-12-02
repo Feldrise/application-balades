@@ -17,7 +17,9 @@ import 'package:balade/features/gift_vouchers/management/new_payout_page.dart';
 import 'package:balade/features/gift_vouchers/management/offer_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
 import 'package:balade/features/gift_vouchers/owed_gift_vouchers_page.dart';
-import 'package:balade/features/navigation/main_page/main_page.dart';
+import 'package:balade/features/home/home_page.dart';
+import 'package:balade/features/navigation/not_found_page.dart';
+import 'package:balade/features/navigation/public/public_shell.dart';
 import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/public_ramble_details_page.dart';
@@ -61,11 +63,18 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
   initialLocation: initialLocation,
   refreshListenable: refreshListenable,
   redirect: _loginBeforeManagementArea,
+  errorBuilder: (context, state) => PublicShell(path: state.uri.path, child: const NotFoundPage()),
   routes: [
     ShellRoute(
-      builder: (context, state, child) => MainPage(child: LoadingOverlay(child: child)),
+      builder: (context, state, child) => PublicShell(
+        path: state.uri.path,
+        child: LoadingOverlay(child: child),
+      ),
       routes: [
-        GoRoute(path: "/", redirect: (context, state) => '/balades'),
+        GoRoute(
+          path: "/",
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const HomePage()),
+        ),
         GoRoute(
           path: "/balades",
           pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const PublicRamblesPage()),
@@ -111,7 +120,9 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                   pageBuilder: (context, state) {
                     final id = int.tryParse(state.pathParameters['id'] ?? '');
                     final payment = state.extra is PaymentToMake ? state.extra as PaymentToMake : null;
-                    final child = id == null ? const Scaffold(body: Center(child: Text('ID de réservation invalide'))) : ReservationPaymentPage(reservationId: id, payment: payment);
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ReservationPaymentPage(reservationId: id, payment: payment);
                     return _buildPageWithDefaultTransition(context: context, state: state, child: child);
                   },
                 ),
@@ -136,14 +147,6 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
             state: state,
             child: LoginPage(email: state.uri.queryParameters['email'], redirection: state.uri.queryParameters['redirection']),
           ),
-        ),
-        GoRoute(
-          path: "/mon-compte",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const _AccountPage()),
-        ),
-        GoRoute(
-          path: "/aide",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const _HelpPage()),
         ),
       ],
     ),
@@ -238,28 +241,3 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
     ),
   ],
 );
-
-// Placeholder pages, out of the navigation until they are built
-class _AccountPage extends StatelessWidget {
-  const _AccountPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Center(child: Text("Mon Compte - À venir")),
-    );
-  }
-}
-
-class _HelpPage extends StatelessWidget {
-  const _HelpPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Center(child: Text("Aide - À venir")),
-    );
-  }
-}

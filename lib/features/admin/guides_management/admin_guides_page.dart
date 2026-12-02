@@ -8,6 +8,7 @@ import 'package:balade/features/guides/dialogs/add_guide_dialog.dart';
 import 'package:balade/features/guides/dialogs/edit_guide_dialog.dart';
 import 'package:balade/features/guides/guides_service.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -176,14 +177,14 @@ class _GuideRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: ManagementColors.mint,
-            foregroundColor: ManagementColors.green,
+            backgroundColor: Charte.paleGreen,
+            foregroundColor: Charte.shadowGreen,
             backgroundImage: hasAvatar ? NetworkImage('$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar!}') : null,
             child: hasAvatar
                 ? null
                 : (guide.firstName.isEmpty
                       ? const Icon(Icons.person_outline, size: 20)
-                      : Text(guide.firstName[0].toUpperCase(), style: theme.textTheme.titleSmall?.copyWith(color: ManagementColors.green))),
+                      : Text(guide.firstName[0].toUpperCase(), style: theme.textTheme.titleSmall?.copyWith(color: Charte.shadowGreen))),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -194,7 +195,7 @@ class _GuideRow extends StatelessWidget {
                   name,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: guide.firstName.isEmpty && guide.lastName.isEmpty ? ManagementColors.muted : null,
+                    color: guide.firstName.isEmpty && guide.lastName.isEmpty ? Charte.muted : null,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -206,7 +207,7 @@ class _GuideRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _ActiveBadge(isActive: guide.isActive),
-          const Icon(Icons.chevron_right, color: ManagementColors.muted),
+          const Icon(Icons.chevron_right, color: Charte.muted),
         ],
       ),
     );

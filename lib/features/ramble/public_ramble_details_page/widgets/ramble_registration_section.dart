@@ -84,12 +84,21 @@ class RambleRegistrationSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8), border: Border.all(color: color.withValues(alpha: 0.3))),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
       child: Row(
         children: [
           Icon(_statusIcon, size: 18, color: color),
           const SizedBox(width: 8),
-          Expanded(child: Text(_statusText, style: theme.textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(
+              _statusText,
+              style: theme.textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -105,7 +114,12 @@ class RambleRegistrationSection extends StatelessWidget {
   }
 
   void _showReservationForm(BuildContext context) {
-    showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => ReservationFormSheet(ramble: ramble));
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ReservationFormSheet(ramble: ramble),
+    );
   }
 
   bool get _isPast => ramble.date != null && ramble.date!.isBefore(DateTime.now());

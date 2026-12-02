@@ -1,4 +1,5 @@
 import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,7 +29,7 @@ class ManagementPageHeader extends StatelessWidget {
     final isPhone = ManagementBreakpoints.isPhone(context);
 
     return Material(
-      color: ManagementColors.deepGreen,
+      color: Charte.shadowGreen,
       child: Padding(
         padding: EdgeInsets.fromLTRB(gutter, MediaQuery.paddingOf(context).top + 14, isPhone ? gutter - 8 : gutter, 14),
         child: Column(
@@ -93,7 +94,7 @@ class ManagementHeaderButton extends StatelessWidget {
     return FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: Colors.white,
-        foregroundColor: ManagementColors.deepGreen,
+        foregroundColor: Charte.shadowGreen,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         visualDensity: VisualDensity.compact,
       ),

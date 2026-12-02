@@ -8,6 +8,7 @@ import 'package:balade/features/reservations/providers/reservation_providers.dar
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/widgets/confirm_reservation_sheet.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -68,14 +69,14 @@ class _Section extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: ManagementColors.surface,
+        color: Charte.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: ManagementColors.border),
+        border: Border.all(color: Charte.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(), style: theme.textTheme.labelSmall?.copyWith(color: ManagementColors.green, letterSpacing: 0.8)),
+          Text(title.toUpperCase(), style: theme.textTheme.labelSmall?.copyWith(color: Charte.shadowGreen, letterSpacing: 0.8)),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -103,9 +104,9 @@ class _Summary extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: ManagementColors.surface,
+        color: Charte.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: ManagementColors.border),
+        border: Border.all(color: Charte.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,12 +139,12 @@ class _Summary extends ConsumerWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.event_available, size: 18, color: ManagementColors.pending),
+                const Icon(Icons.event_available, size: 18, color: Charte.ink),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     period,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: ManagementColors.pending, fontWeight: FontWeight.w800),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: Charte.ink, fontWeight: FontWeight.w800),
                   ),
                 ),
               ],
@@ -152,7 +153,7 @@ class _Summary extends ConsumerWidget {
           if (canConfirm(reservation, now: now)) ...[
             const SizedBox(height: 14),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: ManagementColors.green, padding: const EdgeInsets.symmetric(vertical: 16)),
+              style: FilledButton.styleFrom(backgroundColor: Charte.shadowGreen, padding: const EdgeInsets.symmetric(vertical: 16)),
               onPressed: () => showConfirmReservationSheet(context, reservation),
               icon: Icon(pays ? Icons.credit_card : Icons.event_available),
               label: Text(pays ? 'Confirmer et payer' : 'Confirmer ma réservation'),
@@ -181,7 +182,7 @@ class _MeetingPoint extends StatelessWidget {
         if (label != null && label!.isNotEmpty) Text(label!, style: theme.textTheme.bodyLarge),
         const SizedBox(height: 4),
         TextButton.icon(
-          style: TextButton.styleFrom(foregroundColor: ManagementColors.green, padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+          style: TextButton.styleFrom(foregroundColor: Charte.shadowGreen, padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
           onPressed: () => openMeetingPoint(context, ramble),
           icon: const Icon(Icons.map_outlined, size: 18),
           label: const Text('Ouvrir dans Maps'),
@@ -245,12 +246,12 @@ class _ContactLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: ManagementColors.green),
+            Icon(icon, size: 18, color: Charte.shadowGreen),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 text,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ManagementColors.green, fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.shadowGreen, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -339,7 +340,7 @@ class _ParticipantRow extends ConsumerWidget {
                 if (tariff.isNotEmpty)
                   Text(
                     tariff,
-                    style: theme.textTheme.bodySmall?.copyWith(color: participant.priceMissing ? ManagementColors.pending : null, fontWeight: participant.priceMissing ? FontWeight.w800 : null),
+                    style: theme.textTheme.bodySmall?.copyWith(color: participant.priceMissing ? Charte.ink : null, fontWeight: participant.priceMissing ? FontWeight.w800 : null),
                   ),
               ],
             ),
@@ -354,14 +355,14 @@ class _ParticipantRow extends ConsumerWidget {
           else if (canSpecifyMissingPrice(reservation, participant))
             IconButton(
               onPressed: () => editParticipant(context, ref, reservation, participant),
-              icon: const Icon(Icons.edit_outlined, size: 18, color: ManagementColors.pending),
+              icon: const Icon(Icons.edit_outlined, size: 18, color: Charte.ink),
               tooltip: 'Préciser le tarif',
               visualDensity: VisualDensity.compact,
             ),
           if (reservation.status != 'cancelled')
             IconButton(
               onPressed: () => removeParticipant(context, ref, reservation, participant),
-              icon: const Icon(Icons.person_remove_outlined, size: 18, color: ManagementColors.cancelled),
+              icon: const Icon(Icons.person_remove_outlined, size: 18, color: Charte.darkRed),
               tooltip: 'Retirer',
               visualDensity: VisualDensity.compact,
             ),
@@ -399,7 +400,7 @@ class _Amount extends StatelessWidget {
               child: Text(
                 formatReservationAmount(reservation),
                 textAlign: TextAlign.end,
-                style: theme.textTheme.titleMedium?.copyWith(color: ManagementColors.green),
+                style: theme.textTheme.titleMedium?.copyWith(color: Charte.shadowGreen),
               ),
             ),
           ],
@@ -461,7 +462,7 @@ class _Actions extends ConsumerWidget {
           FilledButton.tonalIcon(onPressed: () => showAddParticipantsSheet(context, reservation), icon: const Icon(Icons.group_add), label: const Text('Ajouter des participants')),
         OutlinedButton.icon(
           onPressed: () => cancelReservation(context, ref, reservation),
-          style: OutlinedButton.styleFrom(foregroundColor: ManagementColors.cancelled),
+          style: OutlinedButton.styleFrom(foregroundColor: Charte.darkRed),
           icon: const Icon(Icons.event_busy),
           label: const Text('Annuler la réservation'),
         ),

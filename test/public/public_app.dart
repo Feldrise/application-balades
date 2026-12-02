@@ -32,7 +32,7 @@ Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required 
         cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(
-        theme: MaterialTheme(Typography.material2021().black).light(),
+        theme: a2Theme(),
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -43,11 +43,12 @@ Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required 
   await tester.pumpAndSettle();
 }
 
-/// Fails when the last pump raised any framework error (overflows included).
+/// Fails when the last pump raised any framework error (overflows included), naming the widget at fault.
 void expectNoOverflow(WidgetTester tester) {
   final errors = <String>[];
   for (Object? error = tester.takeException(); error != null; error = tester.takeException()) {
-    errors.add('$error'.split('\n').take(6).join(' / '));
+    final culprit = error is FlutterError ? error.diagnostics.map((d) => '$d').where((line) => line.contains('/lib/')).take(1).join() : '';
+    errors.add(['$error'.split('\n').take(6).join(' / '), culprit].where((part) => part.isNotEmpty).join(' — '));
   }
   expect(errors, isEmpty);
 }

@@ -11,6 +11,7 @@ import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:balade/features/guides/widgets/guide_form.dart';
 import 'package:balade/core/forms/form_large_field.dart';
 import 'package:balade/core/forms/form_section.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -208,7 +209,7 @@ class _OwedLink extends StatelessWidget {
           child: ManagementPanel(
             children: [
               ListTile(
-                leading: const Icon(Icons.card_giftcard, color: ManagementColors.green),
+                leading: const Icon(Icons.card_giftcard, color: Charte.shadowGreen),
                 title: const Text('Bons cadeaux : ce qui m\'est dû'),
                 subtitle: const Text('Les bons utilisés sur vos balades et leurs reversements'),
                 trailing: const Icon(Icons.chevron_right),

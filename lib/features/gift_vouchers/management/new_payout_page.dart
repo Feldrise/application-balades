@@ -5,6 +5,7 @@ import 'package:balade/features/gift_vouchers/management/gift_voucher_access_gat
 import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
 import 'package:balade/features/gift_vouchers/widgets/debt_widgets.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -166,7 +167,7 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Le montant d\'un reversement doit être positif : les recrédits après reversement se déduisent du prochain.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted),
+                      style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted),
                     ),
                   ),
                 if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),

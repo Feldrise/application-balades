@@ -1,4 +1,5 @@
 import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// The large roll-call checkbox: a touch zone of 48 px around a 28 px box, for one-handed use at the meeting point.
@@ -30,9 +31,9 @@ class PresenceCheckbox extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: present ? ManagementColors.green : ManagementColors.surface,
+                color: present ? Charte.shadowGreen : Charte.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: present ? ManagementColors.green : const Color(0xffa9b5ae), width: 2),
+                border: Border.all(color: present ? Charte.shadowGreen : const Color(0xffa9b5ae), width: 2),
               ),
               child: present ? const Icon(Icons.check, size: 20, color: Colors.white) : null,
             ),
@@ -56,9 +57,9 @@ class RollCallBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final synced = pendingCount == 0;
-    final color = synced ? ManagementColors.green : ManagementColors.pending;
+    final color = synced ? Charte.shadowGreen : ManagementColors.pending;
     return Container(
-      color: ManagementColors.mint,
+      color: Charte.paleGreen,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -68,7 +69,7 @@ class RollCallBar extends StatelessWidget {
         children: [
           Text(
             '$present / $expected présents',
-            style: theme.textTheme.titleMedium?.copyWith(color: ManagementColors.green, fontWeight: FontWeight.w800),
+            style: theme.textTheme.titleMedium?.copyWith(color: Charte.shadowGreen, fontWeight: FontWeight.w800),
           ),
           Row(
             mainAxisSize: MainAxisSize.min,

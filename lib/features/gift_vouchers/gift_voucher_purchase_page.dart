@@ -1,4 +1,5 @@
-import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/admin/design/management_panel.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/payments/card_payments.dart';
@@ -76,7 +77,13 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     try {
       final payment = await ref
           .read(giftVouchersServiceProvider)
-          .purchase(buyerName: _name.text.trim(), buyerEmail: _email.text.trim(), amount: amount * 100, beneficiaryName: _beneficiary.text.trim(), message: _message.text.trim());
+          .purchase(
+            buyerName: _name.text.trim(),
+            buyerEmail: _email.text.trim(),
+            amount: amount * 100,
+            beneficiaryName: _beneficiary.text.trim(),
+            message: _message.text.trim(),
+          );
       if (mounted) {
         setState(() {
           _payment = payment;
@@ -123,39 +130,33 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   Widget build(BuildContext context) {
     final availability = ref.watch(giftVoucherAvailabilityProvider);
 
-    return Theme(
-      data: managementTheme(Theme.of(context)),
-      child: Scaffold(
-        body: Column(
-          children: [
-            const ManagementPageHeader(title: 'Offrir un bon cadeau', subtitle: 'Valable 12 mois sur toutes les balades avec paiement en ligne', linkToPublicSite: false),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(ManagementBreakpoints.gutter(context)),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: availability.when(
-                      loading: () => const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                      error: (e, _) => _Notice(message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.'),
-                      data: (available) => !available
-                          ? const _Notice(message: 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.')
-                          : _paid
-                          ? _Success(email: _email.text.trim())
-                          : _payment != null
-                          ? _buildPayment(_payment!)
-                          : _buildForm(),
-                    ),
-                  ),
+    return PublicPage(
+      children: [
+        const PublicPageHeader(title: 'Offrir un bon cadeau', subtitle: 'Valable 12 mois sur toutes les balades avec paiement en ligne'),
+        PublicGrid(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: availability.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: CircularProgressIndicator()),
                 ),
+                error: (e, _) =>
+                    _Notice(message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.'),
+                data: (available) => !available
+                    ? const _Notice(message: 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.')
+                    : _paid
+                    ? _Success(email: _email.text.trim())
+                    : _payment != null
+                    ? _buildPayment(_payment!)
+                    : _buildForm(),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -256,7 +257,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _isSending ? null : _continueToPayment,
-            child: _isSending ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Continuer vers le paiement'),
+            child: _isSending
+                ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Text('Continuer vers le paiement'),
           ),
           const SizedBox(height: 8),
           TextButton(onPressed: () => context.go('/bon-cadeau/solde'), child: const Text('Consulter le solde d\'un bon')),
@@ -304,7 +307,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
                     ],
                   ),
                   const SizedBox(height: 16),
-                  ref.read(cardPaymentsProvider).cardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
+                  ref
+                      .read(cardPaymentsProvider)
+                      .cardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
                 ],
               ),
             ),
@@ -330,7 +335,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
               flex: 2,
               child: FilledButton(
                 onPressed: _cardComplete && !_isPaying ? () => _pay(payment) : null,
-                child: _isPaying ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text('Payer ${formatCents(payment.amount)}'),
+                child: _isPaying
+                    ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text('Payer ${formatCents(payment.amount)}'),
               ),
             ),
           ],

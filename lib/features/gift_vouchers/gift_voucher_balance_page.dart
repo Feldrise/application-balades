@@ -1,4 +1,5 @@
-import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/admin/design/management_panel.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/widgets/reservation_notices.dart';
@@ -51,52 +52,48 @@ class _GiftVoucherBalancePageState extends ConsumerState<GiftVoucherBalancePage>
   Widget build(BuildContext context) {
     final voucher = _voucher;
 
-    return Theme(
-      data: managementTheme(Theme.of(context)),
-      child: Scaffold(
-        body: Column(
-          children: [
-            const ManagementPageHeader(title: 'Solde d\'un bon cadeau', linkToPublicSite: false),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(ManagementBreakpoints.gutter(context)),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Text('Saisissez le code inscrit sur le bon cadeau pour connaître son solde et sa date de validité.'),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _code,
-                            textCapitalization: TextCapitalization.characters,
-                            autocorrect: false,
-                            decoration: const InputDecoration(labelText: 'Code du bon *', hintText: 'XXXX-XXXX-XXXX-XXXX'),
-                            validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez le code du bon' : null,
-                            onFieldSubmitted: (_) => _lookUp(),
-                          ),
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: _isLoading ? null : _lookUp,
-                            child: _isLoading ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Consulter'),
-                          ),
-                          if (_error != null) ...[const SizedBox(height: 16), ReservationNotice(icon: Icons.info_outline, color: Theme.of(context).colorScheme.error, message: _error!)],
-                          if (voucher != null) ...[const SizedBox(height: 20), _VoucherBalance(voucher: voucher)],
-                          const SizedBox(height: 16),
-                          TextButton(onPressed: () => context.go('/bon-cadeau'), child: const Text('Offrir un bon cadeau')),
-                        ],
-                      ),
+    return PublicPage(
+      children: [
+        const PublicPageHeader(title: 'Solde d\'un bon cadeau'),
+        PublicGrid(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('Saisissez le code inscrit sur le bon cadeau pour connaître son solde et sa date de validité.'),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _code,
+                      textCapitalization: TextCapitalization.characters,
+                      autocorrect: false,
+                      decoration: const InputDecoration(labelText: 'Code du bon *', hintText: 'XXXX-XXXX-XXXX-XXXX'),
+                      validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez le code du bon' : null,
+                      onFieldSubmitted: (_) => _lookUp(),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _isLoading ? null : _lookUp,
+                      child: _isLoading ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Consulter'),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 16),
+                      ReservationNotice(icon: Icons.info_outline, color: Theme.of(context).colorScheme.error, message: _error!),
+                    ],
+                    if (voucher != null) ...[const SizedBox(height: 20), _VoucherBalance(voucher: voucher)],
+                    const SizedBox(height: 16),
+                    TextButton(onPressed: () => context.go('/bon-cadeau'), child: const Text('Offrir un bon cadeau')),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

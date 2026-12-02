@@ -1,6 +1,7 @@
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -29,9 +30,9 @@ class ReservationCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: ManagementColors.surface,
+            color: Charte.surface,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: ManagementColors.border),
+            border: Border.all(color: Charte.line),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,13 +53,13 @@ class ReservationCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         period,
-                        style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.pending, fontWeight: FontWeight.w800),
+                        style: theme.textTheme.bodySmall?.copyWith(color: Charte.ink, fontWeight: FontWeight.w800),
                       ),
                     ],
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: ManagementColors.muted),
+              const Icon(Icons.chevron_right, color: Charte.muted),
             ],
           ),
         ),

@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// What a list shows when it has nothing to show, so that the screen never looks broken.
@@ -20,8 +20,8 @@ class ManagementEmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: const BoxDecoration(color: ManagementColors.mint, shape: BoxShape.circle),
-            child: Icon(icon, size: 28, color: ManagementColors.green),
+            decoration: const BoxDecoration(color: Charte.paleGreen, shape: BoxShape.circle),
+            child: Icon(icon, size: 28, color: Charte.shadowGreen),
           ),
           const SizedBox(height: 14),
           Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
@@ -29,7 +29,7 @@ class ManagementEmptyState extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               message!,
-              style: theme.textTheme.bodyMedium?.copyWith(color: ManagementColors.muted),
+              style: theme.textTheme.bodyMedium?.copyWith(color: Charte.muted),
               textAlign: TextAlign.center,
             ),
           ],

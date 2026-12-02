@@ -29,7 +29,9 @@ class GuideBigCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 32,
                   backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
-                  backgroundImage: guide.avatar != null && guide.avatar!.isNotEmpty ? NetworkImage("$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar!}") : null,
+                  backgroundImage: guide.avatar != null && guide.avatar!.isNotEmpty
+                      ? NetworkImage("$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar!}")
+                      : null,
                   child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(Icons.person, color: colorScheme.primary, size: 32) : null,
                 ),
 
@@ -91,10 +93,16 @@ class GuideBigCard extends StatelessWidget {
             ],
 
             // Experience
-            if (guide.experience != null && guide.experience!.isNotEmpty) ...[const SizedBox(height: 12), _buildInfoSection(context, 'Expérience', Icons.work, guide.experience!)],
+            if (guide.experience != null && guide.experience!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _buildInfoSection(context, 'Expérience', Icons.work, guide.experience!),
+            ],
 
             // Languages
-            if (guide.languages != null && guide.languages!.isNotEmpty) ...[const SizedBox(height: 12), _buildInfoSection(context, 'Langues', Icons.language, guide.languages!)],
+            if (guide.languages != null && guide.languages!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _buildInfoSection(context, 'Langues', Icons.language, guide.languages!),
+            ],
 
             // Bio
             if (guide.bio != null && guide.bio!.isNotEmpty) ...[
