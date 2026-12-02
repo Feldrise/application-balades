@@ -95,19 +95,19 @@ class BookingProgress {
     final confirmed = _status == ReservationStatus.confirmed;
     return bookingSteps(
       rambleDate: rambleDate,
-      pays: pays,
+      // Once confirmed, the payment is mentioned only while something is left to pay.
+      pays: confirmed ? toPay : pays,
       meetingPoint: meetingPointOf(ramble),
       guides: ramble?.guides ?? const [],
       now: now,
-      confirmed: confirmed && !toPay,
+      confirmed: confirmed,
       met: confirmed && isPast,
     );
   }
 
-  /// The step to do now: confirming (and paying), or going to the balade.
+  /// The step to do now: confirming, or going to the balade (the payment, without deadline, is not a step).
   int? get currentStep => switch (_status) {
     ReservationStatus.pending => 1,
-    ReservationStatus.confirmed when toPay => 1,
     ReservationStatus.confirmed => isPast ? null : 2,
     ReservationStatus.waitingList || ReservationStatus.cancelled => null,
   };
@@ -163,7 +163,13 @@ List<TunnelStep> bookingSteps({
       what: bookedToday ? 'Vous réservez, sans rien payer.' : 'Vous avez réservé, sans rien payer.',
       done: true,
     ),
-    if (immediate)
+    if (confirmed && !bookedToday)
+      (
+        when: 'CONFIRMÉE',
+        what: 'Votre réservation est confirmée.${pays ? ' Vous payez depuis votre réservation, par carte ou bon cadeau, même après la balade.' : ''}',
+        done: true,
+      )
+    else if (immediate)
       (
         when: 'AUJOURD\'HUI',
         what:
@@ -182,7 +188,7 @@ List<TunnelStep> bookingSteps({
       ),
     (
       when: rambleDate == null ? 'LE JOUR DE LA BALADE' : dateAndHour(rambleDate).toUpperCase(),
-      what: 'Rendez-vous ${meetingPoint == null ? '' : 'à $meetingPoint '}$withGuides.',
+      what: meetingPoint == null ? 'Rendez-vous $withGuides.' : 'Rendez-vous : $meetingPoint, $withGuides.',
       done: met,
     ),
   ];
