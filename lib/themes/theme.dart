@@ -151,6 +151,8 @@ ThemeData a2Theme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Charte.surface,
+      // Hovered, a field stays white: grey, it would read as disabled
+      hoverColor: Charte.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       labelStyle: text.bodyLarge?.copyWith(color: Charte.muted),
       floatingLabelStyle: text.bodyLarge?.copyWith(color: Charte.shadowGreen),
