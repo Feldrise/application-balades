@@ -32,7 +32,10 @@ final greenCandidates = <(String, Color, Gradient?)>[
   ('Vert foncé uni #0E8C19 (PDF)', Pdf.darkGreen, null),
 ];
 
-int _param(String name, int count) => ((int.tryParse(protoParams[name] ?? '') ?? 1) - 1).clamp(0, count - 1);
+/// Retenus : photo G4 (n° 3), vert 2 (dégradé mesuré sur le logo).
+const _chosen = {'photo': 3, 'vert': 2};
+
+int _param(String name, int count) => ((int.tryParse(protoParams[name] ?? '') ?? _chosen[name] ?? 1) - 1).clamp(0, count - 1);
 
 class ChartForet2 extends ChartForet {
   final _ticket = ChartTicket();

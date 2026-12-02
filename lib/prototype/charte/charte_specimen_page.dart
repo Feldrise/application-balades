@@ -16,7 +16,7 @@ class CharteSpecimenPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final index = _keys.indexOf(variant ?? 'A').clamp(0, _keys.length - 1);
+    final index = _keys.indexOf(variant ?? 'A2').clamp(0, _keys.length - 1);
     final c = chartes[index];
     protoParams = GoRouterState.of(context).uri.queryParameters;
     return Scaffold(
