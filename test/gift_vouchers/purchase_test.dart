@@ -72,6 +72,12 @@ Future<void> _fillBuyer(WidgetTester tester) async {
   await _enter(tester, 'Votre email *', 'alice@example.com');
 }
 
+/// The back of the browser or of the phone.
+Future<void> _back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
 Future<void> _completeCard(WidgetTester tester) => _tap(tester, find.text('Carte de test complète'));
 
 void main() {
@@ -195,6 +201,44 @@ void main() {
           expect(find.textContaining('Nuit des chouettes'), findsWidgets, reason: 'the programme still lists it');
           expect(find.textContaining('une place adulte sur'), findsNothing);
         });
+      });
+
+      testWidgets('the payment and the thanks are pages of their own, going back finding the voucher as composed', (tester) async {
+        await _onPage(size: size, location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
+          await _enter(tester, 'Pour qui ?', 'Léa');
+          await _fillBuyer(tester);
+          await _tap(tester, _cta('Passer au paiement · 25 €'));
+          expect(currentLocation(tester), '/bon-cadeau/paiement');
+          expect(find.text('Plus qu\'à payer'), findsOneWidget);
+
+          await _back(tester);
+          expect(currentLocation(tester), startsWith('/bon-cadeau'));
+          expect(find.text('Plus qu\'à payer'), findsNothing);
+          for (final typed in ['Léa', 'Alice Martin', 'alice@example.com', '25']) {
+            expect(find.widgetWithText(TextFormField, typed), findsOneWidget, reason: typed);
+          }
+          expect(find.textContaining('Avec 25 €, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);
+
+          await _tap(tester, _cta('Passer au paiement · 25 €'));
+          await _completeCard(tester);
+          await _tap(tester, _cta('Payer 25 €'));
+          expect(currentLocation(tester), '/bon-cadeau/merci');
+          expect(find.text('Merci, votre bon est en route !'), findsOneWidget);
+
+          await _back(tester);
+          expect(currentLocation(tester), startsWith('/bon-cadeau'));
+          expect(find.text('Merci, votre bon est en route !'), findsNothing);
+          expect(find.widgetWithText(TextFormField, 'Léa'), findsNothing, reason: 'the voucher paid, another one starts blank');
+        });
+      });
+
+      testWidgets('the payment and the thanks opened without a voucher lead to the form', (tester) async {
+        for (final step in ['/bon-cadeau/paiement', '/bon-cadeau/merci']) {
+          await _onPage(size: size, location: step, tester, (api) async {
+            expect(currentLocation(tester), '/bon-cadeau', reason: step);
+            expect(find.text('Composez votre bon cadeau'), findsOneWidget);
+          });
+        }
       });
 
       testWidgets('without a collector, only the form gives way to a notice', (tester) async {
