@@ -120,7 +120,7 @@ void main() {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
           expect(find.text('Bon cadeau accepté'), findsOneWidget);
           await _tap(tester, find.text('Offrir cette balade en bon cadeau'));
-          expect(currentLocation(tester), '/bon-cadeau?montant=12');
+          expect(currentLocation(tester), '/bon-cadeau?montant=12&balade=7');
         });
       });
 

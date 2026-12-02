@@ -1,20 +1,24 @@
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'gift_voucher_coverage.freezed.dart';
 
 /// Limits of the amount of a voucher, in whole euros, checked again by the API.
 const giftVoucherMinimumAmount = 10;
 const giftVoucherMaximumAmount = 300;
 
 /// An amount suggested to the buyer, told by whom it lets go: « 40 € · un duo ».
-class SuggestedAmount {
-  const SuggestedAmount(this.amount, this.who, this.detail, {required this.adults, this.children = 0});
-
-  /// In whole euros.
-  final int amount;
-  final String who;
-  final String detail;
-  final int adults;
-  final int children;
+@freezed
+abstract class SuggestedAmount with _$SuggestedAmount {
+  const factory SuggestedAmount(
+    /// In whole euros.
+    int amount,
+    String who,
+    String detail, {
+    required int adults,
+    @Default(0) int children,
+  }) = _SuggestedAmount;
 }
 
 /// The amounts suggested, written in the app; 40 € is chosen beforehand.
@@ -61,7 +65,7 @@ String coverageText(List<Ramble>? payable, int amount, {String? balade}) {
     return '$start ${suggested.who} (${suggested.detail}) $share. $range : $rule';
   }
 
-  final usual = adults[adults.length ~/ 2];
+  final usual = _mostCommon(adults);
   final places = (amount / usual).floor();
   final what = switch (places) {
     0 => 'une partie d\'une place adulte',
@@ -71,18 +75,27 @@ String coverageText(List<Ramble>? payable, int amount, {String? balade}) {
   return '$start environ $what au tarif le plus courant (${euros(usual)}). $range.';
 }
 
+/// The most common of [sorted] tariffs (sorted ascending), the lowest of the equally common.
+double _mostCommon(List<double> sorted) {
+  final counts = <double, int>{};
+  for (final tariff in sorted) {
+    counts[tariff] = (counts[tariff] ?? 0) + 1;
+  }
+  // Ascending order: the first of the most counted is the lowest
+  return counts.entries.reduce((best, entry) => entry.value > best.value ? entry : best).key;
+}
+
 /// The amount of a voucher for an adult place on the balade whose adult tariff is [tariff] euros: rounded up to whole
-/// euros, at least the minimum of a voucher.
+/// euros, at least the minimum of a voucher, since the API takes vouchers of whole euros from that minimum.
 int amountForTariff(double tariff) {
   final euros = tariff.ceil();
   return euros < giftVoucherMinimumAmount ? giftVoucherMinimumAmount : euros;
 }
 
-/// The title of the balade with online payment whose adult tariff is [tariff], when a single title has it.
-String? baladeOfTariff(List<Ramble> payable, double tariff) {
-  final titles = {
-    for (final ramble in payable)
-      if (_adult(ramble) == tariff) ramble.title,
-  };
-  return titles.length == 1 ? titles.single : null;
+/// The gift voucher page offering the balade [rambleId]: its adult tariff as the free amount, and the balade itself
+/// to name it under the amounts.
+String offerBaladeLocation({required int rambleId, required double adultTariff}) {
+  // In euros, as `?montant=` takes it: « 12 », « 12.5 »
+  final amount = adultTariff == adultTariff.roundToDouble() ? adultTariff.toStringAsFixed(0) : '$adultTariff';
+  return Uri(path: '/bon-cadeau', queryParameters: {'montant': amount, 'balade': '$rambleId'}).toString();
 }

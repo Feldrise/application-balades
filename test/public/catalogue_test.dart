@@ -1,4 +1,5 @@
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +96,31 @@ void main() {
           await _tap(tester, find.byTooltip('Mois suivant'));
           expect(_day('samedi 19 décembre, 1 balade, complet'), findsOneWidget);
         });
+      });
+
+      testWidgets('a day of more than three balades keeps three dots, the red one of a full balade among them', (tester) async {
+        await _onCatalogue(
+          tester,
+          size,
+          () => FakeApi(
+            rambles: [
+              _champignons(1, inDays: 20),
+              _champignons(2, inDays: 20),
+              _champignons(3, inDays: 20),
+              _champignons(4, inDays: 20, placesLeft: 0),
+            ],
+          ),
+          (api) async {
+            final day = _day('samedi 19 décembre, 4 balades, 1 complète');
+            expect(day, findsOneWidget);
+            Finder dots(Color color) => find.descendant(
+              of: day,
+              matching: find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).shape == BoxShape.circle && (w.decoration! as BoxDecoration).color == color),
+            );
+            expect(dots(Charte.darkRed), findsOneWidget, reason: 'the full balade shows, even fourth of its day');
+            expect(dots(Charte.iconGreen), findsNWidgets(2));
+          },
+        );
       });
 
       testWidgets('the zone filter asks the API for the balades of the zone', (tester) async {

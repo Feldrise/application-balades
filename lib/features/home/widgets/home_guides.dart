@@ -6,15 +6,9 @@ import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// The next balade of the guide [guideId] among [upcoming] (soonest first): the soonest still with places, else the
-/// soonest; null without any.
-Ramble? nextRambleOf(int guideId, List<Ramble> upcoming) {
-  final theirs = [
-    for (final ramble in upcoming)
-      if (ramble.guides.any((guide) => guide.id == guideId)) ramble,
-  ];
-  return theirs.where((ramble) => !ramble.isFull).firstOrNull ?? theirs.firstOrNull;
-}
+/// The next balade of the guide [guideId] among [upcoming] (soonest first), full or not: a full one keeps its waiting
+/// list open. Null without any.
+Ramble? nextRambleOf(int guideId, List<Ramble> upcoming) => upcoming.where((ramble) => ramble.guides.any((guide) => guide.id == guideId)).firstOrNull;
 
 /// The guides presented by the site, staggered (the photo on one side, then on the other), each with its specialities,
 /// its name, its presentation and « Sa prochaine balade », found by the identifier of the guide.
@@ -113,7 +107,9 @@ class _NextRamble extends StatelessWidget {
     final date = ramble.localDate;
     return Semantics(
       button: true,
-      label: 'Sa prochaine balade, avec ${guide.name} : ${ramble.title}, ${date == null ? '' : '${dayLong(date)} à ${ramble.hourText}'}',
+      label:
+          'Sa prochaine balade, avec ${guide.name} : ${ramble.title}, ${date == null ? '' : '${dayLong(date)} à ${ramble.hourText}'}'
+          '${ramble.isFull ? ', complète, liste d\'attente' : ''}',
       excludeSemantics: true,
       child: Material(
         color: Charte.surface,
@@ -140,7 +136,7 @@ class _NextRamble extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        ['Sa prochaine balade', if (date != null) dayShort(date)].join(' · '),
+                        ['Sa prochaine balade', if (date != null) dayShort(date), if (ramble.isFull) 'complète'].join(' · '),
                         style: text.labelMedium?.copyWith(fontSize: 12.5, color: Charte.muted),
                       ),
                       const SizedBox(height: 4),

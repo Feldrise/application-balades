@@ -11,17 +11,21 @@ import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'reservation_paid_page.freezed.dart';
 
 /// Where a reservation lands once paid.
 String paidLocation(int reservationId) => '/mes-reservations/$reservationId/payee';
 
 /// What the payment page just paid: by card, and with each gift voucher used.
-class PaymentMade {
-  const PaymentMade({this.byCard, this.vouchers = const []});
-
-  /// In cents, when the card paid the rest.
-  final int? byCard;
-  final List<GiftVoucherUse> vouchers;
+@freezed
+abstract class PaymentMade with _$PaymentMade {
+  const factory PaymentMade({
+    /// In cents, when the card paid the rest.
+    int? byCard,
+    @Default(<GiftVoucherUse>[]) List<GiftVoucherUse> vouchers,
+  }) = _PaymentMade;
 }
 
 /// « Merci, c'est payé ! » `/mes-reservations/:id/payee`: the recap, the meeting point with the guides, a way back to

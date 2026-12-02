@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
@@ -66,8 +68,12 @@ void main() {
           expect(find.text('MA RÉSERVATION'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
           expect(find.text('À confirmer maintenant'), findsOneWidget);
-          expect(find.textContaining('Confirmez qui vient et payez avant le 30 novembre'), findsOneWidget);
+          expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
+          expect(find.textContaining('sinon la réservation est annulée'), findsOneWidget);
+          expect(find.textContaining('payez avant'), findsNothing, reason: 'a place is freed for lack of confirmation, never of payment');
+          expect(find.textContaining('même après la balade'), findsWidgets);
           expect(find.textContaining('DU 28 NOVEMBRE AU 30 NOVEMBRE'), findsOneWidget);
+          expect(find.textContaining('Vous confirmez qui vient et payez'), findsNothing);
 
           await _tap(tester, _call('Confirmer et payer 18,50 €'));
           expect(currentLocation(tester), '/mes-reservations/12/confirmer');
@@ -96,6 +102,50 @@ void main() {
           await _tap(tester, find.text('Écrire'));
           expect(launcher.launched, hasLength(3));
           expect(launcher.launched.last, 'mailto:vera@example.com');
+        },
+      );
+    });
+  }
+
+  for (final (name, size) in _sizes) {
+    testWidgets('a participant is modified in place, without a dialog, $name', (tester) async {
+      final api = _api();
+      await _onDetail(
+        tester,
+        api: api,
+        size: size,
+        check: () async {
+          await _tap(tester, find.text('Modifier').last);
+          expect(find.byType(Dialog), findsNothing);
+          expect(find.widgetWithText(TextFormField, 'Léo'), findsOneWidget);
+          await tester.enterText(find.widgetWithText(TextFormField, 'Léo'), 'Léon');
+          await _tap(tester, find.text('Enregistrer'));
+
+          expect(jsonDecode(api.requests.where((r) => r.method == 'PUT').single.body), {'first_name': 'Léon', 'last_name': 'Martin', 'price_label': 'Enfant'});
+          expect(find.text('Léon Martin'), findsOneWidget);
+          expect(find.widgetWithText(TextFormField, 'Léon'), findsNothing, reason: 'saved, the line is read again');
+        },
+      );
+    });
+
+    testWidgets('a participant removed from a paid reservation, then the reservation cancelled, invite to contact the guide on the page, $name', (tester) async {
+      await _onDetail(
+        tester,
+        api: _api(status: 'confirmed', amountPaid: 1850),
+        size: size,
+        check: () async {
+          expect(find.textContaining('Aucun remboursement n\'est automatique'), findsNothing);
+
+          await _tap(tester, find.text('Retirer').last);
+          await _tap(tester, find.widgetWithText(FilledButton, 'Retirer'));
+          expect(find.byType(Dialog), findsNothing, reason: 'the invitation is not a dialog');
+          expect(find.textContaining('Aucun remboursement n\'est automatique'), findsOneWidget);
+
+          await _tap(tester, find.text('Annuler la réservation'));
+          await _tap(tester, find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Annuler la réservation')));
+          expect(find.byType(Dialog), findsNothing);
+          expect(find.text('Annulée'), findsOneWidget);
+          expect(find.textContaining('Aucun remboursement n\'est automatique'), findsOneWidget);
         },
       );
     });
@@ -133,7 +183,8 @@ void main() {
       now: _beforePeriod,
       check: () async {
         expect(find.text('Réservée · à confirmer'), findsOneWidget);
-        expect(find.textContaining('Vous confirmerez qui vient et paierez entre le 28 novembre et le 30 novembre'), findsOneWidget);
+        expect(find.textContaining('Vous confirmerez qui vient entre le 28 novembre et le 30 novembre'), findsOneWidget);
+        expect(find.textContaining('et paierez entre'), findsNothing);
         expect(find.byType(CallToActionButton), findsNothing);
       },
     );

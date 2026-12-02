@@ -106,6 +106,7 @@ class _Detail extends ConsumerWidget {
         TwoColumns(
           main: [
             _WhereItStands(progress: progress),
+            if (refundToAskTheGuide(reservation)) ...[const SizedBox(height: 16), _RefundNotice(reservation: reservation, ramble: ramble)],
             const SizedBox(height: 36),
             BlockTitle(
               'Qui vient',
@@ -147,7 +148,6 @@ class _WhereItStands extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = progress.reservation.id;
-    final status = progress.reservation.status;
     return TunnelPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +164,7 @@ class _WhereItStands extends StatelessWidget {
                   )
                 : CallToActionButton(label: 'Payer ${formatMoney(progress.amountDue)}', onPressed: () => context.go(reservationPaymentLocation(id))),
           ],
-          if (status == 'pending' || (status == 'confirmed' && !progress.isPast)) ...[
+          if (progress.showsSteps) ...[
             const Filet(),
             StepsTimeline(steps: progress.steps, current: progress.currentStep),
           ],
@@ -174,14 +174,29 @@ class _WhereItStands extends StatelessWidget {
   }
 }
 
-class _ParticipantRow extends ConsumerWidget {
+/// A participant: their name and tariff, with « Modifier » (in place) and « Retirer » while the reservation is not
+/// cancelled.
+class _ParticipantRow extends ConsumerStatefulWidget {
   const _ParticipantRow({required this.reservation, required this.participant});
 
   final Reservation reservation;
   final Participant participant;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ParticipantRow> createState() => _ParticipantRowState();
+}
+
+class _ParticipantRowState extends ConsumerState<_ParticipantRow> {
+  bool _editing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final reservation = widget.reservation;
+    final participant = widget.participant;
+    if (_editing) {
+      return _ParticipantEditor(reservation: reservation, participant: participant, onClosed: () => setState(() => _editing = false));
+    }
+
     final text = Theme.of(context).textTheme;
     final tariff = participant.priceMissing ? 'Tarif à préciser' : formatParticipantTariff(participant);
     final canEdit = canModifyParticipants(reservation);
@@ -201,15 +216,145 @@ class _ParticipantRow extends ConsumerWidget {
             Wrap(
               spacing: 16,
               children: [
-                if (canEdit || specify)
-                  ActionLink(
-                    specify ? 'Préciser le tarif' : 'Modifier',
-                    color: Charte.muted,
-                    onTap: () => editParticipant(context, ref, reservation, participant),
-                  ),
+                if (canEdit || specify) ActionLink(specify ? 'Préciser le tarif' : 'Modifier', color: Charte.muted, onTap: () => setState(() => _editing = true)),
                 ActionLink('Retirer', color: Charte.muted, onTap: () => removeParticipant(context, ref, reservation, participant)),
               ],
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The name and tariff of a participant changed in place, before payment; once paid, only a missing tariff is
+/// specified.
+class _ParticipantEditor extends ConsumerStatefulWidget {
+  const _ParticipantEditor({required this.reservation, required this.participant, required this.onClosed});
+
+  final Reservation reservation;
+  final Participant participant;
+  final VoidCallback onClosed;
+
+  @override
+  ConsumerState<_ParticipantEditor> createState() => _ParticipantEditorState();
+}
+
+class _ParticipantEditorState extends ConsumerState<_ParticipantEditor> {
+  final _formKey = GlobalKey<FormState>();
+  late final _firstName = TextEditingController(text: widget.participant.firstName);
+  late final _lastName = TextEditingController(text: widget.participant.lastName);
+  late String? _priceLabel = widget.participant.priceMissing ? null : widget.participant.priceLabel;
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(List<RamblePrice> prices) async {
+    if (!_formKey.currentState!.validate()) return;
+    final priceLabel = prices.length > 1 ? _priceLabel! : (prices.isEmpty ? widget.participant.priceLabel : prices.first.label);
+    setState(() => _isSaving = true);
+    final saved = await saveParticipant(
+      context,
+      ref,
+      widget.reservation,
+      widget.participant,
+      firstName: _firstName.text.trim(),
+      lastName: _lastName.text.trim(),
+      priceLabel: priceLabel,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (saved) widget.onClosed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paid = widget.reservation.hasSuccessfulPayment;
+    final rambleAsync = ref.watch(reservationRambleProvider(widget.reservation.rambleId));
+    final prices = rambleAsync.valueOrNull?.prices ?? const <RamblePrice>[];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _firstName,
+              enabled: !paid,
+              decoration: const InputDecoration(labelText: 'Prénom *'),
+              textCapitalization: TextCapitalization.words,
+              validator: (value) => (value?.trim().isEmpty ?? true) ? 'Prénom requis' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _lastName,
+              enabled: !paid,
+              decoration: const InputDecoration(labelText: 'Nom *'),
+              textCapitalization: TextCapitalization.words,
+              validator: (value) => (value?.trim().isEmpty ?? true) ? 'Nom requis' : null,
+            ),
+            if (rambleAsync.isLoading) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
+            if (prices.length > 1) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: prices.any((p) => p.label == _priceLabel) ? _priceLabel : null,
+                decoration: const InputDecoration(labelText: 'Tarif *'),
+                items: [for (final price in prices) DropdownMenuItem(value: price.label, child: Text(price.label))],
+                onChanged: (value) => setState(() => _priceLabel = value),
+                validator: (value) => value == null ? 'Tarif requis' : null,
+              ),
+            ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilledButton(onPressed: rambleAsync.isLoading || _isSaving ? null : () => _save(prices), child: const Text('Enregistrer')),
+                TextButton(onPressed: _isSaving ? null : widget.onClosed, child: const Text('Annuler')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// No refund is automatic: the booker who paid more than the reservation now costs contacts the guide.
+class _RefundNotice extends StatelessWidget {
+  const _RefundNotice({required this.reservation, required this.ramble});
+
+  final Reservation reservation;
+  final Ramble? ramble;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final guides = ramble?.guides ?? const <Guide>[];
+    final whom = guides.length > 1 ? 'vos guides' : 'votre guide';
+    return TunnelPanel(
+      color: Charte.cream,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            reservation.status == 'cancelled'
+                ? 'Vous aviez déjà payé cette réservation. Aucun remboursement n\'est automatique : contactez $whom pour en discuter.'
+                : 'Vous avez payé ${formatMoney(reservation.amountPaid - reservation.estimatedAmount)} de plus que ce que coûte maintenant votre réservation. '
+                      'Aucun remboursement n\'est automatique : contactez $whom pour en discuter.',
+            style: text.bodyMedium,
+          ),
+          for (final guide in guides) ...[
+            const SizedBox(height: 10),
+            Text('${guide.firstName} ${guide.lastName}', style: text.titleSmall),
+            SelectableText([?formatStoredPhone(guide.phone), if (guide.email.isNotEmpty) guide.email].join(' · '), style: text.bodySmall),
+          ],
         ],
       ),
     );
@@ -224,8 +369,7 @@ class _Payment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vouchers = reservation.giftVoucherUses.fold(0, (sum, use) => sum + use.netAmount);
-    final card = reservation.amountPaidByCard > 0 ? reservation.amountPaidByCard : reservation.amountPaid - vouchers;
+    final card = paidByCard(reservation);
     final due = reservation.amountDue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

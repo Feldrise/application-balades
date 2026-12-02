@@ -1,13 +1,11 @@
-import 'dart:math';
-
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/booking_panel.dart';
 import 'package:balade/features/reservations/booking_progress.dart';
-import 'package:balade/features/reservations/models/reservation/create_reservation_request.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/providers/add_participants_provider.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -420,79 +418,50 @@ class _AddParticipantsForm extends ConsumerStatefulWidget {
 
 class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
   final _formKey = GlobalKey<FormState>();
-  late ReservationDraft _draft = ReservationDraft(prices: widget.ramble.prices, maxParticipants: max(_room, 1), bookerComes: false);
-  bool _isSubmitting = false;
-  String? _error;
 
   Reservation get _reservation => widget.reservation;
 
-  /// How many participants the reservation can still take under the per-reservation limit.
-  int get _room => widget.ramble.maxParticipantsPerReservation - _reservation.participants.length;
-
-  /// Places left for an addition to a pending or confirmed reservation; a waiting reservation waits as a whole.
-  int? get _placesLeft => _reservation.status == 'waiting_list' ? null : widget.ramble.placesLeft;
-
-  bool get _doesNotFit => _placesLeft != null && _draft.total > _placesLeft!;
-
-  bool get _full => _room <= 0 || (_placesLeft != null && _placesLeft! <= 0);
+  AutoDisposeStateNotifierProvider<AddParticipantsNotifier, ParticipantsAddition> get _addition =>
+      addParticipantsProvider((ramble: widget.ramble, reservation: _reservation));
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Il manque un prénom ou un nom.')));
       return;
     }
-    final token = ref.read(authenticationProvider)?.token;
-    if (token == null) return;
+    final count = ref.read(_addition).draft.total;
+    final added = await ref.read(_addition.notifier).submit();
+    if (added == null || !mounted) return;
 
-    setState(() {
-      _isSubmitting = true;
-      _error = null;
-    });
-    try {
-      final participants = [
-        for (final p in _draft.participants)
-          ParticipantRequest(firstName: p.firstName.trim(), lastName: p.lastName.trim(), priceLabel: p.priceLabel, isBooker: p.isBooker),
-      ];
-      final added = await ref.read(reservationsServiceProvider).addParticipants(_reservation.id, participants, token: token);
-      ref.invalidate(userReservationsProvider);
-      ref.invalidate(reservationProvider);
-      ref.invalidate(reservationRambleProvider(widget.ramble.id));
-      if (!mounted) return;
-
-      final done = participants.length > 1 ? 'Participants ajoutés' : 'Participant ajouté';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(added.paymentUnavailable ? '$done. $kPaymentUnavailableMessage' : done)));
-      // Added to a confirmed reservation, the participants' tariffs are paid right away.
-      if (added.payment != null) {
-        context.go(reservationPaymentLocation(_reservation.id), extra: added.payment);
-      } else {
-        context.go('/mes-reservations/${_reservation.id}');
-      }
-    } on ReservationException catch (e) {
-      if (e.reason == 'not_enough_places') ref.invalidate(reservationRambleProvider(widget.ramble.id));
-      if (mounted) setState(() => _error = reservationErrorMessage(e));
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Impossible de joindre le serveur. Réessayez dans un instant.');
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+    final done = count > 1 ? 'Participants ajoutés' : 'Participant ajouté';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(added.paymentUnavailable ? '$done. $kPaymentUnavailableMessage' : done)));
+    // Added to a confirmed reservation, the participants' tariffs are paid right away.
+    if (added.payment != null) {
+      context.go(reservationPaymentLocation(_reservation.id), extra: added.payment);
+    } else {
+      context.go('/mes-reservations/${_reservation.id}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
-    final placesLeft = _placesLeft;
+    final addition = ref.watch(_addition);
+    final notifier = ref.read(_addition.notifier);
+    final draft = addition.draft;
+    final placesLeft = addition.placesLeft;
     final count = _reservation.participants.length;
     final canBeBooker = !_reservation.participants.any((p) => p.isBooker);
-    final onPressed = _isSubmitting || _doesNotFit ? null : _submit;
-    final label = 'Ajouter · ${participantsCount(_draft.total)}';
+    final onPressed = addition.isSubmitting || addition.doesNotFit ? null : _submit;
+    final label = 'Ajouter · ${participantsCount(draft.total)}';
 
     final main = <Widget>[
       if (!wide) ...[_RambleStrip(ramble: widget.ramble), const SizedBox(height: 28)],
       TunnelNotice('Votre réservation compte déjà ${participantsCount(count)}. Ajoutez ici ceux qui viennent en plus.'),
       const SizedBox(height: 24),
-      if (_full)
+      if (addition.full)
         TunnelNotice(
-          _room <= 0
+          addition.room <= 0
               ? 'Votre réservation compte déjà le nombre maximum de participants pour cette balade.'
               : 'Il ne reste plus de place sur cette balade : aucun participant ne peut être ajouté.',
           kind: NoticeKind.error,
@@ -500,20 +469,19 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
       else ...[
         const BlockTitle('Combien êtes-vous en plus ?'),
         DraftCounters(
-          draft: _draft,
-          onIncrement: (label) => setState(() => _draft = _draft.increment(label)),
-          onDecrement: (label) => setState(() => _draft = _draft.decrement(label)),
+          draft: draft,
+          onIncrement: notifier.increment,
+          onDecrement: notifier.decrement,
         ),
         const SizedBox(height: 32),
         const BlockTitle('Les participants'),
         ParticipantsFields(
-          draft: _draft,
+          draft: draft,
           canBeBooker: canBeBooker,
           firstNumber: count + 1,
-          onChanged: (i, {firstName, lastName, isBooker}) =>
-              setState(() => _draft = _draft.withParticipant(i, firstName: firstName, lastName: lastName, isBooker: isBooker)),
+          onChanged: (i, {firstName, lastName, isBooker}) => notifier.updateParticipant(i, firstName: firstName, lastName: lastName, isBooker: isBooker),
         ),
-        if (_doesNotFit) ...[
+        if (addition.doesNotFit) ...[
           const SizedBox(height: 12),
           TunnelNotice(
             'Il ne reste que ${peopleCount(placesLeft!).replaceAll('personne', 'place')} sur cette balade : l\'ajout doit tenir entièrement dans les places restantes.',
@@ -530,16 +498,16 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
                 : 'Votre réservation est confirmée : les participants ajoutés le sont aussi.',
           ),
       ],
-      if (_error != null) ...[const SizedBox(height: 16), TunnelNotice(_error!, kind: NoticeKind.error)],
+      if (addition.error != null) ...[const SizedBox(height: 16), TunnelNotice(addition.error!, kind: NoticeKind.error)],
     ];
 
     return Form(
       key: _formKey,
       child: TunnelPage(
-        bottomBar: wide || _full
+        bottomBar: wide || addition.full
             ? null
             : _BottomBar(
-                amount: formatCents(_draft.estimatedAmountCents),
+                amount: formatCents(draft.estimatedAmountCents),
                 caption: 'estimé pour l\'ajout',
                 button: CallToActionButton(label: 'Ajouter', onPressed: onPressed),
               ),
@@ -552,11 +520,11 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
               main: main,
               aside: _Recap(
                 ramble: widget.ramble,
-                draft: _draft,
+                draft: draft,
                 caption: _reservation.status == 'confirmed' && widget.ramble.paymentEnabled
                     ? 'À payer tout de suite, par carte ou bon cadeau.'
                     : _nothingToPayToday(widget.ramble),
-                button: CallToActionButton(label: label, expand: true, onPressed: _full ? null : onPressed),
+                button: CallToActionButton(label: label, expand: true, onPressed: addition.full ? null : onPressed),
               ),
             )
           else

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
@@ -98,7 +99,7 @@ class BookingPanel extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => context.go(Uri(path: '/bon-cadeau', queryParameters: {'montant': _amountParameter(adult)}).toString()),
+                  onPressed: () => context.go(offerBaladeLocation(rambleId: ramble.id, adultTariff: adult)),
                   icon: const Icon(Icons.card_giftcard, size: 18),
                   label: const Text('Offrir cette balade en bon cadeau'),
                 ),
@@ -111,9 +112,6 @@ class BookingPanel extends StatelessWidget {
     );
   }
 }
-
-/// The amount in euros, as `?montant=` takes it: « 12 », « 12.5 ».
-String _amountParameter(double amount) => amount == amount.roundToDouble() ? amount.toStringAsFixed(0) : '$amount';
 
 /// The dates of the balade, the one of the page selected; each other one opens its page.
 class _DatePicker extends StatefulWidget {

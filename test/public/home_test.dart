@@ -78,7 +78,7 @@ void main() {
         });
       });
 
-      testWidgets('each presented guide shows its own next balade, found by its identifier, which opens its page', (tester) async {
+      testWidgets('each presented guide shows its own next balade, found by its identifier, even full, which opens its page', (tester) async {
         await _onHome(
           tester,
           size,
@@ -93,7 +93,11 @@ void main() {
             for (final guide in ['Vera Lorenzetti', 'Valentin Legendre', 'Val Fortina']) {
               expect(find.text(guide), findsOneWidget, reason: guide);
             }
-            expect(find.bySemanticsLabel(RegExp(r'^Sa prochaine balade, avec Vera Lorenzetti : Plantes et champignons, ')), findsOneWidget);
+            expect(
+              find.bySemanticsLabel(RegExp(r"^Sa prochaine balade, avec Vera Lorenzetti : Champignons complets, .*complète, liste d'attente")),
+              findsOneWidget,
+              reason: 'a full balade still is the next one: its waiting list is open',
+            );
             expect(find.bySemanticsLabel(RegExp(r'^Sa prochaine balade, avec Valentin Legendre : Oiseaux du canal, ')), findsOneWidget);
             expect(find.bySemanticsLabel(RegExp(r'^Sa prochaine balade, avec Val Fortina : Plantes et champignons, ')), findsOneWidget);
 

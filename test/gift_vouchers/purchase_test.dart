@@ -72,6 +72,12 @@ Future<void> _fillBuyer(WidgetTester tester) async {
   await _enter(tester, 'Votre email *', 'alice@example.com');
 }
 
+/// The back of the browser or of the phone.
+Future<void> _back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
 Future<void> _completeCard(WidgetTester tester) => _tap(tester, find.text('Carte de test complète'));
 
 void main() {
@@ -110,6 +116,14 @@ void main() {
         });
       });
 
+      testWidgets('the form comes right after the perks, before how it works and the programme', (tester) async {
+        await _onPage(size: size, tester, (api) async {
+          double top(String text) => tester.getTopLeft(find.text(text)).dy;
+          final order = ['Composez votre bon cadeau', 'Comment ça marche ?', 'Quelques balades au programme', 'Questions fréquentes'].map(top).toList();
+          expect(order, orderedEquals([...order]..sort()));
+        });
+      });
+
       testWidgets('the purchase of a voucher, its payment by card and the thanks', (tester) async {
         final cards = FakeCardPayments();
         await _onPage(size: size, cards: cards, tester, (api) async {
@@ -141,6 +155,90 @@ void main() {
           expect(_cta('Passer au paiement · 40 €'), findsOneWidget);
           expect(find.widgetWithText(TextFormField, 'Léa'), findsNothing, reason: 'another voucher starts blank');
         });
+      });
+
+      testWidgets('a free amount counts places at the most common adult tariff, the lowest of equals', (tester) async {
+        await _onPage(
+          size: size,
+          makeApi: (_) => GiftVoucherApi(
+            rambles: [
+              _priced(1, 'Les lichens', inDays: 3, prices: [10]),
+              _priced(2, 'Les mousses', inDays: 4, prices: [10]),
+              _priced(3, 'Oiseaux du canal', inDays: 5, prices: [20]),
+              _priced(4, 'Nuit des chouettes', inDays: 6, prices: [30]),
+              _priced(5, 'Arbres remarquables', inDays: 7, prices: [40]),
+            ],
+          ),
+          tester,
+          (api) async {
+            await _tap(tester, _amount('Autre'));
+            await _enter(tester, 'Montant en euros', '35');
+            expect(
+              find.text('Avec 35 €, de quoi offrir environ 3 places adultes au tarif le plus courant (10 €). Les tarifs vont de 10 € à 40 € par adulte selon la balade.'),
+              findsOneWidget,
+            );
+          },
+        );
+      });
+
+      testWidgets('coming from a balade, names it by its identifier, even when another title has its tariff', (tester) async {
+        await _onPage(
+          size: size,
+          location: '/bon-cadeau?montant=12&balade=6',
+          makeApi: (rambles) => GiftVoucherApi(rambles: [...rambles, _priced(6, 'Les lichens', inDays: 6, prices: [12])]),
+          tester,
+          (api) async {
+            expect(find.widgetWithText(TextFormField, '12'), findsOneWidget);
+            expect(find.textContaining('Avec 12 €, de quoi offrir une place adulte sur Les lichens.'), findsOneWidget);
+          },
+        );
+      });
+
+      testWidgets('coming from a balade not found, falls back on the line of a free amount', (tester) async {
+        await _onPage(size: size, location: '/bon-cadeau?montant=25&balade=99', tester, (api) async {
+          expect(find.widgetWithText(TextFormField, '25'), findsOneWidget);
+          expect(find.textContaining('Avec 25 €, de quoi offrir environ 2 places adultes au tarif le plus courant'), findsOneWidget);
+          expect(find.textContaining('Nuit des chouettes'), findsWidgets, reason: 'the programme still lists it');
+          expect(find.textContaining('une place adulte sur'), findsNothing);
+        });
+      });
+
+      testWidgets('the payment and the thanks are pages of their own, going back finding the voucher as composed', (tester) async {
+        await _onPage(size: size, location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
+          await _enter(tester, 'Pour qui ?', 'Léa');
+          await _fillBuyer(tester);
+          await _tap(tester, _cta('Passer au paiement · 25 €'));
+          expect(currentLocation(tester), '/bon-cadeau/paiement');
+          expect(find.text('Plus qu\'à payer'), findsOneWidget);
+
+          await _back(tester);
+          expect(currentLocation(tester), startsWith('/bon-cadeau'));
+          expect(find.text('Plus qu\'à payer'), findsNothing);
+          for (final typed in ['Léa', 'Alice Martin', 'alice@example.com', '25']) {
+            expect(find.widgetWithText(TextFormField, typed), findsOneWidget, reason: typed);
+          }
+          expect(find.textContaining('Avec 25 €, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);
+
+          await _tap(tester, _cta('Passer au paiement · 25 €'));
+          await _completeCard(tester);
+          await _tap(tester, _cta('Payer 25 €'));
+          expect(currentLocation(tester), '/bon-cadeau/merci');
+          expect(find.text('Merci, votre bon est en route !'), findsOneWidget);
+
+          await _back(tester);
+          expect(currentLocation(tester), startsWith('/bon-cadeau'));
+          expect(find.text('Merci, votre bon est en route !'), findsNothing);
+          expect(find.widgetWithText(TextFormField, 'Léa'), findsNothing, reason: 'the voucher paid, another one starts blank');
+        });
+      });
+
+      testWidgets('the payment and the thanks opened without a voucher lead to the form', (tester) async {
+        for (final step in ['/bon-cadeau/paiement', '/bon-cadeau/merci']) {
+          await _onPage(size: size, location: step, tester, (api) async {
+            expect(currentLocation(tester), '/bon-cadeau', reason: step);
+            expect(find.text('Composez votre bon cadeau'), findsOneWidget);
+          });
+        }
       });
 
       testWidgets('without a collector, only the form gives way to a notice', (tester) async {
@@ -180,7 +278,7 @@ void main() {
         await _enter(tester, 'Montant en euros', '35');
         expect(
           find.text(
-            'Avec 35 €, de quoi offrir environ 2 places adultes au tarif le plus courant (15 €). Les tarifs vont de 12 € à 25 € par adulte selon la balade.',
+            'Avec 35 €, de quoi offrir environ 2 places adultes au tarif le plus courant (12 €). Les tarifs vont de 12 € à 25 € par adulte selon la balade.',
           ),
           findsOneWidget,
         );
@@ -189,7 +287,7 @@ void main() {
     });
 
     testWidgets('coming from a balade, names it with its adult tariff as the free amount', (tester) async {
-      await _onPage(location: '/bon-cadeau?montant=25', tester, (api) async {
+      await _onPage(location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
         expect(tester.getSemantics(_amount('Autre')), isSemantics(label: 'Autre · de 10 € à 300 €', isSelected: true));
         expect(find.widgetWithText(TextFormField, '25'), findsOneWidget);
         expect(find.textContaining('Avec 25 €, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);

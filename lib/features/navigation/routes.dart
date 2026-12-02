@@ -10,6 +10,8 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/authentication/login_page.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_balance_page.dart';
+import 'package:balade/features/gift_vouchers/gift_voucher_payment_page.dart';
+import 'package:balade/features/gift_vouchers/gift_voucher_purchase.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_vouchers_page.dart';
@@ -62,6 +64,9 @@ String? _loginBeforeManagementArea(BuildContext context, GoRouterState state) {
   if (ProviderScope.containerOf(context, listen: false).read(authenticationProvider) != null) return null;
   return Uri(path: '/connexion', queryParameters: {'redirection': state.uri.toString()}).toString();
 }
+
+/// The purchase of a gift voucher under way.
+GiftVoucherPurchase _giftVoucherPurchase(BuildContext context) => ProviderScope.containerOf(context, listen: false).read(giftVoucherPurchaseProvider);
 
 /// The routes of the app. [refreshListenable] re-runs the redirections, e.g. on login and logout.
 GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenable? refreshListenable}) => GoRouter(
@@ -174,8 +179,26 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
         ),
         GoRoute(
           path: "/bon-cadeau",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherPurchasePage()),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: GiftVoucherPurchasePage(
+              tariff: double.tryParse(state.uri.queryParameters['montant'] ?? ''),
+              rambleId: int.tryParse(state.uri.queryParameters['balade'] ?? ''),
+            ),
+          ),
           routes: [
+            GoRoute(
+              path: "paiement",
+              // Without a payment started (page reloaded, voucher paid or changed), back to the form
+              redirect: (context, state) => _giftVoucherPurchase(context).payment == null ? '/bon-cadeau' : null,
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherPaymentPage()),
+            ),
+            GoRoute(
+              path: "merci",
+              redirect: (context, state) => _giftVoucherPurchase(context).sentTo == null ? '/bon-cadeau' : null,
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherThanksPage()),
+            ),
             GoRoute(
               path: "solde",
               pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherBalancePage()),

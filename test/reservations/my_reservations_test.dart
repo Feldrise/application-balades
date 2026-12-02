@@ -74,7 +74,7 @@ void main() {
             expect(_top(tester, status), inExclusiveRange(upcoming, past), reason: '$status is to come');
           }
           expect(_top(tester, 'Annulée'), greaterThan(past));
-          expect(find.textContaining('Confirmez qui vient et payez avant le 30 novembre'), findsOneWidget);
+          expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
 
           expect(_call('Payer 18,50 €'), findsOneWidget);
           await _tap(tester, _call('Confirmer et payer'));

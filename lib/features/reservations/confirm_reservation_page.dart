@@ -2,6 +2,7 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/providers/confirm_reservation_provider.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
@@ -63,15 +64,9 @@ class _ConfirmForm extends ConsumerStatefulWidget {
 }
 
 class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
-  /// The participants who no longer come, by id.
-  final _away = <int>{};
-  bool _isSubmitting = false;
-
-  /// Set once confirmed: the page leaves for the payment, not for the detail.
-  bool _done = false;
-  String? _error;
-
   Reservation get _reservation => widget.reservation;
+
+  AutoDisposeStateNotifierProvider<ConfirmReservationNotifier, Confirmation> get _confirmation => confirmReservationProvider(_reservation.id);
 
   @override
   void initState() {
@@ -82,9 +77,15 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
   @override
   void didUpdateWidget(_ConfirmForm oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _away.removeWhere((id) => !_reservation.participants.any((p) => p.id == id));
+    final notifier = ref.read(_confirmation.notifier);
+    // Providers cannot change while the page builds
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) notifier.keepParticipantsOf(_reservation);
+    });
     _leaveWhenNotToConfirm();
   }
+
+  bool get _done => ref.read(_confirmation).confirmed != null;
 
   void _leaveWhenNotToConfirm() {
     if (_done || canConfirm(_reservation, now: ref.read(reservationClockProvider)())) return;
@@ -93,74 +94,40 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
     });
   }
 
-  List<Participant> get _coming => [
-    for (final p in _reservation.participants)
-      if (!_away.contains(p.id)) p,
-  ];
-
-  int get _total => _coming.fold(0, (sum, p) => sum + (p.priceAmount * 100).round());
-
-  void _toggle(Participant participant) {
-    setState(() {
-      if (_away.remove(participant.id)) return;
-      if (_coming.length > 1) _away.add(participant.id);
-    });
-  }
-
   Future<void> _confirm() async {
-    final token = ref.read(authenticationProvider)?.token;
-    if (token == null) return;
-    setState(() {
-      _isSubmitting = true;
-      _error = null;
-    });
-
-    final service = ref.read(reservationsServiceProvider);
-    try {
-      for (final id in [..._away]) {
-        await service.removeParticipant(_reservation.id, id, token: token);
-      }
-      final confirmed = await service.confirmReservation(_reservation.id, token: token);
-      _done = true;
-      ref.invalidate(userReservationsProvider);
-      ref.invalidate(reservationProvider);
-      if (!mounted) return;
-
-      if (confirmed.payment != null) {
-        context.go(reservationPaymentLocation(_reservation.id), extra: confirmed.payment);
-      } else {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(confirmed.paymentUnavailable ? 'Réservation confirmée. $kPaymentUnavailableMessage' : 'Réservation confirmée')));
-        context.go('/mes-reservations/${_reservation.id}');
-      }
-    } on ReservationException catch (e) {
-      ref.invalidate(reservationProvider(_reservation.id));
-      if (mounted) setState(() => _error = reservationErrorMessage(e));
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Impossible de joindre le serveur. Réessayez dans un instant.');
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+    if (!await ref.read(_confirmation.notifier).confirm() || !mounted) return;
+    final confirmed = ref.read(_confirmation).confirmed!;
+    if (confirmed.payment != null) {
+      context.go(reservationPaymentLocation(_reservation.id), extra: confirmed.payment);
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(confirmed.paymentUnavailable ? 'Réservation confirmée. $kPaymentUnavailableMessage' : 'Réservation confirmée')));
+      context.go('/mes-reservations/${_reservation.id}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
+    final confirmation = ref.watch(_confirmation);
+    final notifier = ref.read(_confirmation.notifier);
+    final coming = notifier.coming(_reservation);
+    final total = coming.fold(0, (sum, p) => sum + (p.priceAmount * 100).round());
     final text = Theme.of(context).textTheme;
     final ramble = ref.watch(reservationRambleProvider(_reservation.rambleId)).valueOrNull;
-    final pays = (ramble?.paymentEnabled ?? false) && _total > 0;
+    final pays = (ramble?.paymentEnabled ?? false) && total > 0;
     final date = (_reservation.ramble?.date ?? ramble?.date)?.toLocal();
     final deadline = confirmationDeadline(_reservation)?.toLocal();
-    final missingPrices = _coming.any((p) => p.priceMissing);
-    final onPressed = _isSubmitting || missingPrices ? null : _confirm;
-    final button = CallToActionButton(label: pays ? 'Confirmer et payer ${formatMoney(_total)}' : 'Confirmer', expand: !wide, onPressed: onPressed);
+    final missingPrices = coming.any((p) => p.priceMissing);
+    final onPressed = confirmation.isSubmitting || missingPrices ? null : _confirm;
+    final button = CallToActionButton(label: pays ? 'Confirmer et payer ${formatMoney(total)}' : 'Confirmer', expand: !wide, onPressed: onPressed);
 
     final main = <Widget>[
       for (final participant in _reservation.participants)
-        _ParticipantCheck(participant: participant, comes: !_away.contains(participant.id), onTap: () => _toggle(participant)),
+        _ParticipantCheck(participant: participant, comes: !confirmation.away.contains(participant.id), onTap: () => notifier.toggle(_reservation, participant)),
       const Filet(),
-      AmountLine(label: pays ? 'À payer' : 'Total', amount: formatMoney(_total), strong: true),
+      AmountLine(label: pays ? 'À payer' : 'Total', amount: formatMoney(total), strong: true),
       if (missingPrices) ...[
         const SizedBox(height: 12),
         const TunnelNotice(
@@ -169,7 +136,7 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
         ),
         ActionLink('Préciser les tarifs', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
       ],
-      if (_error != null) ...[const SizedBox(height: 12), TunnelNotice(_error!, kind: NoticeKind.error)],
+      if (confirmation.error != null) ...[const SizedBox(height: 12), TunnelNotice(confirmation.error!, kind: NoticeKind.error)],
       const SizedBox(height: 20),
       if (!wide) ...[button, const SizedBox(height: 14)],
       if (deadline != null)

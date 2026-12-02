@@ -66,7 +66,7 @@ class MonthCalendar extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  for (final ramble in balades.take(3))
+                  for (final ramble in _dotted(balades))
                     Container(
                       width: 5,
                       height: 5,
@@ -159,4 +159,11 @@ class MonthCalendar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The balades of a day that get a dot, three at most: a full one first, so that its dark red always shows.
+List<Ramble> _dotted(List<Ramble> balades) {
+  if (balades.length <= 3) return balades;
+  final full = balades.where((ramble) => ramble.isFull).firstOrNull;
+  return full == null ? balades.take(3).toList() : [full, ...balades.where((ramble) => ramble != full).take(2)];
 }
