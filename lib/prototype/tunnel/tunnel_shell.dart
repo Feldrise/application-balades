@@ -121,8 +121,8 @@ bool isTunnelPath(String path) => path.startsWith('/mes-reservations') || RegExp
 /// Pages du tunnel qui ont une barre fixe en bas sur mobile : le sélecteur remonte au-dessus.
 bool tunnelHasBottomBar(String path) {
   if (RegExp(r'^/balades/\d+$').hasMatch(path)) return true;
-  if (path.endsWith('/reserver')) return tunnelVariant.value != 0;
-  return path.endsWith('/paiement') && tunnelVariant.value == 0;
+  if (path.endsWith('/reserver')) return true;
+  return tunnelVariant.value == 0 && (path.endsWith('/paiement') || path.endsWith('/confirmer'));
 }
 
 class TunnelSwitcher extends StatelessWidget {

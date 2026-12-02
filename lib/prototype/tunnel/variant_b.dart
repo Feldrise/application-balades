@@ -501,7 +501,7 @@ class ReservationB extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(guideName(g), style: c.uiFont(15.5)),
-                          Wrap(spacing: 14, children: [link('Appeler', () {}), link('Écrire', () {})]),
+                          Wrap(spacing: 14, children: [actionLink('Appeler', () {}), actionLink('Écrire', () {})]),
                         ],
                       ),
                     ),
@@ -538,7 +538,7 @@ class ReservationB extends StatelessWidget {
       Row(
         children: [
           Expanded(child: sectionLabel('Qui vient')),
-          if (editable) Padding(padding: const EdgeInsets.only(bottom: 10), child: link('+ Ajouter', () {})),
+          if (editable) Padding(padding: const EdgeInsets.only(bottom: 10), child: actionLink('+ Ajouter des participants', () {})),
         ],
       ),
       for (final (i, p) in r.participants.indexed) ...[
@@ -553,10 +553,17 @@ class ReservationB extends StatelessWidget {
                   children: [
                     Text('${p.name}${p.booker ? ' (vous)' : ''}', style: c.bodyFont(16)),
                     Text('${p.tariff} · ${euros(p.amount)}', style: c.bodyFont(13.5, color: muted)),
+                    if (editable)
+                      Wrap(
+                        spacing: 16,
+                        children: [
+                          actionLink('Modifier', () {}, color: muted),
+                          actionLink('Retirer', () {}, color: muted),
+                        ],
+                      ),
                   ],
                 ),
               ),
-              if (editable) ...[link('Modifier', () {}), const SizedBox(width: 14), link('Retirer', () {})],
             ],
           ),
         ),
@@ -752,7 +759,7 @@ class PaymentB extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           children: [
-            link('Payer plus tard', () => go(context, '/mes-reservations/${r.id}')),
+            actionLink('Payer plus tard', () => go(context, '/mes-reservations/${r.id}')),
             Text('depuis votre réservation, même après la balade.', style: c.bodyFont(14, color: muted)),
           ],
         ),

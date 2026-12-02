@@ -46,7 +46,7 @@ Widget a2Page(BuildContext context, List<Widget> children, {double maxWidth = 11
           ),
         ),
       ),
-      if (footer) const Padding(padding: EdgeInsets.only(top: 96), child: SiteFooter()),
+      if (footer) const Padding(padding: EdgeInsets.only(top: 150), child: SiteFooter()),
     ],
   );
 }
@@ -198,7 +198,7 @@ class NameField extends StatelessWidget {
     keyboardType: keyboard,
     cursorColor: Pdf.shadow,
     style: c.bodyFont(16),
-    decoration: fieldDecoration(label, error: error, helper: helper),
+    decoration: fieldDecoration(label, error: error, helper: helper).copyWith(helperMaxLines: 3),
   );
 }
 
@@ -207,7 +207,7 @@ Widget tariffChips(FormDraft f, int i) => Wrap(
   runSpacing: 8,
   children: [
     for (final p in f.ramble.prices)
-      amountChip('${p.label} · ${p.amount == 0 ? 'gratuit' : euros(p.amount)}', f.lines[i].tariff == p.label, () => f.setTariff(i, p), height: 38, fontSize: 13.5, padding: 12),
+      IntrinsicWidth(child: amountChip('${p.label} · ${p.amount == 0 ? 'gratuit' : euros(p.amount)}', f.lines[i].tariff == p.label, () => f.setTariff(i, p), height: 38, fontSize: 13.5, padding: 12)),
   ],
 );
 
@@ -314,7 +314,7 @@ class _VoucherBoxState extends State<VoucherBox> {
     final used = [
       for (final v in r.vouchers) ...[
         note(
-          'Bon ${v.code.length > 4 ? '••••-${v.code.substring(v.code.length - 4)}' : v.code} : ${cents(v.cents)} utilisés. Il lui reste ${cents(tunnel.voucherBalanceLeft(v.code) - v.cents)} pour une autre fois.',
+          'Bon ${v.code.length > 4 ? '••••-${v.code.substring(v.code.length - 4)}' : v.code} : ${cents(v.cents)} utilisés. ${tunnel.voucherBalanceLeft(v.code) - v.cents == 0 ? 'Le bon est épuisé.' : 'Il lui reste ${cents(tunnel.voucherBalanceLeft(v.code) - v.cents)} pour une autre fois.'}',
           kind: NoteKind.ok,
           icon: Icons.card_giftcard,
         ),
@@ -548,7 +548,9 @@ Widget dialogOver({required Widget backdrop, required Widget dialog}) => Stack(
         padding: const EdgeInsets.all(20),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
-          child: SingleChildScrollView(child: Material(color: Colors.white, borderRadius: BorderRadius.circular(20), child: dialog)),
+          child: SingleChildScrollView(
+            child: Material(color: Colors.white, borderRadius: BorderRadius.circular(20), child: dialog),
+          ),
         ),
       ),
     ),
@@ -575,15 +577,27 @@ Widget panel({required Widget child, EdgeInsets padding = const EdgeInsets.all(2
 );
 
 /// Encadré crème à pointillés, comme le ticket du bon cadeau.
-Widget ticketBox({required Widget child, EdgeInsets padding = const EdgeInsets.all(20)}) => DashedBorder(
-  color: Pdf.yellow,
-  radius: 20,
-  child: Container(
-    width: double.infinity,
-    padding: padding,
-    decoration: BoxDecoration(color: cream, borderRadius: BorderRadius.circular(20)),
-    child: child,
+Widget ticketBox({required Widget child, EdgeInsets padding = const EdgeInsets.all(20)}) => Container(
+  width: double.infinity,
+  decoration: BoxDecoration(color: cream, borderRadius: BorderRadius.circular(20)),
+  child: DashedBorder(
+    color: const Color(0xffd9a400),
+    radius: 20,
+    width: 2,
+    child: Padding(padding: padding, child: child),
   ),
+);
+
+/// Lien d'action, sans flèche (la flèche est réservée aux liens qui mènent ailleurs).
+Widget actionLink(String label, VoidCallback onTap, {Color color = Pdf.shadow}) => tappable(
+  Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Text(
+      label,
+      style: c.uiFont(14.5, color: color).copyWith(decoration: TextDecoration.underline, decorationColor: color),
+    ),
+  ),
+  onTap,
 );
 
 Widget sectionLabel(String text) => Padding(

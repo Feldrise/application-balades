@@ -85,7 +85,7 @@ class ReserveC extends StatelessWidget {
             const SizedBox(height: 6),
             Text('Contact : ${f.email}${f.phone.trim().isEmpty ? '' : ' · ${f.phone}'}', style: c.bodyFont(14.5, color: muted)),
             const SizedBox(height: 8),
-            link('Modifier', () => f.update(() => f.step = 0)),
+            actionLink('Modifier', () => f.update(() => f.step = 0)),
             const SizedBox(height: 28),
             if (f.waitingList) ...[note('Il n\'y a pas assez de places pour vous tous : toute la réservation passe en liste d\'attente.', kind: NoteKind.warn), const SizedBox(height: 24)],
             ...formHow(r),
