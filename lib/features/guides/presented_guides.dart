@@ -31,7 +31,7 @@ const Map<int, PresentedGuide> presentedGuides = {
   5: PresentedGuide(
     name: 'Valentin Legendre',
     photo: 'assets/images/guide-valentin.webp',
-    pitch: 'Animateur nature, ornithologue de cœur. Balades et animations pour petits et grands sur les oiseaux, les insectes, les amphibiens et les reptiles.',
+    pitch: 'Guide nature, ornithologue de cœur. Balades et animations pour petits et grands sur les oiseaux, les insectes, les amphibiens et les reptiles.',
     topics: ['Oiseaux', 'Insectes', 'Amphibiens'],
   ),
   // Val Fortina
