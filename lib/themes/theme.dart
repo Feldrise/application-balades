@@ -160,6 +160,9 @@ ThemeData a2Theme() {
       errorBorder: field(Charte.darkRed, width: 2),
       focusedErrorBorder: field(Charte.darkRed, width: 2),
       errorStyle: text.bodySmall?.copyWith(color: Charte.darkRed),
+      // A help or an error wraps rather than being cut at a phone's width
+      helperMaxLines: 3,
+      errorMaxLines: 3,
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Charte.surface,
