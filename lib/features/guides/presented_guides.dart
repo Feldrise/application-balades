@@ -1,20 +1,24 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'presented_guides.freezed.dart';
 
 /// How the site presents one of its guides: a portrait and words written in the app, taken from the showcase site.
-class PresentedGuide {
-  const PresentedGuide({required this.name, required this.photo, required this.pitch, required this.topics});
+@freezed
+abstract class PresentedGuide with _$PresentedGuide {
+  const factory PresentedGuide({
+    /// The first and last names, as the site presents them.
+    required String name,
 
-  /// The first and last names, as the site presents them.
-  final String name;
+    /// The portrait, an asset of the app.
+    required String photo,
 
-  /// The portrait, an asset of the app.
-  final String photo;
+    /// The presentation of the guide, in one or two sentences.
+    required String pitch,
 
-  /// The presentation of the guide, in one or two sentences.
-  final String pitch;
-
-  /// The specialities of the guide, shortest first.
-  final List<String> topics;
+    /// The specialities of the guide, shortest first.
+    required List<String> topics,
+  }) = _PresentedGuide;
 }
 
 /// The guides presented by the site, found by the identifier of their guide profile in the API. A new guide asks

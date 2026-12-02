@@ -1,20 +1,24 @@
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'gift_voucher_coverage.freezed.dart';
 
 /// Limits of the amount of a voucher, in whole euros, checked again by the API.
 const giftVoucherMinimumAmount = 10;
 const giftVoucherMaximumAmount = 300;
 
 /// An amount suggested to the buyer, told by whom it lets go: « 40 € · un duo ».
-class SuggestedAmount {
-  const SuggestedAmount(this.amount, this.who, this.detail, {required this.adults, this.children = 0});
-
-  /// In whole euros.
-  final int amount;
-  final String who;
-  final String detail;
-  final int adults;
-  final int children;
+@freezed
+abstract class SuggestedAmount with _$SuggestedAmount {
+  const factory SuggestedAmount(
+    /// In whole euros.
+    int amount,
+    String who,
+    String detail, {
+    required int adults,
+    @Default(0) int children,
+  }) = _SuggestedAmount;
 }
 
 /// The amounts suggested, written in the app; 40 € is chosen beforehand.
