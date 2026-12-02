@@ -28,12 +28,14 @@ Future<void> _completeCard(WidgetTester tester) async {
 
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
-    testWidgets('the catalogue leads to the gift vouchers $name', (tester) async {
-      final api = GiftVoucherApi(rambles: [balade(1, inDays: 10)]);
+    testWidgets('a catalogue with nothing to show leads to the gift vouchers $name', (tester) async {
+      final api = GiftVoucherApi();
       await withFakeApi(api, () async {
         await pumpPublicApp(tester, api: api, location: '/balades', size: size);
 
-        await tester.tap(find.byTooltip('Offrir un bon cadeau'));
+        await tester.ensureVisible(find.text('Offrir une balade en bon cadeau'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Offrir une balade en bon cadeau'));
         await tester.pumpAndSettle();
 
         expect(currentLocation(tester), '/bon-cadeau');

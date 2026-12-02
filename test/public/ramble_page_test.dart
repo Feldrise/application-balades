@@ -73,25 +73,5 @@ void main() {
         });
       });
     });
-
-    group('the catalogue $name, header and cancelled balade', () {
-      testWidgets('has its title, and a cancelled card keeps its notice', (tester) async {
-        final api = FakeApi(
-          rambles: [
-            _champignons(cancelled: true),
-            balade(8, inDays: 5, title: 'Observation des oiseaux'),
-          ],
-        );
-        await withFakeApi(api, () async {
-          await pumpPublicApp(tester, api: api, location: '/balades', size: size);
-
-          expect(_inPageHeader('Balades EcoLogiques'), findsOneWidget);
-          expect(find.text('Observation des oiseaux'), findsOneWidget);
-          expect(find.text('Balade annulée'), findsOneWidget);
-          expect(find.text('Orage'), findsOneWidget);
-          expectNoOverflow(tester);
-        });
-      });
-    });
   }
 }

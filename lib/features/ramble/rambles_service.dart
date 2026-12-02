@@ -16,6 +16,7 @@ class RamblesService {
     String? type,
     String? difficulty,
     String? location,
+    String? zone,
     DateTime? dateFrom,
     DateTime? dateTo,
     int? guideId,
@@ -36,6 +37,9 @@ class RamblesService {
     }
     if (location != null && location.isNotEmpty) {
       queryParameters['location'] = location;
+    }
+    if (zone != null && zone.isNotEmpty) {
+      queryParameters['zone'] = zone;
     }
     if (dateFrom != null) {
       queryParameters['date_from'] = dateFrom.toUtc().toIso8601String();
