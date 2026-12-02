@@ -66,8 +66,12 @@ void main() {
           expect(find.text('MA RÉSERVATION'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
           expect(find.text('À confirmer maintenant'), findsOneWidget);
-          expect(find.textContaining('Confirmez qui vient et payez avant le 30 novembre'), findsOneWidget);
+          expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
+          expect(find.textContaining('sinon la réservation est annulée'), findsOneWidget);
+          expect(find.textContaining('payez avant'), findsNothing, reason: 'a place is freed for lack of confirmation, never of payment');
+          expect(find.textContaining('même après la balade'), findsWidgets);
           expect(find.textContaining('DU 28 NOVEMBRE AU 30 NOVEMBRE'), findsOneWidget);
+          expect(find.textContaining('Vous confirmez qui vient et payez'), findsNothing);
 
           await _tap(tester, _call('Confirmer et payer 18,50 €'));
           expect(currentLocation(tester), '/mes-reservations/12/confirmer');
@@ -133,7 +137,8 @@ void main() {
       now: _beforePeriod,
       check: () async {
         expect(find.text('Réservée · à confirmer'), findsOneWidget);
-        expect(find.textContaining('Vous confirmerez qui vient et paierez entre le 28 novembre et le 30 novembre'), findsOneWidget);
+        expect(find.textContaining('Vous confirmerez qui vient entre le 28 novembre et le 30 novembre'), findsOneWidget);
+        expect(find.textContaining('et paierez entre'), findsNothing);
         expect(find.byType(CallToActionButton), findsNothing);
       },
     );

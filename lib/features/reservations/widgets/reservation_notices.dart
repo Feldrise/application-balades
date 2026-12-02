@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// What happens at J-3, shown on the ramble page, in the form and on the success screen.
-const String kConfirmationNotice = 'Vous ne payez pas maintenant : la confirmation et le paiement ont lieu 3 jours avant la balade.';
-
 const String kWaitingListWarning = 'Il n\'y a pas assez de places pour tous les participants : toute la réservation sera placée en liste d\'attente et passera en entier dès que la place le permettra.';
 
 class ReservationNotice extends StatelessWidget {

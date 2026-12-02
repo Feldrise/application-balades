@@ -57,13 +57,15 @@ class BookingProgress {
   String get nextStep {
     final deadline = confirmationDeadline(reservation)?.toLocal();
     final opening = confirmationOpening(reservation)?.toLocal();
-    final andPay = pays ? ' et payez' : '';
     switch (reservation.status) {
       case 'pending':
         if (deadline == null || opening == null) return 'Vous confirmerez qui vient 3 jours avant la balade, une fois sa date fixée.';
-        if (canConfirmNow) return 'Confirmez qui vient$andPay avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, sinon la réservation est annulée.';
+        // Only the confirmation has a deadline: the payment can wait, even after the balade (ADR 0002 and 0003).
+        if (canConfirmNow) {
+          return 'Confirmez qui vient avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, sinon la réservation est annulée.$_paymentAfter';
+        }
         if (now.isBefore(opening)) {
-          return 'Vous confirmerez qui vient${pays ? ' et paierez' : ''} entre le ${dayAndMonth(opening)} et le ${dayAndMonth(deadline)} à ${hourOf(deadline)}.';
+          return 'Vous confirmerez qui vient entre le ${dayAndMonth(opening)} et le ${dayAndMonth(deadline)} à ${hourOf(deadline)}.$_paymentAfter';
         }
         return 'Le délai de confirmation est dépassé : la réservation n\'a pas été confirmée à temps.';
       case 'confirmed':
@@ -78,6 +80,9 @@ class BookingProgress {
         return 'Cette réservation est annulée.';
     }
   }
+
+  /// When the payment comes, for a balade paid online: after the confirmation, without deadline.
+  String get _paymentAfter => pays ? ' Le paiement suit, sans date limite : même après la balade.' : '';
 
   /// The dated steps, from the reservation to the balade.
   List<TunnelStep> get steps {
@@ -126,8 +131,8 @@ String? meetingPointOf(Ramble? ramble) {
   return place.isEmpty ? null : place;
 }
 
-/// The three dated steps of a reservation: booked without paying ([bookedToday]: being booked now), confirmed (and
-/// paid) from 3 days before the balade until 12 hours before, then the meeting with the guides. Booked within 3 days of
+/// The three dated steps of a reservation: booked without paying ([bookedToday]: being booked now), confirmed from 3
+/// days before the balade until 12 hours before (the payment follows, without deadline), then the meeting with the guides. Booked within 3 days of
 /// the balade, the confirmation is immediate.
 List<TunnelStep> bookingSteps({
   required DateTime? rambleDate,
@@ -165,7 +170,7 @@ List<TunnelStep> bookingSteps({
             ? '3 JOURS AVANT LA BALADE'
             : 'DU ${dayAndMonth(opening).toUpperCase()} AU ${dayAndMonth(deadline).toUpperCase()} À ${hourOf(deadline).toUpperCase()}',
         what: pays
-            ? 'Vous confirmez qui vient et payez, par carte ou bon cadeau. On vous prévient par email.'
+            ? 'Vous confirmez qui vient. Vous payez ensuite par carte ou bon cadeau, même après la balade. On vous prévient par email.'
             : 'Vous confirmez qui vient. On vous prévient par email.',
         done: confirmed,
       ),
