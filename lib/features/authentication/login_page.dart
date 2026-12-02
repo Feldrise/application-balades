@@ -1,10 +1,10 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/core/form_validator.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/authentication_service.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/authentication/landing.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

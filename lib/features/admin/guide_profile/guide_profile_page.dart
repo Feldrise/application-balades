@@ -1,4 +1,3 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/core/forms/form_layout.dart';
 import 'package:balade/core/widgets/error_snackbar.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -12,6 +11,7 @@ import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:balade/features/guides/widgets/guide_form.dart';
 import 'package:balade/core/forms/form_large_field.dart';
 import 'package:balade/core/forms/form_section.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

@@ -1,4 +1,3 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/presence_sync.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/roll_call_widgets.dart';
@@ -9,6 +8,7 @@ import 'package:balade/features/admin/reservations_management/widgets/managed_pa
 import 'package:balade/features/admin/reservations_management/widgets/reservation_detail_sheet.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// The numbers strip of the feuille de balade: places taken, present, confirmed, to confirm, cancelled.

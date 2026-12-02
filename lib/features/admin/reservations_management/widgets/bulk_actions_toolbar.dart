@@ -1,8 +1,8 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

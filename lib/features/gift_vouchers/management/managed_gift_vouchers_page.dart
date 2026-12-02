@@ -1,5 +1,5 @@
-import 'package:balade/themes/charte.dart';
 import 'dart:async';
+import 'package:balade/themes/charte.dart';
 
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';

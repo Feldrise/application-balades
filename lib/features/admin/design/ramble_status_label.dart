@@ -1,6 +1,6 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// Where a balade stands for its visitors: Annulée, Brouillon, Programmée or Publiée.

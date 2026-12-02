@@ -49,8 +49,9 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(currentLocation(tester), route);
-          if (route != '/bon-cadeau')
+          if (route != '/bon-cadeau') {
             expect(tester.getSemantics(find.descendant(of: _topBar, matching: find.text(label))), isSemantics(label: label, isSelected: true));
+          }
           expectNoOverflow(tester);
         });
         semantics.dispose();

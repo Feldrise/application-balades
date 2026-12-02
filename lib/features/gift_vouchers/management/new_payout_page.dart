@@ -1,4 +1,3 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
@@ -6,6 +5,7 @@ import 'package:balade/features/gift_vouchers/management/gift_voucher_access_gat
 import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
 import 'package:balade/features/gift_vouchers/widgets/debt_widgets.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

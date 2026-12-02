@@ -1,6 +1,6 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// Short label of a reservation status, as the management area shows it.

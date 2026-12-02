@@ -1,7 +1,7 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,5 +1,5 @@
-import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// The large roll-call checkbox: a touch zone of 48 px around a 28 px box, for one-handed use at the meeting point.
