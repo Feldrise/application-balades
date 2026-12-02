@@ -82,7 +82,7 @@ double _mostCommon(List<double> sorted) {
 }
 
 /// The amount of a voucher for an adult place on the balade whose adult tariff is [tariff] euros: rounded up to whole
-/// euros, at least the minimum of a voucher.
+/// euros, at least the minimum of a voucher, since the API takes vouchers of whole euros from that minimum.
 int amountForTariff(double tariff) {
   final euros = tariff.ceil();
   return euros < giftVoucherMinimumAmount ? giftVoucherMinimumAmount : euros;
