@@ -10,6 +10,8 @@ import 'package:balade/prototype/accueil/variant_c.dart';
 import 'package:balade/prototype/catalogue/catalogue_shell.dart';
 import 'package:balade/prototype/bon_cadeau/bon_cadeau_shell.dart';
 import 'package:balade/prototype/charte/prototype_switcher.dart';
+import 'package:balade/prototype/tunnel/tunnel_data.dart';
+import 'package:balade/prototype/tunnel/tunnel_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -63,7 +65,9 @@ class _ProtoPublicShellState extends State<ProtoPublicShell> {
       final catalogue = path == '/balades' || path.startsWith('/balades/');
       // proto/bon-cadeau : sur /bon-cadeau, la navigation A2 retenue et le sélecteur du bon cadeau.
       final gift = path == '/bon-cadeau' || path.startsWith('/bon-cadeau/');
-      if (catalogue || gift) index = 1;
+      // proto/tunnel-reservation : fiche, réservation et Mes réservations, avec le sélecteur du tunnel.
+      final tunnelPage = isTunnelPath(path);
+      if (catalogue || gift || tunnelPage) index = 1;
       final Widget bar = switch (index) {
         0 => NavA(path: path),
         1 => NavA2(path: path),
@@ -72,39 +76,50 @@ class _ProtoPublicShellState extends State<ProtoPublicShell> {
       };
       final bottomTabs = index == 2 && !wide;
       final stickyCta = index == 3 && !wide && home;
-      return Scaffold(
-        key: _scaffoldKey,
-        backgroundColor: pageBg,
-        endDrawer: index == 3 && !wide ? DrawerC(path: path) : null,
-        bottomNavigationBar: bottomTabs ? BottomTabsB(path: path) : null,
-        body: SafeArea(
-          bottom: false,
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  bar,
-                  Expanded(child: ColoredBox(color: pageBg, child: widget.child)),
-                ],
-              ),
-              if (stickyCta) const Positioned(left: 0, right: 0, bottom: 0, child: StickyCtaC()),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: stickyCta || (catalogue && !wide && path != '/balades') ? 90 : 12,
-                child: Center(
-                  child: gift ? GiftSwitcher(path: path) : catalogue ? CatalogueSwitcher(path: path) : PrototypeSwitcher(
-                    labels: _labels,
-                    current: index,
-                    caption: _pitches[index],
-                    onChanged: (i) {
-                      protoVariant.value = i;
-                      if (home) context.go('/?variant=${_keys[i]}');
-                    },
+      return ValueListenableBuilder<int>(
+        valueListenable: tunnelVariant,
+        builder: (context, _, _) => Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: pageBg,
+          endDrawer: index == 3 && !wide ? DrawerC(path: path) : null,
+          bottomNavigationBar: bottomTabs ? BottomTabsB(path: path) : null,
+          body: SafeArea(
+            bottom: false,
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    bar,
+                    Expanded(
+                      child: ColoredBox(color: pageBg, child: widget.child),
+                    ),
+                  ],
+                ),
+                if (stickyCta) const Positioned(left: 0, right: 0, bottom: 0, child: StickyCtaC()),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: stickyCta || (!wide && (tunnelPage ? tunnelHasBottomBar(path) : (catalogue && path != '/balades'))) ? 90 : 12,
+                  child: Center(
+                    child: tunnelPage
+                        ? TunnelSwitcher(path: path)
+                        : gift
+                        ? GiftSwitcher(path: path)
+                        : catalogue
+                        ? CatalogueSwitcher(path: path)
+                        : PrototypeSwitcher(
+                            labels: _labels,
+                            current: index,
+                            caption: _pitches[index],
+                            onChanged: (i) {
+                              protoVariant.value = i;
+                              if (home) context.go('/?variant=${_keys[i]}');
+                            },
+                          ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );

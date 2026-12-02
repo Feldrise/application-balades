@@ -5,6 +5,7 @@ import 'package:balade/prototype/accueil/accueil_kit.dart';
 import 'package:balade/prototype/accueil/variant_a2.dart';
 import 'package:balade/prototype/catalogue/catalogue_data.dart';
 import 'package:balade/prototype/charte/chartes.dart';
+import 'package:balade/prototype/tunnel/tunnel_data.dart' as tunnel_data;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,7 +40,10 @@ Widget guideAvatar(Guide g, {double size = 32}) {
           ? photo(proto.photo)
           : url != null
           ? Image.network(url, fit: BoxFit.cover, webHtmlElementStrategy: WebHtmlElementStrategy.fallback)
-          : const ColoredBox(color: Color(0xffdfe8df), child: Icon(Icons.person, color: Pdf.shadow)),
+          : const ColoredBox(
+              color: Color(0xffdfe8df),
+              child: Icon(Icons.person, color: Pdf.shadow),
+            ),
     ),
   );
 }
@@ -62,7 +66,10 @@ Widget guidesLine(Ramble r, {double size = 28, double fontSize = 14.5, bool full
               Positioned(
                 left: i * size * 0.6,
                 child: Container(
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
                   child: guideAvatar(g, size: size - 4),
                 ),
               ),
@@ -70,7 +77,9 @@ Widget guidesLine(Ramble r, {double size = 28, double fontSize = 14.5, bool full
         ),
       ),
       const SizedBox(width: 8),
-      Flexible(child: Text(label, style: c.uiFont(fontSize), overflow: TextOverflow.ellipsis)),
+      Flexible(
+        child: Text(label, style: c.uiFont(fontSize), overflow: TextOverflow.ellipsis),
+      ),
     ],
   );
 }
@@ -85,8 +94,15 @@ Widget placesBadge(Ramble r) {
 Widget priceFrom(Ramble r, {double size = 18}) => Text.rich(
   TextSpan(
     children: [
-      if (r.prices.length > 1) TextSpan(text: 'dès ', style: c.bodyFont(size * 0.72, color: muted)),
-      TextSpan(text: euros(fromPrice(r)), style: c.uiFont(size, weight: FontWeight.w900, color: Pdf.shadow)),
+      if (r.prices.length > 1)
+        TextSpan(
+          text: 'dès ',
+          style: c.bodyFont(size * 0.72, color: muted),
+        ),
+      TextSpan(
+        text: euros(fromPrice(r)),
+        style: c.uiFont(size, weight: FontWeight.w900, color: Pdf.shadow),
+      ),
     ],
   ),
 );
@@ -98,19 +114,22 @@ Widget metaLine(IconData icon, String text, {double size = 14.5}) => Padding(
   child: Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: size + 3, color: Pdf.darkGreen)),
+      Padding(
+        padding: const EdgeInsets.only(top: 1),
+        child: Icon(icon, size: size + 3, color: Pdf.darkGreen),
+      ),
       const SizedBox(width: 8),
-      Expanded(child: Text(text, style: c.bodyFont(size, color: muted))),
+      Expanded(
+        child: Text(text, style: c.bodyFont(size, color: muted)),
+      ),
     ],
   ),
 );
 
 String reserveLabel(Ramble r) => isFull(r) ? 'Liste d\'attente' : 'Réserver';
 
-/// Le tunnel de réservation n'est pas branché : il est l'objet du ticket « Habillage du tunnel de réservation ».
-void reserveStub(BuildContext context, Ramble r) => ScaffoldMessenger.of(context).showSnackBar(
-  SnackBar(content: Text('Prototype : ouvrirait le tunnel de réservation de « ${r.title} », ${dayShort(r)}.')),
-);
+/// proto/tunnel-reservation : « Réserver » ouvre le tunnel factice, dans la variante choisie.
+void reserveStub(BuildContext context, Ramble r) => tunnel_data.go(context, '/balades/${r.id}/reserver');
 
 Widget reserveCta(BuildContext context, Ramble r, {String? label}) => tappable(c.ctaButton(label ?? reserveLabel(r)), () => reserveStub(context, r));
 
@@ -122,22 +141,32 @@ Widget stickyReserveBar(BuildContext context, Ramble r, {String? caption}) => Co
     boxShadow: [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 16, offset: Offset(0, -4))],
   ),
   padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-  child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1160), child: Row(
-    children: [
-      Expanded(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            priceFrom(r, size: 20),
-            const SizedBox(height: 3),
-            Text(caption ?? placesText(r), style: c.uiFont(12.5, color: isFull(r) ? const Color(0xffb3000c) : (isFew(r) ? Pdf.ink : muted)), maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
-        ),
+  child: Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1160),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                priceFrom(r, size: 20),
+                const SizedBox(height: 3),
+                Text(
+                  caption ?? placesText(r),
+                  style: c.uiFont(12.5, color: isFull(r) ? const Color(0xffb3000c) : (isFew(r) ? Pdf.ink : muted)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          Padding(padding: const EdgeInsets.only(right: 4, bottom: 4), child: reserveCta(context, r)),
+        ],
       ),
-      Padding(padding: const EdgeInsets.only(right: 4, bottom: 4), child: reserveCta(context, r)),
-    ],
-  ))),
+    ),
+  ),
 );
 
 /// Lien discret « Offrir cette balade » vers le bon cadeau.
@@ -164,7 +193,10 @@ class Loaded<T> extends StatelessWidget {
   Widget build(BuildContext context) => FutureBuilder<T>(
     future: future,
     builder: (context, s) {
-      if (s.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Erreur : ${s.error}')));
+      if (s.hasError)
+        return Center(
+          child: Padding(padding: const EdgeInsets.all(24), child: Text('Erreur : ${s.error}')),
+        );
       if (!s.hasData) return const Center(child: CircularProgressIndicator(color: Pdf.shadow));
       return builder(context, s.data as T);
     },
@@ -258,8 +290,14 @@ class _SearchBoxState extends State<SearchBox> {
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(vertical: 14),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: const BorderSide(color: lineColor, width: 1.5)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: const BorderSide(color: Pdf.shadow, width: 2)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(99),
+        borderSide: const BorderSide(color: lineColor, width: 1.5),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(99),
+        borderSide: const BorderSide(color: Pdf.shadow, width: 2),
+      ),
     ),
   );
 }
@@ -279,10 +317,7 @@ Widget filterRow(BuildContext context, List<Ramble> all, CatalogueFilters f, {bo
   void set(CatalogueFilters n) => catalogueFilters.value = n;
   final sep = Container(width: 1.5, height: 22, margin: const EdgeInsets.symmetric(horizontal: 6), color: lineColor);
   final chips = <Widget>[
-    if (months) ...[
-      for (final m in monthsList.take(4)) filterChip(m.split(' ').first, f.month == m, () => set(f.month == m ? f.copy(clearMonth: true) : f.copy(month: m))),
-      sep,
-    ],
+    if (months) ...[for (final m in monthsList.take(4)) filterChip(m.split(' ').first, f.month == m, () => set(f.month == m ? f.copy(clearMonth: true) : f.copy(month: m))), sep],
     for (final a in ['Rennes', 'Brocéliande']) filterChip(a, f.area == a, () => set(f.area == a ? f.copy(clearArea: true) : f.copy(area: a))),
     sep,
     for (final g in guides)
@@ -292,7 +327,11 @@ Widget filterRow(BuildContext context, List<Ramble> all, CatalogueFilters f, {bo
     scrollDirection: Axis.horizontal,
     clipBehavior: Clip.none,
     padding: EdgeInsets.symmetric(horizontal: isWide(context) ? 0 : 20),
-    child: Row(children: [for (final (i, w) in chips.indexed) ...[if (i > 0) const SizedBox(width: 8), w]]),
+    child: Row(
+      children: [
+        for (final (i, w) in chips.indexed) ...[if (i > 0) const SizedBox(width: 8), w],
+      ],
+    ),
   );
 }
 
@@ -302,7 +341,10 @@ Widget resultsLine(List<Ramble> shown, CatalogueFilters f) => Row(
     if (f.any) ...[
       const SizedBox(width: 14),
       tappable(
-        Text('Tout effacer', style: c.uiFont(14, color: Pdf.shadow).copyWith(decoration: TextDecoration.underline, decorationColor: Pdf.shadow)),
+        Text(
+          'Tout effacer',
+          style: c.uiFont(14, color: Pdf.shadow).copyWith(decoration: TextDecoration.underline, decorationColor: Pdf.shadow),
+        ),
         () => catalogueFilters.value = const CatalogueFilters(),
       ),
     ],
@@ -352,7 +394,11 @@ Widget catalogueIntro(BuildContext context) {
 /// Section titrée sur la fiche : surtitre et titre, plus petits que sur l'accueil.
 Widget subHeading(String over, String title) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
-  children: [overline(over), const SizedBox(height: 6), Text(title, style: c.titleFont(22))],
+  children: [
+    overline(over),
+    const SizedBox(height: 6),
+    Text(title, style: c.titleFont(22)),
+  ],
 );
 
 /// Infos pratiques de la fiche, en liste sans cadre.
@@ -397,7 +443,10 @@ Widget pricesList(Ramble r, {double size = 16}) => Column(
           children: [
             Expanded(child: Text(p.label, style: c.bodyFont(size))),
             const SizedBox(width: 12),
-            Text(euros(p.amount), style: c.uiFont(size + 2, weight: FontWeight.w900, color: Pdf.shadow)),
+            Text(
+              euros(p.amount),
+              style: c.uiFont(size + 2, weight: FontWeight.w900, color: Pdf.shadow),
+            ),
           ],
         ),
       ),
@@ -413,7 +462,12 @@ Widget guideBlock(BuildContext context, Guide g, {bool wide = false}) {
     height: wide ? 240 : 130,
     child: proto != null
         ? photo(proto.photo, radius: BorderRadius.circular(18))
-        : ClipRRect(borderRadius: BorderRadius.circular(18), child: guideAvatarUrl(g) != null ? Image.network(guideAvatarUrl(g)!, fit: BoxFit.cover, webHtmlElementStrategy: WebHtmlElementStrategy.fallback) : const ColoredBox(color: Color(0xffdfe8df))),
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: guideAvatarUrl(g) != null
+                ? Image.network(guideAvatarUrl(g)!, fit: BoxFit.cover, webHtmlElementStrategy: WebHtmlElementStrategy.fallback)
+                : const ColoredBox(color: Color(0xffdfe8df)),
+          ),
   );
   return Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,7 +557,11 @@ class _StickyAsidePageState extends State<StickyAsidePage> {
     var top = anchor + widget.asideTop;
     if (top < 24) top = 24;
     if (footer != null && top + h + 48 > footer) top = footer - h - 48;
-    if (top != _top || !_ready) setState(() { _top = top; _ready = true; });
+    if (top != _top || !_ready)
+      setState(() {
+        _top = top;
+        _ready = true;
+      });
   }
 
   @override
@@ -522,19 +580,27 @@ class _StickyAsidePageState extends State<StickyAsidePage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Column(key: _anchor, crossAxisAlignment: CrossAxisAlignment.start, children: [widget.main])),
+                  Expanded(
+                    child: Column(key: _anchor, crossAxisAlignment: CrossAxisAlignment.start, children: [widget.main]),
+                  ),
                   SizedBox(width: widget.gap + widget.asideWidth),
                 ],
               ),
             ),
-            Padding(padding: const EdgeInsets.only(top: 100), child: SiteFooter(key: _footer)),
+            Padding(
+              padding: const EdgeInsets.only(top: 100),
+              child: SiteFooter(key: _footer),
+            ),
           ],
         ),
         Positioned(
           right: right,
           top: _top,
           width: widget.asideWidth,
-          child: Opacity(opacity: _ready ? 1 : 0, child: KeyedSubtree(key: _card, child: widget.aside)),
+          child: Opacity(
+            opacity: _ready ? 1 : 0,
+            child: KeyedSubtree(key: _card, child: widget.aside),
+          ),
         ),
       ],
     );

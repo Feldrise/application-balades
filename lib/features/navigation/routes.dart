@@ -18,13 +18,10 @@ import 'package:balade/features/gift_vouchers/owed_gift_vouchers_page.dart';
 import 'package:balade/prototype/accueil/accueil_shell.dart';
 import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
-import 'package:balade/features/reservations/reservation_details_page.dart';
-import 'package:balade/features/reservations/reservation_payment_page.dart';
-import 'package:balade/features/reservations/reservations_service.dart';
-import 'package:balade/features/reservations/user_reservations_page.dart';
 import 'package:balade/prototype/charte/charte_specimen_page.dart';
 import 'package:balade/prototype/catalogue/catalogue_shell.dart';
 import 'package:balade/prototype/bon_cadeau/bon_cadeau_shell.dart';
+import 'package:balade/prototype/tunnel/tunnel_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,18 +59,32 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
   redirect: _loginBeforeManagementArea,
   routes: [
     // PROTOTYPE — throwaway, charte graphique
-    GoRoute(path: '/prototype/charte', builder: (context, state) => CharteSpecimenPage(variant: state.uri.queryParameters['variant'])),
+    GoRoute(
+      path: '/prototype/charte',
+      builder: (context, state) => CharteSpecimenPage(variant: state.uri.queryParameters['variant']),
+    ),
     ShellRoute(
       // PROTOTYPE — throwaway (proto/accueil-navigation) : navigation et accueil en trois variantes, au lieu de MainPage
-      builder: (context, state, child) => ProtoPublicShell(path: state.uri.path, child: LoadingOverlay(child: child)),
+      builder: (context, state, child) => ProtoPublicShell(
+        path: state.uri.path,
+        child: LoadingOverlay(child: child),
+      ),
       routes: [
         GoRoute(
           path: "/",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoHome(variant: state.uri.queryParameters['variant'])),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: ProtoHome(variant: state.uri.queryParameters['variant']),
+          ),
         ),
         GoRoute(
           path: "/balades",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoCatalogue(state: state)), // PROTOTYPE — proto/catalogue-fiche, au lieu de PublicRamblesPage
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: ProtoCatalogue(state: state),
+          ), // PROTOTYPE — proto/catalogue-fiche, au lieu de PublicRamblesPage
           routes: [
             GoRoute(
               path: "/:id",
@@ -92,45 +103,65 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                   child: ProtoFiche(id: id, state: state), // PROTOTYPE — proto/catalogue-fiche, au lieu de PublicRambleDetailsPage
                 );
               },
+              routes: [
+                // PROTOTYPE — proto/tunnel-reservation : la réservation en page (B, C) ou en feuille sur la fiche (A)
+                GoRoute(
+                  path: "reserver",
+                  pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                    context: context,
+                    state: state,
+                    child: ProtoReserve(id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0, state: state),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
+        // PROTOTYPE — proto/tunnel-reservation : Mes réservations, détail, confirmation et paiement factices, en trois variantes
         GoRoute(
           path: "/mes-reservations",
           pageBuilder: (context, state) => _buildPageWithDefaultTransition(
             context: context,
             state: state,
-            child: UserReservationsPage(addToReservationId: int.tryParse(state.uri.queryParameters['ajouter'] ?? '')),
+            child: ProtoReservations(state: state),
           ),
           routes: [
             GoRoute(
               path: ":id",
-              pageBuilder: (context, state) {
-                final id = int.tryParse(state.pathParameters['id'] ?? '');
-                final child = id == null ? const Scaffold(body: Center(child: Text('ID de réservation invalide'))) : ReservationDetailsPage(reservationId: id);
-                return _buildPageWithDefaultTransition(context: context, state: state, child: child);
-              },
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                context: context,
+                state: state,
+                child: ProtoResaPage(id: int.tryParse(state.pathParameters['id'] ?? ''), state: state, screen: ''),
+              ),
               routes: [
-                GoRoute(
-                  path: "paiement",
-                  pageBuilder: (context, state) {
-                    final id = int.tryParse(state.pathParameters['id'] ?? '');
-                    final payment = state.extra is PaymentToMake ? state.extra as PaymentToMake : null;
-                    final child = id == null ? const Scaffold(body: Center(child: Text('ID de réservation invalide'))) : ReservationPaymentPage(reservationId: id, payment: payment);
-                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
-                  },
-                ),
+                for (final screen in ['reservee', 'confirmer', 'paiement', 'payee'])
+                  GoRoute(
+                    path: screen,
+                    pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                      context: context,
+                      state: state,
+                      child: ProtoResaPage(id: int.tryParse(state.pathParameters['id'] ?? ''), state: state, screen: screen),
+                    ),
+                  ),
               ],
             ),
           ],
         ),
         GoRoute(
           path: "/bon-cadeau",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoBonCadeau(state: state)), // PROTOTYPE — proto/bon-cadeau, au lieu de GiftVoucherPurchasePage
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: ProtoBonCadeau(state: state),
+          ), // PROTOTYPE — proto/bon-cadeau, au lieu de GiftVoucherPurchasePage
           routes: [
             GoRoute(
               path: "solde",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoSolde(state: state)), // PROTOTYPE — proto/bon-cadeau, au lieu de GiftVoucherBalancePage
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                context: context,
+                state: state,
+                child: ProtoSolde(state: state),
+              ), // PROTOTYPE — proto/bon-cadeau, au lieu de GiftVoucherBalancePage
             ),
           ],
         ),
