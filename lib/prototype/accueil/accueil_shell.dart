@@ -91,7 +91,7 @@ class _ProtoPublicShellState extends State<ProtoPublicShell> {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: stickyCta || (catalogue && !wide && path != '/balades') || (gift && giftHasStickyBar(context, path)) ? 90 : 12,
+                bottom: stickyCta || (catalogue && !wide && path != '/balades') ? 90 : 12,
                 child: Center(
                   child: gift ? GiftSwitcher(path: path) : catalogue ? CatalogueSwitcher(path: path) : PrototypeSwitcher(
                     labels: _labels,

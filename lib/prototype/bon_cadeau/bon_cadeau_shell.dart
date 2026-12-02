@@ -58,14 +58,18 @@ class ProtoSolde extends StatelessWidget {
       valueListenable: giftVariant,
       builder: (context, v, _) {
         final wide = isWide(context);
-        final intro = Text(
-          'Saisissez le code inscrit sur le bon : vous verrez ce qu\'il reste à utiliser, et jusqu\'à quand.',
-          style: c.bodyFont(wide ? 17 : 15.5, color: muted),
-        );
+        final intro = Text('Saisissez le code inscrit sur le bon : vous verrez ce qu\'il reste à utiliser, et jusqu\'à quand.', style: c.bodyFont(wide ? 17 : 15.5, color: muted));
         final content = v == 1
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [giftHeaderB(context, balance: true), const SizedBox(height: 28), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [intro, const SizedBox(height: 20), const BalanceLookup()]))],
+                children: [
+                  giftHeaderB(context, balance: true),
+                  const SizedBox(height: 28),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 620),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [intro, const SizedBox(height: 20), const BalanceLookup()]),
+                  ),
+                ],
               )
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,16 +111,19 @@ class GiftSwitcher extends StatelessWidget {
   final String path;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int>(
-    valueListenable: giftVariant,
-    builder: (context, i, _) => PrototypeSwitcher(
-      labels: _labels,
-      current: i,
-      caption: _pitches[i],
-      onChanged: (n) {
-        draft.reset();
-        context.go('$path?variant=${_keys[n]}');
-      },
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([giftVariant, draft]),
+    builder: (context, _) => Padding(
+      padding: EdgeInsets.only(bottom: giftHasStickyBar(context, path) ? 78 : 0),
+      child: PrototypeSwitcher(
+        labels: _labels,
+        current: giftVariant.value,
+        caption: _pitches[giftVariant.value],
+        onChanged: (n) {
+          draft.reset();
+          context.go('$path?variant=${_keys[n]}');
+        },
+      ),
     ),
   );
 }

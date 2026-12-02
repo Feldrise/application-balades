@@ -117,23 +117,17 @@ Widget outlineButton(String label, VoidCallback? onTap, {IconData? icon}) => Out
 );
 
 /// Mot surligné en jaune dans un titre, comme « la date » du bandeau de l'accueil.
-TextSpan highlighted(String text, TextStyle style) => TextSpan(text: text, style: style.copyWith(background: Paint()..color = Pdf.yellow));
+TextSpan highlighted(String text, TextStyle style) => TextSpan(
+  text: text,
+  style: style.copyWith(background: Paint()..color = Pdf.yellow),
+);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // L'aperçu du bon, calqué sur le ticket du PDF : cadre vert, talon à droite derrière des pointillés,
 // montant dans l'ovale, étiquette « À OFFRIR » de travers, code sur fond crème.
 
 class VoucherPreview extends StatelessWidget {
-  const VoucherPreview({
-    super.key,
-    required this.amount,
-    this.fromLine = '',
-    this.message = '',
-    this.code = 'XXXX-XXXX-XXXX-XXXX',
-    this.label = 'À OFFRIR',
-    this.validity,
-    this.placeholder = false,
-  });
+  const VoucherPreview({super.key, required this.amount, this.fromLine = '', this.message = '', this.code = 'XXXX-XXXX-XXXX-XXXX', this.label = 'À OFFRIR', this.validity, this.placeholder = false});
 
   final String amount, fromLine, message, code, label;
   final String? validity;
@@ -170,19 +164,35 @@ class VoucherPreview extends StatelessWidget {
                       children: [
                         pdfLogoImage(height: f(40, 24)),
                         SizedBox(height: f(10, 6)),
-                        Text('BON CADEAU', style: c.titleFont(f(30, 19), weight: FontWeight.w900, color: Pdf.darkGreen)),
+                        Text(
+                          'BON CADEAU',
+                          style: c.titleFont(f(30, 19), weight: FontWeight.w900, color: Pdf.darkGreen),
+                        ),
                         if (fromLine.isNotEmpty) ...[
                           SizedBox(height: f(6, 4)),
-                          Text(fromLine, maxLines: 3, overflow: TextOverflow.ellipsis, style: c.uiFont(f(16, 12.5), color: Pdf.text)),
+                          Text(
+                            fromLine,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: c.uiFont(f(16, 12.5), color: Pdf.text),
+                          ),
                         ],
                         if (message.trim().isNotEmpty) ...[
                           SizedBox(height: f(6, 4)),
-                          Text('« ${message.trim()} »', maxLines: 4, overflow: TextOverflow.ellipsis, style: c.bodyFont(f(14, 11.5), style: FontStyle.italic, color: Pdf.text)),
+                          Text(
+                            '« ${message.trim()} »',
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: c.bodyFont(f(14, 11.5), style: FontStyle.italic, color: Pdf.text),
+                          ),
                         ],
                         SizedBox(height: f(16, 10)),
                         Row(
                           children: [
-                            Text('CODE', style: c.uiFont(f(11, 9), weight: FontWeight.w400, color: Pdf.grey)),
+                            Text(
+                              'CODE',
+                              style: c.uiFont(f(11, 9), weight: FontWeight.w400, color: Pdf.grey),
+                            ),
                             SizedBox(width: f(10, 6)),
                             Flexible(
                               child: DashedBorder(
@@ -195,7 +205,10 @@ class VoucherPreview extends StatelessWidget {
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
-                                    child: Text(code, style: c.titleFont(f(18, 13), weight: FontWeight.w900, color: Pdf.ink)),
+                                    child: Text(
+                                      code,
+                                      style: c.titleFont(f(18, 13), weight: FontWeight.w900, color: Pdf.ink),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -203,10 +216,7 @@ class VoucherPreview extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: f(8, 6)),
-                        Text(
-                          'Valable jusqu\'au ${validity ?? expiryText()} sur toutes les balades avec paiement en ligne',
-                          style: c.bodyFont(f(12, 10), color: Pdf.grey),
-                        ),
+                        Text('Valable jusqu\'au ${validity ?? expiryText()} sur toutes les balades avec paiement en ligne', style: c.bodyFont(f(12, 10), color: Pdf.grey)),
                       ],
                     ),
                   ),
@@ -221,7 +231,10 @@ class VoucherPreview extends StatelessWidget {
                       Positioned(left: stubW * 0.12, top: f(26, 14), child: Disc(Pdf.yellow, f(16, 10))),
                       Positioned(right: stubW * 0.12, top: f(48, 26), child: Disc(Pdf.cyan, f(11, 7))),
                       Positioned(right: stubW * 0.2, bottom: f(26, 14), child: Disc(Pdf.pink, f(14, 9))),
-                      Opacity(opacity: placeholder ? 0.35 : 1, child: oval(amount, width: stubW * 0.82)),
+                      Opacity(
+                        opacity: placeholder ? 0.35 : 1,
+                        child: oval(amount, width: stubW * 0.82),
+                      ),
                       Positioned(
                         left: stubW * 0.1,
                         bottom: f(52, 28),
@@ -230,7 +243,10 @@ class VoucherPreview extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             color: Colors.white,
-                            child: Text(label, style: c.titleFont(f(19, 12), weight: FontWeight.w900, color: Pdf.red)),
+                            child: Text(
+                              label,
+                              style: c.titleFont(f(19, 12), weight: FontWeight.w900, color: Pdf.red),
+                            ),
                           ),
                         ),
                       ),
@@ -290,7 +306,10 @@ Widget stepNumber(int n, Color color, {double size = 30}) => Container(
   height: size,
   alignment: Alignment.center,
   decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  child: Text('$n', style: c.titleFont(size * 0.5, weight: FontWeight.w900, color: Colors.white)),
+  child: Text(
+    '$n',
+    style: c.titleFont(size * 0.5, weight: FontWeight.w900, color: Colors.white),
+  ),
 );
 
 /// Les trois étapes en colonnes (desktop) ou en lignes illustration + texte (mobile, ou [compact]).
@@ -305,13 +324,20 @@ Widget howItWorks(BuildContext context, {bool compact = false, double illustrati
           Expanded(
             child: Column(
               children: [
-                SizedBox(height: illustration, child: c.illustration(art, height: illustration)),
+                SizedBox(
+                  height: illustration,
+                  child: c.illustration(art, height: illustration),
+                ),
                 const SizedBox(height: 14),
                 stepNumber(i + 1, color, size: 34),
                 const SizedBox(height: 10),
                 Text(title, textAlign: TextAlign.center, style: c.titleFont(19)),
                 const SizedBox(height: 4),
-                Text(text, textAlign: TextAlign.center, style: c.bodyFont(15.5, color: muted)),
+                Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: c.bodyFont(15.5, color: muted),
+                ),
               ],
             ),
           ),
@@ -327,13 +353,22 @@ Widget howItWorks(BuildContext context, {bool compact = false, double illustrati
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(width: compact ? 64 : 96, child: c.illustration(art, height: compact ? 80 : 120)),
+              SizedBox(
+                width: compact ? 64 : 96,
+                child: c.illustration(art, height: compact ? 80 : 120),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [stepNumber(i + 1, color, size: 24), const SizedBox(width: 8), Flexible(child: Text(title, style: c.titleFont(compact ? 16 : 17.5)))]),
+                    Row(
+                      children: [
+                        stepNumber(i + 1, color, size: 24),
+                        const SizedBox(width: 8),
+                        Flexible(child: Text(title, style: c.titleFont(compact ? 16 : 17.5))),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text(text, style: c.bodyFont(compact ? 14 : 15, color: muted)),
                   ],
@@ -366,16 +401,33 @@ Widget perksRow(BuildContext context) {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text(title, style: c.uiFont(16, weight: FontWeight.w800)), const SizedBox(height: 2), Text(text, style: c.bodyFont(14.5, color: muted))],
+              children: [
+                Text(title, style: c.uiFont(16, weight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(text, style: c.bodyFont(14.5, color: muted)),
+              ],
             ),
           ),
         ],
       ),
   ];
   if (isWide(context)) {
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(width: 32), Expanded(child: w)]]);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(width: 32), Expanded(child: w)],
+      ],
+    );
   }
-  return Column(children: [for (final (i, w) in items.indexed) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 16), child: w)]);
+  return Column(
+    children: [
+      for (final (i, w) in items.indexed)
+        Padding(
+          padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
+          child: w,
+        ),
+    ],
+  );
 }
 
 const faqs = [
@@ -401,7 +453,9 @@ class _FaqListState extends State<FaqList> {
     children: [
       for (final (i, (q, a)) in widget.items.indexed)
         Container(
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: lineColor))),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: lineColor)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -410,14 +464,20 @@ class _FaqListState extends State<FaqList> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Row(
                     children: [
-                      Expanded(child: Text(q, style: c.uiFont(16.5, weight: FontWeight.w800))),
+                      Expanded(
+                        child: Text(q, style: c.uiFont(16.5, weight: FontWeight.w800)),
+                      ),
                       Icon(_open.contains(i) ? Icons.remove : Icons.add, color: Pdf.shadow),
                     ],
                   ),
                 ),
                 () => setState(() => _open.contains(i) ? _open.remove(i) : _open.add(i)),
               ),
-              if (_open.contains(i)) Padding(padding: const EdgeInsets.only(bottom: 16, right: 32), child: Text(a, style: c.bodyFont(15.5, color: muted))),
+              if (_open.contains(i))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16, right: 32),
+                  child: Text(a, style: c.bodyFont(15.5, color: muted)),
+                ),
             ],
           ),
         ),
@@ -443,27 +503,27 @@ InputDecoration fieldDecoration(String label, {String? helper, String? error, St
   fillColor: Colors.white,
   alignLabelWithHint: true,
   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: lineColor, width: 1.5)),
-  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Pdf.shadow, width: 2)),
-  errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: darkRed, width: 2)),
-  focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: darkRed, width: 2)),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: lineColor, width: 1.5),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: Pdf.shadow, width: 2),
+  ),
+  errorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: darkRed, width: 2),
+  ),
+  focusedErrorBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: darkRed, width: 2),
+  ),
 );
 
 /// Champ texte branché sur le brouillon partagé.
 class DraftField extends StatelessWidget {
-  const DraftField({
-    super.key,
-    required this.label,
-    required this.read,
-    required this.write,
-    this.error,
-    this.helper,
-    this.maxLength,
-    this.maxLines = 1,
-    this.keyboard,
-    this.suffix,
-    this.hint,
-  });
+  const DraftField({super.key, required this.label, required this.read, required this.write, this.error, this.helper, this.maxLength, this.maxLines = 1, this.keyboard, this.suffix, this.hint});
   final String label;
   final String Function() read;
   final void Function(String) write;
@@ -491,7 +551,8 @@ class DraftField extends StatelessWidget {
 
 Widget beneficiaryField() => DraftField(label: 'Pour qui ? (prénom ou nom)', maxLength: 60, read: () => draft.beneficiary, write: (v) => draft.beneficiary = v);
 Widget messageField({String label = 'Votre message'}) => DraftField(label: label, maxLength: 280, maxLines: 4, read: () => draft.message, write: (v) => draft.message = v);
-Widget nameField() => DraftField(label: 'Votre nom *', maxLength: 60, read: () => draft.name, write: (v) => draft.name = v, error: () => draft.nameError, helper: 'Écrit sur le bon : « de la part de … »');
+Widget nameField() =>
+    DraftField(label: 'Votre nom *', maxLength: 60, read: () => draft.name, write: (v) => draft.name = v, error: () => draft.nameError, helper: 'Écrit sur le bon : « de la part de … »');
 Widget emailField() => DraftField(
   label: 'Votre email *',
   keyboard: TextInputType.emailAddress,
@@ -511,23 +572,29 @@ Widget freeAmountField() => DraftField(
 );
 
 /// Pastilles de montant : vert ombre plein une fois choisie.
-Widget amountChip(String label, bool on, VoidCallback onTap, {double height = 52, double fontSize = 18}) => tappable(
+Widget amountChip(String label, bool on, VoidCallback onTap, {double height = 52, double fontSize = 18, double padding = 20}) => tappable(
   AnimatedContainer(
     duration: const Duration(milliseconds: 120),
     height: height,
-    padding: const EdgeInsets.symmetric(horizontal: 20),
+    padding: EdgeInsets.symmetric(horizontal: padding),
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: on ? Pdf.shadow : Colors.white,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: on ? Pdf.shadow : lineColor, width: 1.5),
     ),
-    child: Text(label, style: c.uiFont(fontSize, weight: FontWeight.w900, color: on ? Colors.white : ink)),
+    child: Text(
+      label,
+      style: c.uiFont(fontSize, weight: FontWeight.w900, color: on ? Colors.white : ink),
+    ),
   ),
   onTap,
 );
 
-Widget groupLabel(String text) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(text, style: c.titleFont(18)));
+Widget groupLabel(String text) => Padding(
+  padding: const EdgeInsets.only(bottom: 10),
+  child: Text(text, style: c.titleFont(18)),
+);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Paiement factice et succès : la suite du formulaire actuel, dans la charte.
@@ -544,7 +611,11 @@ class CheckoutView extends StatelessWidget {
       return ListView(
         padding: EdgeInsets.only(top: wide ? 48 : 28),
         children: [
-          Grid(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: body))),
+          Grid(
+            child: Center(
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: body),
+            ),
+          ),
           const Padding(padding: EdgeInsets.only(top: 96), child: SiteFooter()),
         ],
       );
@@ -569,12 +640,18 @@ class CheckoutView extends StatelessWidget {
         Container(
           height: 56,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: lineColor, width: 1.5)),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: lineColor, width: 1.5),
+          ),
           child: Row(
             children: [
               const Icon(Icons.credit_card, color: Pdf.darkGreen),
               const SizedBox(width: 12),
-              Expanded(child: Text('Numéro de carte    MM / AA    CVC', style: c.bodyFont(15, color: muted))),
+              Expanded(
+                child: Text('Numéro de carte    MM / AA    CVC', style: c.bodyFont(15, color: muted)),
+              ),
             ],
           ),
         ),
@@ -598,7 +675,11 @@ class CheckoutView extends StatelessWidget {
     children: [
       c.illustration(1, height: 200),
       const SizedBox(height: 20),
-      Text('Merci, votre bon est en route !', textAlign: TextAlign.center, style: c.titleFont(isWide(context) ? 34 : 26, weight: FontWeight.w900)),
+      Text(
+        'Merci, votre bon est en route !',
+        textAlign: TextAlign.center,
+        style: c.titleFont(isWide(context) ? 34 : 26, weight: FontWeight.w900),
+      ),
       const SizedBox(height: 12),
       Text(
         'Il arrive par email à ${draft.email.trim()} dans quelques minutes, avec son code et un PDF à imprimer. Pensez à regarder vos courriers indésirables.',
@@ -682,7 +763,14 @@ class _BalanceLookupState extends State<BalanceLookup> {
         if (narrow)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [field, const SizedBox(height: 12), button])
         else
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: field), const SizedBox(width: 12), button]),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: field),
+              const SizedBox(width: 12),
+              button,
+            ],
+          ),
         const SizedBox(height: 6),
         Text('Prototype : tout code répond ; essayez « EXPI » ou « VIDE ».', style: c.bodyFont(12.5, color: muted)),
         if (_result != null) ...[const SizedBox(height: 18), BalanceCard(result: _result!)],
@@ -706,7 +794,11 @@ class BalanceCard extends StatelessWidget {
     final active = r.status == 'active';
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x1a0b2a10), blurRadius: 18, offset: Offset(0, 6))]),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [BoxShadow(color: Color(0x1a0b2a10), blurRadius: 18, offset: Offset(0, 6))],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -721,7 +813,10 @@ class BalanceCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-                      child: Text(label, style: c.uiFont(13, weight: FontWeight.w800, color: fg)),
+                      child: Text(
+                        label,
+                        style: c.uiFont(13, weight: FontWeight.w800, color: fg),
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text('Solde ${euro(r.balance)}', style: c.titleFont(22, weight: FontWeight.w900)),
@@ -732,7 +827,10 @@ class BalanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text(r.code, style: c.uiFont(14, weight: FontWeight.w800, color: muted, spacing: 1)),
+          Text(
+            r.code,
+            style: c.uiFont(14, weight: FontWeight.w800, color: muted, spacing: 1),
+          ),
           const SizedBox(height: 4),
           Text(text, style: c.bodyFont(15, color: muted)),
           if (active) ...[const SizedBox(height: 16), cta('Choisir une balade', () => context.go('/balades'))],

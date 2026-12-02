@@ -32,10 +32,21 @@ Widget giftTabs(BuildContext context, {required bool balance}) {
         duration: const Duration(milliseconds: 150),
         height: 48,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: on ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(10), boxShadow: on ? const [BoxShadow(color: Color(0x1a0b2a10), blurRadius: 8, offset: Offset(0, 2))] : null),
+        decoration: BoxDecoration(
+          color: on ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: on ? const [BoxShadow(color: Color(0x1a0b2a10), blurRadius: 8, offset: Offset(0, 2))] : null,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [Icon(icon, size: 18, color: on ? Pdf.shadow : muted), const SizedBox(width: 8), Text(label, style: c.uiFont(15, weight: FontWeight.w800, color: on ? Pdf.shadow : muted))],
+          children: [
+            Icon(icon, size: 18, color: on ? Pdf.shadow : muted),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: c.uiFont(15, weight: FontWeight.w800, color: on ? Pdf.shadow : muted),
+            ),
+          ],
         ),
       ),
       () => context.go('$route?variant=B'),
@@ -94,7 +105,12 @@ class GiftB extends StatelessWidget {
       ],
     );
     if (wide) return page;
-    return Stack(children: [page, const Positioned(left: 0, right: 0, bottom: 0, child: _StickyBar())]);
+    return Stack(
+      children: [
+        page,
+        const Positioned(left: 0, right: 0, bottom: 0, child: _StickyBar()),
+      ],
+    );
   }
 
   Widget _desktop(BuildContext context) => Row(
@@ -109,7 +125,9 @@ class GiftB extends StatelessWidget {
             children: [
               Center(child: Transform.rotate(angle: -0.02, child: liveVoucher(fallback: 40))),
               const SizedBox(height: 18),
-              Center(child: Text('Votre bon, tel qu\'il arrive par email, en PDF à imprimer', style: c.bodyFont(14, color: muted))),
+              Center(
+                child: Text('Votre bon, tel qu\'il arrive par email, en PDF à imprimer', style: c.bodyFont(14, color: muted)),
+              ),
               const SizedBox(height: 36),
               Text('Et ensuite ?', style: c.titleFont(19)),
               const SizedBox(height: 14),
@@ -129,12 +147,27 @@ class GiftB extends StatelessWidget {
       Container(
         color: cream,
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
-        child: Column(children: [liveVoucher(fallback: 40), const SizedBox(height: 10), Text('Votre bon, tel qu\'il arrive en PDF', style: c.bodyFont(13, color: muted))]),
+        child: Column(
+          children: [
+            liveVoucher(fallback: 40),
+            const SizedBox(height: 10),
+            Text('Votre bon, tel qu\'il arrive en PDF', style: c.bodyFont(13, color: muted)),
+          ],
+        ),
       ),
       const SizedBox(height: 24),
       const Grid(child: _Form()),
       const SizedBox(height: 48),
-      Grid(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Et ensuite ?', style: c.titleFont(19)), const SizedBox(height: 14), howItWorks(context, compact: true)])),
+      Grid(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Et ensuite ?', style: c.titleFont(19)),
+            const SizedBox(height: 14),
+            howItWorks(context, compact: true),
+          ],
+        ),
+      ),
     ],
   );
 }
@@ -154,7 +187,13 @@ class _Form extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(child: groupLabel('Le montant')),
-              Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(euro(a), style: c.titleFont(30, weight: FontWeight.w900, color: Pdf.shadow))),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  euro(a),
+                  style: c.titleFont(30, weight: FontWeight.w900, color: Pdf.shadow),
+                ),
+              ),
             ],
           ),
           SliderTheme(
@@ -174,13 +213,16 @@ class _Form extends StatelessWidget {
               onChanged: (v) => draft.pick(v.round()),
             ),
           ),
-          Text(equivalent(a), style: c.bodyFont(15, color: muted, style: FontStyle.italic)),
+          Text(
+            equivalent(a),
+            style: c.bodyFont(15, color: muted, style: FontStyle.italic),
+          ),
           const SizedBox(height: 14),
           Row(
             children: [
               for (final (i, s) in _shortcuts.indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
-                Expanded(child: amountChip(euro(s), draft.suggested == s, () => draft.pick(s), height: 44, fontSize: 16)),
+                Expanded(child: amountChip(euro(s), draft.suggested == s, () => draft.pick(s), height: 44, fontSize: 16, padding: 4)),
               ],
             ],
           ),
@@ -196,7 +238,10 @@ class _Form extends StatelessWidget {
           emailField(),
           if (isWide(context)) ...[
             const SizedBox(height: 28),
-            Align(alignment: Alignment.centerLeft, child: cta('Offrir ${euro(a)} · Payer', () => _submit(a), icon: Icons.card_giftcard)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: cta('Offrir ${euro(a)} · Payer', () => _submit(a), icon: Icons.card_giftcard),
+            ),
             const SizedBox(height: 10),
             Text('Paiement par carte. Le bon arrive par email dans la minute.', style: c.bodyFont(13.5, color: muted)),
           ],
@@ -221,7 +266,10 @@ class _StickyBar extends StatelessWidget {
       final a = draft.amountValid ? draft.amount! : (draft.suggested ?? 40);
       return Container(
         padding: const EdgeInsets.fromLTRB(20, 10, 16, 12),
-        decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x260b2a10), blurRadius: 16, offset: Offset(0, -4))]),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x260b2a10), blurRadius: 16, offset: Offset(0, -4))],
+        ),
         child: Row(
           children: [
             Expanded(
@@ -230,7 +278,12 @@ class _StickyBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Bon de ${euro(a)}', style: c.titleFont(18, weight: FontWeight.w900)),
-                  Text(draft.beneficiary.trim().isEmpty ? 'valable 12 mois' : 'pour ${draft.beneficiary.trim()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: c.bodyFont(13, color: muted)),
+                  Text(
+                    draft.beneficiary.trim().isEmpty ? 'valable 12 mois' : 'pour ${draft.beneficiary.trim()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: c.bodyFont(13, color: muted),
+                  ),
                 ],
               ),
             ),

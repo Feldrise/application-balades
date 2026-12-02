@@ -31,7 +31,10 @@ class _GiftAState extends State<GiftA> {
     return ListView(
       children: [
         _hero(context, wide),
-        Padding(padding: EdgeInsets.only(top: wide ? 72 : 48), child: Grid(child: perksRow(context))),
+        Padding(
+          padding: EdgeInsets.only(top: wide ? 72 : 48),
+          child: Grid(child: perksRow(context)),
+        ),
         Padding(
           padding: EdgeInsets.only(top: gap),
           child: Grid(
@@ -45,8 +48,14 @@ class _GiftAState extends State<GiftA> {
             ),
           ),
         ),
-        Padding(padding: EdgeInsets.only(top: gap), child: _Programme()),
-        Padding(padding: EdgeInsets.only(top: gap), child: KeyedSubtree(key: _form, child: const _FormBand())),
+        Padding(
+          padding: EdgeInsets.only(top: gap),
+          child: _Programme(),
+        ),
+        Padding(
+          padding: EdgeInsets.only(top: gap),
+          child: KeyedSubtree(key: _form, child: const _FormBand()),
+        ),
         Padding(
           padding: EdgeInsets.only(top: gap),
           child: Grid(
@@ -62,7 +71,10 @@ class _GiftAState extends State<GiftA> {
                 : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [heading(context, 'Bon à savoir', 'Questions fréquentes'), const SizedBox(height: 16), const FaqList()]),
           ),
         ),
-        Padding(padding: EdgeInsets.only(top: gap), child: KeyedSubtree(key: _balance, child: _BalanceBand())),
+        Padding(
+          padding: EdgeInsets.only(top: gap),
+          child: KeyedSubtree(key: _balance, child: _BalanceBand()),
+        ),
         const Padding(padding: EdgeInsets.only(top: 96), child: SiteFooter()),
       ],
     );
@@ -72,7 +84,10 @@ class _GiftAState extends State<GiftA> {
     final title = Text.rich(
       TextSpan(
         style: c.titleFont(wide ? 46 : 30, weight: FontWeight.w900),
-        children: [const TextSpan(text: 'Offrez une balade nature,\nils choisiront '), highlighted('la date', c.titleFont(wide ? 46 : 30, weight: FontWeight.w900))],
+        children: [
+          TextSpan(text: wide ? 'Offrez une balade nature,\nils choisiront ' : 'Offrez une balade nature, ils choisiront '),
+          highlighted('la date', c.titleFont(wide ? 46 : 30, weight: FontWeight.w900)),
+        ],
       ),
     );
     final text = Column(
@@ -82,10 +97,7 @@ class _GiftAState extends State<GiftA> {
         const SizedBox(height: 12),
         title,
         const SizedBox(height: 14),
-        Text(
-          'Un bon du montant de votre choix, valable 12 mois sur toutes les balades avec paiement en ligne, quel que soit le guide.',
-          style: c.bodyFont(wide ? 18 : 16, color: muted),
-        ),
+        Text('Un bon du montant de votre choix, valable 12 mois sur toutes les balades avec paiement en ligne, quel que soit le guide.', style: c.bodyFont(wide ? 18 : 16, color: muted)),
         const SizedBox(height: 26),
         Wrap(
           spacing: 18,
@@ -113,8 +125,8 @@ class _GiftAState extends State<GiftA> {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Padding(padding: const EdgeInsets.only(top: 30, bottom: 90, right: 10), child: preview),
-                    Positioned(right: -10, bottom: -20, child: c.illustration(2, height: 200)),
+                    Padding(padding: const EdgeInsets.only(top: 30, bottom: 90, left: 70), child: preview),
+                    Positioned(left: -40, bottom: -30, child: c.illustration(2, height: 190)),
                   ],
                 ),
               ),
@@ -160,11 +172,16 @@ class _Programme extends StatelessWidget {
             future: upcomingRambles(),
             builder: (context, all) {
               final seen = <String>{};
-              final list = [for (final r in all) if (seen.add(r.title)) r].take(3).toList();
+              final list = [
+                for (final r in all)
+                  if (seen.add(r.title)) r,
+              ].take(3).toList();
               if (wide) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [for (final (i, r) in list.indexed) ...[if (i > 0) const SizedBox(width: 28), Expanded(child: _item(context, r, true))]],
+                  children: [
+                    for (final (i, r) in list.indexed) ...[if (i > 0) const SizedBox(width: 28), Expanded(child: _item(context, r, true))],
+                  ],
                 );
               }
               return Column(children: [for (final r in list) _item(context, r, false)]);
@@ -181,16 +198,27 @@ class _Programme extends StatelessWidget {
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(aspectRatio: 16 / 10, child: cover(r, radius: BorderRadius.circular(16))),
+              AspectRatio(
+                aspectRatio: 16 / 10,
+                child: cover(r, radius: BorderRadius.circular(16)),
+              ),
               const SizedBox(height: 12),
               Text(r.title, style: c.titleFont(19)),
               const SizedBox(height: 4),
-              Row(children: [Text(areaOf(r), style: c.bodyFont(14.5, color: muted)), const Text('  ·  '), priceFrom(r, size: 16)]),
+              Row(
+                children: [
+                  Text(areaOf(r), style: c.bodyFont(14.5, color: muted)),
+                  const Text('  ·  '),
+                  priceFrom(r, size: 16),
+                ],
+              ),
             ],
           )
         : Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: lineColor)),
+            ),
             child: Row(
               children: [
                 SizedBox(width: 104, height: 72, child: cover(r, radius: BorderRadius.circular(12))),
@@ -201,7 +229,13 @@ class _Programme extends StatelessWidget {
                     children: [
                       Text(r.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: c.titleFont(16.5)),
                       const SizedBox(height: 4),
-                      Row(children: [Text(areaOf(r), style: c.bodyFont(14, color: muted)), const Text('  ·  '), priceFrom(r, size: 15)]),
+                      Row(
+                        children: [
+                          Text(areaOf(r), style: c.bodyFont(14, color: muted)),
+                          const Text('  ·  '),
+                          priceFrom(r, size: 15),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -228,13 +262,14 @@ class _FormBand extends StatelessWidget {
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children: [
-              for (final a in _amounts) amountChip(euro(a), !draft.free && draft.suggested == a, () => draft.pick(a)),
-              amountChip('Autre montant', draft.free, draft.pickFree, fontSize: 16),
-            ],
+            children: [for (final a in _amounts) amountChip(euro(a), !draft.free && draft.suggested == a, () => draft.pick(a)), amountChip('Autre montant', draft.free, draft.pickFree, fontSize: 16)],
           ),
           if (draft.free) ...[const SizedBox(height: 14), freeAmountField()],
-          if (!draft.free && draft.amountError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(draft.amountError!, style: c.bodyFont(13, color: darkRed))),
+          if (!draft.free && draft.amountError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(draft.amountError!, style: c.bodyFont(13, color: darkRed)),
+            ),
           const SizedBox(height: 28),
           groupLabel('Sur le bon (facultatif)'),
           beneficiaryField(),
@@ -267,7 +302,9 @@ class _FormBand extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: form)),
+                        Expanded(
+                          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: form),
+                        ),
                         const SizedBox(width: 64),
                         SizedBox(
                           width: 460,
@@ -325,7 +362,13 @@ class _BalanceBand extends StatelessWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: text), c.illustration(0, height: 120)]),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(child: text),
+                    c.illustration(0, height: 120),
+                  ],
+                ),
                 const SizedBox(height: 18),
                 const BalanceLookup(),
               ],
