@@ -9,8 +9,6 @@ import 'package:balade/features/admin/settings/admin_settings_page.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/authentication/login_page.dart';
-import 'package:balade/features/gift_vouchers/gift_voucher_balance_page.dart';
-import 'package:balade/features/gift_vouchers/gift_voucher_purchase_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_vouchers_page.dart';
 import 'package:balade/features/gift_vouchers/management/new_payout_page.dart';
@@ -26,6 +24,7 @@ import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
 import 'package:balade/prototype/charte/charte_specimen_page.dart';
 import 'package:balade/prototype/catalogue/catalogue_shell.dart';
+import 'package:balade/prototype/bon_cadeau/bon_cadeau_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -127,11 +126,11 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
         ),
         GoRoute(
           path: "/bon-cadeau",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherPurchasePage()),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoBonCadeau(state: state)), // PROTOTYPE — proto/bon-cadeau, au lieu de GiftVoucherPurchasePage
           routes: [
             GoRoute(
               path: "solde",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherBalancePage()),
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoSolde(state: state)), // PROTOTYPE — proto/bon-cadeau, au lieu de GiftVoucherBalancePage
             ),
           ],
         ),
