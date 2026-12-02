@@ -27,6 +27,7 @@ import 'package:balade/features/ramble/public_rambles_page/public_rambles_page.d
 import 'package:balade/features/reservations/reservation_details_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
+import 'package:balade/features/reservations/reserve_ramble_page.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,6 +97,16 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                   child: PublicRambleDetailsPage(rambleId: id),
                 );
               },
+              routes: [
+                GoRoute(
+                  path: "reserver",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final child = id == null ? const Scaffold(body: Center(child: Text('ID de balade invalide'))) : ReserveRamblePage(rambleId: id);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+              ],
             ),
           ],
         ),

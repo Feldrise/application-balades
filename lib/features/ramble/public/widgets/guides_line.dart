@@ -4,6 +4,9 @@ import 'package:balade/features/guides/presented_guides.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
+/// The avatar [guide] gave to the API, or null without one.
+String? guideAvatarUrl(Guide guide) => guide.avatar?.isNotEmpty == true ? '$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar}' : null;
+
 /// The round portrait of a guide: the photo of the app for the guides presented by the site, else the avatar given to
 /// the API, else a pale green disc.
 class GuidePortrait extends StatelessWidget {
@@ -19,7 +22,7 @@ class GuidePortrait extends StatelessWidget {
       child: Icon(Icons.person, color: Charte.iconGreen),
     );
     final photo = guide.presentation?.photo;
-    final avatar = guide.avatar?.isNotEmpty == true ? '$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar}' : null;
+    final avatar = guideAvatarUrl(guide);
     return ClipOval(
       child: SizedBox.square(
         dimension: size,
