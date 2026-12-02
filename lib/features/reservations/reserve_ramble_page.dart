@@ -51,7 +51,7 @@ class ReserveRamblePage extends ConsumerWidget {
 
         final existing = ref.watch(userReservationsProvider);
         if (existing.isLoading) return const _Loading();
-        final mine = existing.value?.where((r) => r.rambleId == ramble.id && r.status != 'cancelled').firstOrNull;
+        final mine = existing.valueOrNull?.where((r) => r.rambleId == ramble.id && r.status != 'cancelled').firstOrNull;
         return mine == null ? _BookingForm(ramble: ramble) : _AddParticipantsForm(ramble: ramble, reservation: mine);
       },
     );

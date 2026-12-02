@@ -1,5 +1,5 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
@@ -32,7 +32,7 @@ void main() {
         expect(find.text('4 €'), findsOneWidget);
         expect(find.text('Reste à payer'), findsOneWidget);
         expect(find.text('4,50 €'), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, 'Payer 4,50 €'), findsOneWidget);
+        expect(find.widgetWithText(CallToActionButton, 'Payer 4,50 €'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'nothing overflows at 390 px');
       });
     });
@@ -49,7 +49,10 @@ void main() {
               email: 'claire@example.com',
               estimatedAmount: 2400,
               ramble: {'title': 'Champignons de Paimpont', 'date': '2026-11-14T10:00:00Z'},
-              participants: [participant(1, 'Claire', 'Martin', isBooker: true), participant(2, 'Léo', 'Martin', priceLabel: 'Enfant', priceAmount: 12)],
+              participants: [
+                participant(1, 'Claire', 'Martin', isBooker: true),
+                participant(2, 'Léo', 'Martin', priceLabel: 'Enfant', priceAmount: 12),
+              ],
             ),
           ),
           'amount_paid': 2400,

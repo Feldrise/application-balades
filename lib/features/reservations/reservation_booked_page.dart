@@ -20,7 +20,7 @@ class ReservationBookedPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
-    final ramble = ref.watch(reservationRambleProvider(reservation.rambleId)).value;
+    final ramble = ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull;
     final now = ref.watch(reservationClockProvider)();
     final pays = ramble?.paymentEnabled ?? false;
     final confirmed = reservation.status == 'confirmed';

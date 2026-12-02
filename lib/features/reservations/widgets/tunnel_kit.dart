@@ -262,12 +262,7 @@ class BlockTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: trailing == null
           ? title
-          : Row(
-              children: [
-                Expanded(child: title),
-                trailing!,
-              ],
-            ),
+          : Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 16, children: [title, trailing!]),
     );
   }
 }
