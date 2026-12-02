@@ -1,5 +1,6 @@
 // PROTOTYPE — throwaway (branche proto/charte-graphique).
 // Quatre chartes sur la route /prototype/charte, à choisir avec ?variant=0|A|B|C ou la barre flottante (← →).
+import 'package:balade/prototype/charte/chart_foret2.dart';
 import 'package:balade/prototype/charte/chartes.dart';
 import 'package:balade/prototype/charte/prototype_switcher.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ class CharteSpecimenPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final index = _keys.indexOf(variant ?? 'A').clamp(0, _keys.length - 1);
     final c = chartes[index];
+    protoParams = GoRouterState.of(context).uri.queryParameters;
     return Scaffold(
       backgroundColor: c.background,
       body: Stack(

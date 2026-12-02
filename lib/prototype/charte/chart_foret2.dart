@@ -19,6 +19,21 @@ const heroCandidates = [
   ('assets/prototype/IMG_7815-1024x683.jpg', 'L6 · Prairie fleurie'),
 ];
 
+/// Paramètres de l'URL du prototype, posés par la page-spécimen.
+Map<String, String> protoParams = const {};
+
+/// Teintes candidates pour le vert d'accent (ovale du prix, filets), à faire défiler avec ?vert=.
+/// Mesuré sur logo.png : l'ovale va de #12B515 en haut à #1ED45A en bas.
+final greenCandidates = <(String, Color, Gradient?)>[
+  ('Vert logo uni #13BE22 (PDF)', Pdf.logoGreen, null),
+  ('Dégradé mesuré sur le logo #12B515 → #1ED45A', const Color(0xff12b515), const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xff12b515), Color(0xff1ed45a)])),
+  ('Dégradé assombri #17A823 → #0B8019', const Color(0xff11941e), const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xff17a823), Color(0xff0b8019)])),
+  ('Uni posé #0F9F1E', const Color(0xff0f9f1e), null),
+  ('Vert foncé uni #0E8C19 (PDF)', Pdf.darkGreen, null),
+];
+
+int _param(String name, int count) => ((int.tryParse(protoParams[name] ?? '') ?? 1) - 1).clamp(0, count - 1);
+
 class ChartForet2 extends ChartForet {
   final _ticket = ChartTicket();
 
@@ -28,42 +43,72 @@ class ChartForet2 extends ChartForet {
   String get pitch => 'A, avec un bandeau où le texte passe avant la photo, et la conversion de B : bouton jaune, ovale du prix, « À OFFRIR ». Photo du bandeau : touche la pastille rose.';
 
   @override
-  List<Swatch> get palette => const [
-    Swatch('Vert ombre', Pdf.shadow, 'Boutons, liens, texte d\'accent'),
-    Swatch('Jaune', Pdf.yellow, 'Boutons d\'appel (réserver, offrir), badge « plus que 3 places »'),
-    Swatch('Vert logo', Pdf.logoGreen, 'Ovale du prix, filets, jamais de texte'),
-    Swatch('Vert foncé', Pdf.darkGreen, 'Icônes'),
-    Swatch('Rouge', Pdf.red, 'Étiquette « À OFFRIR », « OFFERT ! »'),
-    Swatch('Rouge foncé', Color(0xffb3000c), 'Complet, erreurs', derived: true),
-    Swatch('Rose', Pdf.pink, 'Fond du badge « complet »'),
-    Swatch('Encre', Color(0xff1c2a1e), 'Texte'),
-    Swatch('Fond', Color(0xfff6f8f4), 'Fond de page'),
+  List<Swatch> get palette => [
+    Swatch('Vert d\'accent', accent, 'Ovale du prix, filets, jamais de texte (choix ?vert=)', derived: true),
+    const Swatch('Vert ombre', Pdf.shadow, 'Boutons, liens, texte d\'accent'),
+    const Swatch('Jaune', Pdf.yellow, 'Boutons d\'appel (réserver, offrir), badge « plus que 3 places »'),
+    const Swatch('Vert logo', Pdf.logoGreen, 'Vert du PDF, remplacé par le vert d\'accent ci-dessus'),
+    const Swatch('Vert foncé', Pdf.darkGreen, 'Icônes'),
+    const Swatch('Rouge', Pdf.red, 'Étiquette « À OFFRIR », « OFFERT ! »'),
+    const Swatch('Rouge foncé', Color(0xffb3000c), 'Complet, erreurs', derived: true),
+    const Swatch('Rose', Pdf.pink, 'Fond du badge « complet »'),
+    const Swatch('Encre', Color(0xff1c2a1e), 'Texte'),
+    const Swatch('Fond', Color(0xfff6f8f4), 'Fond de page'),
   ];
+
+  int get _greenIndex => _param('vert', greenCandidates.length);
+  Color get accent => greenCandidates[_greenIndex].$2;
+  Gradient? get accentGradient => greenCandidates[_greenIndex].$3;
+
+  String _url({int? photo, int? vert}) =>
+      '/prototype/charte?variant=A2&photo=${(photo ?? _param('photo', heroCandidates.length)) + 1}&vert=${(vert ?? _greenIndex) + 1}';
+
+  Widget _chip(BuildContext context, String text, String target) => GestureDetector(
+    onTap: () => context.go(target),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: const Color(0xff111827), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0xfff472b6), width: 2)),
+      child: Text('$text  ›', style: GoogleFonts.robotoMono(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600)),
+    ),
+  );
+
+  Widget _pickers(BuildContext context) {
+    final p = _param('photo', heroCandidates.length);
+    final v = _greenIndex;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _chip(context, 'Photo ${p + 1}/${heroCandidates.length} · ${heroCandidates[p].$2}', _url(photo: (p + 1) % heroCandidates.length)),
+        const SizedBox(height: 6),
+        _chip(context, 'Vert ${v + 1}/${greenCandidates.length} · ${greenCandidates[v].$1}', _url(vert: (v + 1) % greenCandidates.length)),
+      ],
+    );
+  }
+
+  Widget _oval(String amount, {double width = 92, String? caption}) => _ticket.priceOval(amount, width: width, caption: caption, color: accent, gradient: accentGradient);
+
+  Widget _filet(double width) => Container(width: width, height: 4, decoration: BoxDecoration(color: accent, gradient: accentGradient, borderRadius: BorderRadius.circular(2)));
+
+  @override
+  Widget appBar(BuildContext context) => Container(
+    decoration: BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: accent, width: 3))),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    child: Row(children: [pdfLogoImage(height: 30), const Spacer(), Icon(Icons.menu, color: ink)]),
+  );
+
+  @override
+  Widget sectionTitle(String text) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [Text(text, style: titleFont(22)), const SizedBox(height: 6), _filet(32)],
+  );
 
   @override
   Widget ctaButton(String label, {IconData? icon}) => _ticket.chunky(label, bg: Pdf.yellow, fg: Pdf.ink, shadow: Pdf.shadow, icon: icon);
 
-  int _photoIndex(BuildContext context) {
-    final raw = int.tryParse(GoRouterState.of(context).uri.queryParameters['photo'] ?? '') ?? 1;
-    return (raw - 1).clamp(0, heroCandidates.length - 1);
-  }
-
-  Widget _photoPicker(BuildContext context, int index) => GestureDetector(
-    onTap: () => context.go('/prototype/charte?variant=A2&photo=${(index + 1) % heroCandidates.length + 1}'),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: const Color(0xff111827), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0xfff472b6), width: 2)),
-      child: Text(
-        'Photo ${index + 1}/${heroCandidates.length} · ${heroCandidates[index].$2}  ›',
-        style: GoogleFonts.robotoMono(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
-
   Widget _heroText({required bool wide}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Container(width: 40, height: 4, color: Pdf.logoGreen),
+      _filet(40),
       const SizedBox(height: 12),
       Text('Sortez observer le vivant, près de chez vous', style: titleFont(wide ? 44 : 30, weight: FontWeight.w900)),
       const SizedBox(height: 10),
@@ -80,8 +125,7 @@ class ChartForet2 extends ChartForet {
 
   @override
   Widget hero(BuildContext context, {required bool wide}) {
-    final index = _photoIndex(context);
-    final asset = heroCandidates[index].$1;
+    final asset = heroCandidates[_param('photo', heroCandidates.length)].$1;
     if (wide) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(32, 40, 32, 8),
@@ -104,7 +148,7 @@ class ChartForet2 extends ChartForet {
                   fit: StackFit.expand,
                   children: [
                     photo(asset, radius: BorderRadius.circular(24)),
-                    Positioned(left: 12, top: 12, child: _photoPicker(context, index)),
+                    Positioned(left: 12, top: 12, child: _pickers(context)),
                   ],
                 ),
               ),
@@ -116,7 +160,7 @@ class ChartForet2 extends ChartForet {
     return Stack(
       children: [
         SizedBox(height: 250, width: double.infinity, child: photo(asset)),
-        Positioned(left: 12, top: 12, child: _photoPicker(context, index)),
+        Positioned(left: 12, top: 12, child: _pickers(context)),
         Container(
           margin: const EdgeInsets.fromLTRB(12, 200, 12, 0),
           padding: const EdgeInsets.fromLTRB(20, 20, 12, 22),
@@ -167,7 +211,7 @@ class ChartForet2 extends ChartForet {
                 child: Text(r.date.toUpperCase(), style: uiFont(12, weight: FontWeight.w900, color: Pdf.shadow, spacing: 0.5)),
               ),
             ),
-            Positioned(right: 10, bottom: -26, child: _ticket.priceOval('${r.fromPrice} €', caption: 'DÈS')),
+            Positioned(right: 10, bottom: -26, child: _oval('${r.fromPrice} €', caption: 'DÈS')),
           ],
         ),
         Padding(
@@ -208,7 +252,7 @@ class ChartForet2 extends ChartForet {
             const SizedBox(width: 8),
             Column(
               children: [
-                _ticket.priceOval('40 €', width: 104),
+                _oval('40 €', width: 104),
                 const SizedBox(height: 4),
                 Transform.rotate(angle: 0.15, child: _ticket.sticker('À OFFRIR')),
               ],

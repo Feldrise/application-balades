@@ -814,12 +814,12 @@ class ChartTicket extends Charte {
   }
 
   /// Le montant dans l'ovale vert du logo, comme sur le talon du bon cadeau.
-  Widget priceOval(String amount, {double width = 92, String? caption}) => Transform.rotate(
+  Widget priceOval(String amount, {double width = 92, String? caption, Color color = Pdf.logoGreen, Gradient? gradient}) => Transform.rotate(
     angle: 0.07,
     child: Container(
       width: width,
       height: width * 0.64,
-      decoration: const BoxDecoration(color: Pdf.logoGreen, borderRadius: BorderRadius.all(Radius.elliptical(100, 64))),
+      decoration: BoxDecoration(color: color, gradient: gradient, borderRadius: const BorderRadius.all(Radius.elliptical(100, 64))),
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
