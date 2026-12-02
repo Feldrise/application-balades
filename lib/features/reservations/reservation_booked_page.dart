@@ -75,7 +75,14 @@ class ReservationBookedPage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               AmountLine(label: 'Total estimé', amount: formatReservationAmount(reservation), strong: true),
-              Text(pays ? 'À payer en confirmant, par carte ou bon cadeau.' : 'Rien à payer en ligne.', style: text.bodySmall),
+              Text(
+                !pays
+                    ? 'Rien à payer en ligne.'
+                    : confirmed
+                    ? 'À payer depuis votre réservation, par carte ou bon cadeau, même après la balade.'
+                    : 'À payer en confirmant, par carte ou bon cadeau.',
+                style: text.bodySmall,
+              ),
             ],
           ),
         ),

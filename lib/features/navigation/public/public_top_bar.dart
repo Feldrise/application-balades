@@ -140,11 +140,15 @@ class _BarLink extends StatelessWidget {
 }
 
 /// The full screen menu of a phone: the entries in large (Lato 900, 32 px, no icons), the yellow « Offrir un bon
-/// cadeau », then in small the Espace guide, signing in or out and the contact; the creator at the bottom right.
+/// cadeau », then, anchored at the bottom, in small the Espace guide, signing in or out and the contact; the creator at the bottom
+/// right, beside them.
 class PublicMenu extends ConsumerWidget {
   const PublicMenu({super.key, required this.path, required this.go});
 
   final String path;
+
+  /// The width of the creator at the bottom right, kept clear by the small links.
+  static const _creatorWidth = 128.0;
 
   /// Closes the menu and opens a route.
   final ValueChanged<String> go;
@@ -231,29 +235,53 @@ class PublicMenu extends ConsumerWidget {
             Expanded(
               child: Stack(
                 children: [
-                  Positioned(right: -10, bottom: 0, child: ExcludeSemantics(child: Image.asset('assets/illustrations/creatrice.webp', height: 200))),
-                  ListView(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                    children: [
-                      entry('Accueil', '/'),
-                      entry('Les balades', '/balades'),
-                      entry('Mes réservations', '/mes-reservations'),
-                      const SizedBox(height: 24),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: CallToActionButton(label: 'Offrir un bon cadeau', icon: Icons.card_giftcard, onPressed: () => go('/bon-cadeau')),
+                  Positioned(
+                    right: -10,
+                    bottom: 0,
+                    child: ExcludeSemantics(child: Image.asset('assets/illustrations/creatrice.webp', width: _creatorWidth, height: 200)),
+                  ),
+                  CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              entry('Accueil', '/'),
+                              entry('Les balades', '/balades'),
+                              entry('Mes réservations', '/mes-reservations'),
+                              const SizedBox(height: 24),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: CallToActionButton(label: 'Offrir un bon cadeau', icon: Icons.card_giftcard, onPressed: () => go('/bon-cadeau')),
+                              ),
+                              const SizedBox(height: 36),
+                              const Spacer(),
+                              // At the bottom, left of the creator
+                              Padding(
+                                padding: const EdgeInsets.only(right: _creatorWidth - 10),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    smallLink(espaceGuideLabel(ref), () => go(espaceGuideRoute), color: Charte.shadowGreen),
+                                    if (isSignedIn(ref))
+                                      smallLink('Se déconnecter', () {
+                                        final authentication = ref.read(authenticationProvider.notifier);
+                                        Navigator.of(context).pop();
+                                        authentication.logout();
+                                      })
+                                    else
+                                      smallLink('Se connecter', () => go('/connexion')),
+                                    smallLink(contactEmail, writeToContact),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 36),
-                      smallLink(espaceGuideLabel(ref), () => go(espaceGuideRoute), color: Charte.shadowGreen),
-                      if (isSignedIn(ref))
-                        smallLink('Se déconnecter', () {
-                          final authentication = ref.read(authenticationProvider.notifier);
-                          Navigator.of(context).pop();
-                          authentication.logout();
-                        })
-                      else
-                        smallLink('Se connecter', () => go('/connexion')),
-                      smallLink(contactEmail, writeToContact),
                     ],
                   ),
                 ],

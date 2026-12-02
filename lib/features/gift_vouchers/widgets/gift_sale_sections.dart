@@ -75,7 +75,8 @@ class GiftHero extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Padding(padding: const EdgeInsets.only(top: 30, bottom: 90, left: 70), child: sample),
+                    // Left of the ticket, the basket (141 px wide at -40) never covers it
+                    Padding(padding: const EdgeInsets.only(top: 30, bottom: 90, left: 115), child: sample),
                     Positioned(left: -40, bottom: -30, child: ExcludeSemantics(child: Image.asset(_basket, height: 190))),
                   ],
                 ),
@@ -93,12 +94,12 @@ class GiftHero extends StatelessWidget {
           children: [
             words,
             const SizedBox(height: 32),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Padding(padding: const EdgeInsets.only(bottom: 70), child: sample),
-                Positioned(right: -4, bottom: -10, child: ExcludeSemantics(child: Image.asset(_basket, height: 120))),
-              ],
+            sample,
+            // Below the ticket, the basket never covers it nor its « À OFFRIR »
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ExcludeSemantics(child: Image.asset(_basket, height: 110)),
             ),
           ],
         ),

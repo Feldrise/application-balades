@@ -3,6 +3,7 @@ import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
@@ -121,6 +122,15 @@ void main() {
           double top(String text) => tester.getTopLeft(find.text(text)).dy;
           final order = ['Composez votre bon cadeau', 'Comment ça marche ?', 'Quelques balades au programme', 'Questions fréquentes'].map(top).toList();
           expect(order, orderedEquals([...order]..sort()));
+        });
+      });
+
+      testWidgets('the help of each field of the form is read whole, never cut', (tester) async {
+        await _onPage(size: size, tester, (api) async {
+          for (final help in ['Écrit sur le bon : « de la part de … »', 'Le bon vous y est envoyé, à vous de le transmettre']) {
+            final paragraph = tester.renderObject<RenderParagraph>(find.text(help));
+            expect(paragraph.didExceedMaxLines, isFalse, reason: help);
+          }
         });
       });
 

@@ -45,7 +45,7 @@ class RambleWideCard extends StatelessWidget {
           size: wide ? 28 : 24,
           style: text.labelLarge?.copyWith(fontSize: wide ? 14.5 : 13),
         ),
-        if (otherDates.isNotEmpty) ...[SizedBox(height: wide ? 10 : 8), _OtherDates(dates: otherDates, shown: wide ? 3 : 2)],
+        if (otherDates.isNotEmpty) ...[SizedBox(height: wide ? 10 : 8), _OtherDates(ramble: ramble, dates: otherDates, shown: wide ? 3 : 2)],
         const SizedBox(height: 12),
         const Spacer(),
         Wrap(
@@ -102,10 +102,12 @@ class RambleWideCard extends StatelessWidget {
   }
 }
 
-/// « Aussi le 7 déc · 9 déc · +16 »: the first [shown] of [dates], each opening its page, and how many more.
+/// « Aussi le 7 déc · 9 déc · +16 »: the first [shown] of [dates], each opening its page, and how many more. A day
+/// held more than once, [ramble] included, comes with its time: « 2 janv 16h · 2 janv 18h ».
 class _OtherDates extends StatelessWidget {
-  const _OtherDates({required this.dates, required this.shown});
+  const _OtherDates({required this.ramble, required this.dates, required this.shown});
 
+  final Ramble ramble;
   final List<Ramble> dates;
   final int shown;
 
@@ -113,6 +115,12 @@ class _OtherDates extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelMedium;
     final link = style?.copyWith(color: Charte.shadowGreen, decoration: TextDecoration.underline, decorationColor: Charte.shadowGreen);
+    final days = [ramble, ...dates].map((date) => date.localDate).nonNulls.map(dayShort).toList();
+    String label(Ramble date) {
+      final day = dayShort(date.localDate!);
+      return days.where((other) => other == day).length > 1 ? '$day ${date.hourText}' : day;
+    }
+
     return Wrap(
       spacing: 6,
       runSpacing: 2,
@@ -128,7 +136,7 @@ class _OtherDates extends StatelessWidget {
             onTap: () => context.go('/balades/${date.id}'),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text('${dayShort(date.localDate!)}${date.isFull ? ' (complet)' : ''}', style: link),
+              child: Text('${label(date)}${date.isFull ? ' (complet)' : ''}', style: link),
             ),
           ),
         ],

@@ -37,14 +37,8 @@ class GiftVoucherBalancePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(child: heading),
-                      const SizedBox(width: 12),
-                      ExcludeSemantics(child: Image.asset('assets/illustrations/homme-jumelles.webp', height: wide ? 170 : 110)),
-                    ],
-                  ),
+                  // No illustration: the footer carries the man with binoculars
+                  heading,
                   const SizedBox(height: 24),
                   const VoucherBalanceLookup(),
                   const SizedBox(height: 24),

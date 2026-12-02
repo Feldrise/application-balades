@@ -95,7 +95,7 @@ void main() {
             'Adulte',
             '12 €',
             'Enfant',
-            'Vous confirmez 3 jours avant, et payez à ce moment-là.',
+            'Vous confirmez 3 jours avant, et payez à ce moment\u2011là.',
           ]) {
             expect(find.text(text), findsWidgets, reason: text);
           }

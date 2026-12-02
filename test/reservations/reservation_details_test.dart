@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +60,31 @@ Finder _call(String label) => find.widgetWithText(CallToActionButton, label);
 
 void main() {
   for (final (name, size) in _sizes) {
+    testWidgets('a confirmed reservation still to pay shows its confirmation as done, $name', (tester) async {
+      await _onDetail(
+        tester,
+        api: _api(status: 'confirmed'),
+        size: size,
+        check: () async {
+          expect(find.text('Confirmée · à payer'), findsOneWidget);
+          expect(find.textContaining('Vous confirmez qui vient'), findsNothing);
+          expect(find.textContaining('Votre réservation est confirmée.'), findsOneWidget);
+          expect(find.descendant(of: find.byType(StepsTimeline), matching: find.byIcon(Icons.check)), findsNWidgets(2));
+        },
+      );
+    });
+
+    testWidgets('the meeting step names the meeting point without a preposition, $name', (tester) async {
+      await _onDetail(
+        tester,
+        api: _api(),
+        size: size,
+        check: () async {
+          expect(find.text('Rendez-vous : Parking de l\'étang, Paimpont, avec Vera.'), findsOneWidget);
+        },
+      );
+    });
+
     testWidgets('a reservation to confirm now says so first, with the call to confirm and pay and the dated steps, $name', (tester) async {
       await _onDetail(
         tester,
@@ -128,7 +154,9 @@ void main() {
       );
     });
 
-    testWidgets('a participant removed from a paid reservation, then the reservation cancelled, invite to contact the guide on the page, $name', (tester) async {
+    testWidgets('a participant removed from a paid reservation, then the reservation cancelled, invite to contact the guide on the page, $name', (
+      tester,
+    ) async {
       await _onDetail(
         tester,
         api: _api(status: 'confirmed', amountPaid: 1850),

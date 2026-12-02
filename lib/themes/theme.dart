@@ -151,6 +151,8 @@ ThemeData a2Theme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Charte.surface,
+      // Hovered, a field stays white: grey, it would read as disabled
+      hoverColor: Charte.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       labelStyle: text.bodyLarge?.copyWith(color: Charte.muted),
       floatingLabelStyle: text.bodyLarge?.copyWith(color: Charte.shadowGreen),
@@ -160,6 +162,9 @@ ThemeData a2Theme() {
       errorBorder: field(Charte.darkRed, width: 2),
       focusedErrorBorder: field(Charte.darkRed, width: 2),
       errorStyle: text.bodySmall?.copyWith(color: Charte.darkRed),
+      // A help or an error wraps rather than being cut at a phone's width
+      helperMaxLines: 3,
+      errorMaxLines: 3,
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Charte.surface,

@@ -104,6 +104,8 @@ void main() {
 
           expect(find.text('C\'est réservé et confirmé !'), findsOneWidget);
           expect(find.textContaining('confirmée tout de suite'), findsOneWidget);
+          expect(find.textContaining('À payer en confirmant'), findsNothing, reason: 'the reservation is already confirmed');
+          expect(find.text('À payer depuis votre réservation, par carte ou bon cadeau, même après la balade.'), findsOneWidget);
         },
       );
     });

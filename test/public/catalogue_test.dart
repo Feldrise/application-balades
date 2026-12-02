@@ -203,6 +203,21 @@ void main() {
         );
       });
 
+      testWidgets('« Aussi le » tells apart two dates of the same day by their time', (tester) async {
+        Ramble at(int id, int inDays, int hour) {
+          final date = _champignons(id, inDays: inDays).date!;
+          return _champignons(id, inDays: inDays).copyWith(date: DateTime(date.year, date.month, date.day, hour));
+        }
+
+        await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), at(2, 23, 16), at(3, 23, 18)]), (api) async {
+          expect(find.text('22 déc'), findsNothing, reason: 'two dates of one day read the same');
+          expect(find.text('22 déc 16h'), findsOneWidget);
+
+          await _tap(tester, find.text('22 déc 18h'));
+          expect(currentLocation(tester), '/balades/3');
+        });
+      });
+
       testWidgets('a badge shows only at 3 places or less, or when the balade is full', (tester) async {
         await _onCatalogue(
           tester,

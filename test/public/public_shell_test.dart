@@ -108,6 +108,28 @@ void main() {
       });
     });
 
+    testWidgets('keeps the Espace guide, signing in and the contact at the bottom, clear of the creator', (tester) async {
+      final api = FakeApi(rambles: [balade(1, inDays: 10)]);
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: '/', size: phone);
+        await tester.tap(find.byTooltip('Menu'));
+        await tester.pumpAndSettle();
+
+        Rect rect(String text) => tester.getRect(find.descendant(of: _menu, matching: find.text(text)));
+        final bottom = tester.getRect(_menu).bottom;
+        final creator = tester.getRect(
+          find.descendant(of: _menu, matching: find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName.contains('creatrice'))),
+        );
+        final gift = rect('Offrir un bon cadeau');
+        for (final link in ['Vous êtes guide ? Espace guide', 'Se connecter', 'contact@baladeecologique.com']) {
+          expect(rect(link).top, greaterThan(gift.bottom + 150), reason: '$link is anchored at the bottom, not right after the yellow button');
+          expect(rect(link).overlaps(creator), isFalse, reason: '$link is not covered by the creator');
+        }
+        expect(rect('contact@baladeecologique.com').bottom, greaterThan(bottom - 60));
+        expectNoOverflow(tester);
+      });
+    });
+
     for (final (entry, route) in [
       ('Les balades', '/balades'),
       ('Mes réservations', '/mes-reservations'),

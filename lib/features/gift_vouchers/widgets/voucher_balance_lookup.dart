@@ -166,11 +166,10 @@ class VoucherBalanceCard extends StatelessWidget {
   }
 }
 
-/// « Vous avez reçu un bon ? Consultez son solde », with the man with binoculars, at the bottom of the gift voucher page.
+/// « Vous avez reçu un bon ? Consultez son solde », at the bottom of the gift voucher page; the man with binoculars is
+/// the footer's, right below.
 class GiftBalanceBand extends StatelessWidget {
   const GiftBalanceBand({super.key});
-
-  static const _binoculars = 'assets/illustrations/homme-jumelles.webp';
 
   @override
   Widget build(BuildContext context) {
@@ -192,8 +191,6 @@ class GiftBalanceBand extends StatelessWidget {
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ExcludeSemantics(child: Image.asset(_binoculars, height: 210)),
-                const SizedBox(width: 32),
                 Expanded(child: words),
                 const SizedBox(width: 48),
                 const SizedBox(width: 480, child: VoucherBalanceLookup()),
@@ -201,18 +198,7 @@ class GiftBalanceBand extends StatelessWidget {
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(child: words),
-                    const SizedBox(width: 8),
-                    ExcludeSemantics(child: Image.asset(_binoculars, height: 120)),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                const VoucherBalanceLookup(),
-              ],
+              children: [words, const SizedBox(height: 18), const VoucherBalanceLookup()],
             ),
     );
   }
