@@ -69,6 +69,43 @@ class ReservationWithPayment {
   final bool paymentUnavailable;
 }
 
+/// What a gift voucher pays, or would pay, of a reservation, as the API computes it.
+class GiftVoucherUse {
+  const GiftVoucherUse({required this.code, required this.amount, required this.voucherBalance, required this.amountDue});
+
+  factory GiftVoucherUse.fromJson(Map<String, Object?> json) =>
+      GiftVoucherUse(code: json['code'] as String, amount: (json['amount'] as num).toInt(), voucherBalance: (json['voucher_balance'] as num).toInt(), amountDue: (json['amount_due'] as num).toInt());
+
+  /// The code of the voucher, in groups separated by dashes
+  final String code;
+
+  /// Amount in cents taken from the voucher: the least of its balance and the amount due
+  final int amount;
+
+  /// Balance in cents left on the voucher after the use
+  final int voucherBalance;
+
+  /// Amount in cents the reservation still owes after the use, to pay by card
+  final int amountDue;
+}
+
+/// The reservation once a gift voucher paid part of it, with the payment by card of the rest, null when it is paid.
+class ReservationPaidByGiftVoucher extends ReservationWithPayment {
+  const ReservationPaidByGiftVoucher(super.reservation, super.payment, {required this.use, super.paymentUnavailable});
+
+  factory ReservationPaidByGiftVoucher.fromJson(Map<String, Object?> json) {
+    final withPayment = ReservationWithPayment.fromJson(json);
+    return ReservationPaidByGiftVoucher(
+      withPayment.reservation,
+      withPayment.payment,
+      use: GiftVoucherUse.fromJson(json['gift_voucher_use']! as Map<String, Object?>),
+      paymentUnavailable: withPayment.paymentUnavailable,
+    );
+  }
+
+  final GiftVoucherUse use;
+}
+
 /// Told to the booker when a change is saved but its payment could not be prepared.
 const kPaymentUnavailableMessage = 'Le paiement n\'a pas pu être préparé pour le moment. Vous pourrez régler plus tard avec « Payer » sur votre réservation.';
 
@@ -123,6 +160,37 @@ class ReservationsService {
   Future<ReservationWithPayment> confirmReservation(int id, {required String token}) async {
     final response = await _client.put(Uri.parse('$_serviceUrl/$id/confirm'), headers: _headers(token));
     return _reservationWithPaymentFrom(response);
+  }
+
+  /// What the gift voucher of [code] (whatever its case, spaces and dashes) would pay of the confirmed reservation,
+  /// without taking anything from it. Refused as [useGiftVoucher] is.
+  Future<GiftVoucherUse> previewGiftVoucher(int id, String code, {required String token}) async {
+    final response = await _client.post(Uri.parse('$_serviceUrl/$id/gift-vouchers/preview'), headers: _headers(token), body: jsonEncode({'code': code}));
+
+    if (response.statusCode == 200) {
+      return GiftVoucherUse.fromJson(jsonDecode(response.body) as Map<String, Object?>);
+    }
+    throw _exceptionFrom(response);
+  }
+
+  /// Pay the confirmed reservation with the gift voucher of [code]: the use is final. The API refuses the code with
+  /// `gift_voucher_unknown`, `gift_voucher_expired`, `gift_voucher_exhausted`, `gift_voucher_cancelled`,
+  /// `online_payment_disabled`, `nothing_to_pay`, `payment_being_collected` or `too_many_attempts`.
+  Future<ReservationPaidByGiftVoucher> useGiftVoucher(int id, String code, {required String token}) async {
+    final response = await _client.post(Uri.parse('$_serviceUrl/$id/gift-vouchers'), headers: _headers(token), body: jsonEncode({'code': code}));
+
+    if (response.statusCode == 200) {
+      return ReservationPaidByGiftVoucher.fromJson(jsonDecode(response.body) as Map<String, Object?>);
+    }
+    throw _exceptionFrom(response);
+  }
+
+  /// Give back [amount] cents of the use [useId] of a gift voucher on the reservation to the voucher, for the guide of the
+  /// ramble or an admin managing the payments. The API refuses with `recredit_exceeds_net_amount`, `gift_voucher_expired`
+  /// or `gift_voucher_cancelled`.
+  Future<Reservation> recreditGiftVoucherUse(int id, int useId, int amount, {required String token}) async {
+    final response = await _client.post(Uri.parse('$_serviceUrl/$id/gift-voucher-uses/$useId/recredit'), headers: _headers(token), body: jsonEncode({'amount': amount}));
+    return _reservationFrom(response);
   }
 
   /// Change the name and tariff of a participant, as long as the reservation is not paid

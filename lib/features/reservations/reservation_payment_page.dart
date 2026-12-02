@@ -1,5 +1,6 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
-import 'package:balade/features/payments/providers/payment_providers.dart';
+import 'package:balade/features/gift_vouchers/widgets/gift_voucher_payment_field.dart';
+import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -8,7 +9,6 @@ import 'package:balade/features/reservations/widgets/reservation_actions.dart';
 import 'package:balade/features/reservations/widgets/reservation_notices.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_stripe/flutter_stripe.dart' hide Card;
 import 'package:go_router/go_router.dart';
 
 /// Pays what a confirmed reservation owes, on confirmation or after an addition of participants:
@@ -32,6 +32,12 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
   bool _isPaying = false;
   bool _cardComplete = false;
   String? _error;
+
+  /// What each gift voucher used on this page paid.
+  final List<GiftVoucherUse> _vouchersUsed = [];
+
+  /// The gift vouchers paid all that was left.
+  bool _paidByVouchers = false;
 
   @override
   void initState() {
@@ -74,12 +80,10 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
     });
 
     try {
-      final stripe = ref.read(stripeServiceProvider);
-      stripe.initialize(payment.publishableKey);
-      final result = await stripe.confirmPayment(payment.clientSecret);
+      final outcome = await ref.read(cardPaymentsProvider).pay(publishableKey: payment.publishableKey, clientSecret: payment.clientSecret);
       if (!mounted) return;
 
-      if (result.status == PaymentIntentsStatus.Succeeded) {
+      if (outcome == CardPaymentOutcome.succeeded) {
         ref.invalidate(userReservationsProvider);
         ref.invalidate(reservationProvider);
         await _showSuccess();
@@ -91,6 +95,18 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
     } finally {
       if (mounted) setState(() => _isPaying = false);
     }
+  }
+
+  void _voucherUsed(ReservationPaidByGiftVoucher used) {
+    ref.invalidate(userReservationsProvider);
+    ref.invalidate(reservationProvider);
+    setState(() {
+      _vouchersUsed.add(used.use);
+      _payment = used.payment;
+      _cardComplete = false;
+      _paidByVouchers = used.payment == null && used.use.amountDue == 0;
+      _error = used.paymentUnavailable ? kPaymentUnavailableMessage : null;
+    });
   }
 
   Future<void> _showSuccess() {
@@ -133,6 +149,8 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
     final colorScheme = theme.colorScheme;
     final payment = _payment;
     final paid = reservation.amountPaid;
+    final paymentEnabled = ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull?.paymentEnabled ?? false;
+    final vouchersAccepted = paymentEnabled && !_paidByVouchers && canPayBalance(reservation);
 
     return Column(
       children: [
@@ -169,6 +187,12 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
                 ),
               ),
               const SizedBox(height: 16),
+              for (final used in _vouchersUsed) ...[ReservationNotice(icon: Icons.check_circle_outline, color: Colors.green, message: giftVoucherUsedText(used)), const SizedBox(height: 8)],
+              if (_paidByVouchers) ...[
+                const ReservationNotice(icon: Icons.check_circle, color: Colors.green, message: 'Votre réservation est payée : vos bons cadeaux couvrent tout, il n\'y a rien à payer par carte.'),
+                const SizedBox(height: 16),
+              ],
+              if (vouchersAccepted) ...[GiftVoucherPaymentField(reservationId: widget.reservationId, onUsed: _voucherUsed, enabled: !_isPaying), const SizedBox(height: 16)],
               if (payment != null)
                 Card(
                   child: Padding(
@@ -184,7 +208,11 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
                           ],
                         ),
                         const SizedBox(height: 16),
-                        _GuideCardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
+                        // A new payment (after a gift voucher) gets a new card field.
+                        KeyedSubtree(
+                          key: ValueKey(payment.clientSecret),
+                          child: ref.read(cardPaymentsProvider).cardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
+                        ),
                       ],
                     ),
                   ),
@@ -207,19 +235,25 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
           child: SafeArea(
             child: Row(
               children: [
-                Expanded(
-                  child: OutlinedButton(onPressed: _isPaying ? null : () => context.go('/mes-reservations/${widget.reservationId}'), child: const Text('Plus tard')),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: payment != null && _cardComplete && !_isPaying ? () => _pay(payment) : null,
-                    child: _isPaying
-                        ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(payment != null ? 'Payer ${formatCents(payment.amount)}' : 'Payer'),
+                if (_paidByVouchers)
+                  Expanded(
+                    child: FilledButton(onPressed: () => context.go('/mes-reservations/${widget.reservationId}'), child: const Text('Voir ma réservation')),
+                  )
+                else ...[
+                  Expanded(
+                    child: OutlinedButton(onPressed: _isPaying ? null : () => context.go('/mes-reservations/${widget.reservationId}'), child: const Text('Plus tard')),
                   ),
-                ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton(
+                      onPressed: payment != null && _cardComplete && !_isPaying ? () => _pay(payment) : null,
+                      child: _isPaying
+                          ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(payment != null ? 'Payer ${formatCents(payment.amount)}' : 'Payer'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -250,29 +284,5 @@ class _AmountRow extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// The Stripe card field, set up with the publishable key of the guide who receives the payment.
-class _GuideCardField extends ConsumerStatefulWidget {
-  const _GuideCardField({required this.publishableKey, required this.onChanged});
-
-  final String publishableKey;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  ConsumerState<_GuideCardField> createState() => _GuideCardFieldState();
-}
-
-class _GuideCardFieldState extends ConsumerState<_GuideCardField> {
-  @override
-  void initState() {
-    super.initState();
-    ref.read(stripeServiceProvider).initialize(widget.publishableKey);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CardField(onCardChanged: (card) => widget.onChanged(card?.complete ?? false));
   }
 }

@@ -40,6 +40,19 @@ _Reservation _$ReservationFromJson(Map<String, dynamic> json) => _Reservation(
   hasSuccessfulPayment: json['has_successful_payment'] as bool? ?? false,
   amountPaid: (json['amount_paid'] as num?)?.toInt() ?? 0,
   amountDue: (json['amount_due'] as num?)?.toInt() ?? 0,
+  giftVoucherUses:
+      (json['gift_voucher_uses'] as List<dynamic>?)
+          ?.map(
+            (e) =>
+                ReservationGiftVoucherUse.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const <ReservationGiftVoucherUse>[],
+  amountPaidByCard: (json['amount_paid_by_card'] as num?)?.toInt() ?? 0,
+  amountPaidByGiftVoucher:
+      (json['amount_paid_by_gift_voucher'] as num?)?.toInt() ?? 0,
+  amountPaidByOfferedVoucher:
+      (json['amount_paid_by_offered_voucher'] as num?)?.toInt() ?? 0,
   ramble: json['ramble'] == null
       ? null
       : ReservationRambleSummary.fromJson(
@@ -71,6 +84,10 @@ Map<String, dynamic> _$ReservationToJson(
   'has_successful_payment': instance.hasSuccessfulPayment,
   'amount_paid': instance.amountPaid,
   'amount_due': instance.amountDue,
+  'gift_voucher_uses': instance.giftVoucherUses,
+  'amount_paid_by_card': instance.amountPaidByCard,
+  'amount_paid_by_gift_voucher': instance.amountPaidByGiftVoucher,
+  'amount_paid_by_offered_voucher': instance.amountPaidByOfferedVoucher,
   'ramble': instance.ramble,
 };
 
@@ -122,6 +139,30 @@ Map<String, dynamic> _$ReservationPaymentToJson(_ReservationPayment instance) =>
       'refunded_at': const DateSerializer().toJson(instance.refundedAt),
       'refund_amount': instance.refundAmount,
     };
+
+_ReservationGiftVoucherUse _$ReservationGiftVoucherUseFromJson(
+  Map<String, dynamic> json,
+) => _ReservationGiftVoucherUse(
+  (json['id'] as num).toInt(),
+  createdAt: DateTime.parse(json['created_at'] as String),
+  code: json['code'] as String,
+  kind: json['kind'] as String,
+  amount: (json['amount'] as num).toInt(),
+  recreditedAmount: (json['recredited_amount'] as num?)?.toInt() ?? 0,
+  netAmount: (json['net_amount'] as num).toInt(),
+);
+
+Map<String, dynamic> _$ReservationGiftVoucherUseToJson(
+  _ReservationGiftVoucherUse instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'created_at': instance.createdAt.toIso8601String(),
+  'code': instance.code,
+  'kind': instance.kind,
+  'amount': instance.amount,
+  'recredited_amount': instance.recreditedAmount,
+  'net_amount': instance.netAmount,
+};
 
 _ReservationRambleSummary _$ReservationRambleSummaryFromJson(
   Map<String, dynamic> json,

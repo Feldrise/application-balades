@@ -13,6 +13,7 @@ import 'package:balade/core/forms/form_large_field.dart';
 import 'package:balade/core/forms/form_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class GuideProfilePage extends ConsumerStatefulWidget {
   const GuideProfilePage({super.key});
@@ -140,6 +141,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
+                  const _OwedLink(),
                   GuideForm(key: _formKey, initialGuide: guide, selfEditMode: true, onSaved: () => ref.read(currentGuideProvider.notifier).load()),
                   if (permission?.canConfigureGuidePayments() == true)
                     FormLayout(
@@ -185,6 +187,36 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
             actions: [FilledButton(onPressed: () => _formKey.currentState?.save(), child: const Text('Enregistrer'))],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The way to what the guide is owed for the gift vouchers used on his balades.
+class _OwedLink extends StatelessWidget {
+  const _OwedLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final gutter = ManagementBreakpoints.gutter(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(gutter, gutter, gutter, 0),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ManagementPanel(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.card_giftcard, color: ManagementColors.green),
+                title: const Text('Bons cadeaux : ce qui m\'est dû'),
+                subtitle: const Text('Les bons utilisés sur vos balades et leurs reversements'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/admin/mon-profil/bons-cadeaux'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

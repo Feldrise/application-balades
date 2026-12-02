@@ -19,9 +19,12 @@ mixin _$Reservation {
 @JsonKey(name: 'contact_phone') String? get contactPhone; String get status;@JsonKey(name: 'confirmation_deadline')@DateSerializer() DateTime? get confirmationDeadline;@JsonKey(name: 'confirmation_date')@DateSerializer() DateTime? get confirmationDate;@JsonKey(name: 'cancellation_date')@DateSerializer() DateTime? get cancellationDate;@JsonKey(name: 'cancellation_reason') String? get cancellationReason; List<Participant> get participants;// Amount in cents, computed by the API from the participants' prices
 @JsonKey(name: 'estimated_amount') int get estimatedAmount;// A participant's tariff is unknown (migrated reservations): the estimated amount leaves it out
 @JsonKey(name: 'has_missing_prices') bool get hasMissingPrices; List<ReservationPayment> get payments;// After a removal or a cancellation, the booker is invited to contact the guide for a refund
-@JsonKey(name: 'has_successful_payment') bool get hasSuccessfulPayment;// Amount in cents paid and kept: the succeeded payments minus their refunds
+@JsonKey(name: 'has_successful_payment') bool get hasSuccessfulPayment;// Amount in cents paid and kept, by card and gift voucher: the succeeded payments minus their refunds, and the
+// uses of gift vouchers minus what was recredited
 @JsonKey(name: 'amount_paid') int get amountPaid;// Amount in cents left to pay: the estimated amount minus the amount paid
-@JsonKey(name: 'amount_due') int get amountDue; ReservationRambleSummary? get ramble;
+@JsonKey(name: 'amount_due') int get amountDue;// The amounts taken from gift vouchers to pay it
+@JsonKey(name: 'gift_voucher_uses') List<ReservationGiftVoucherUse> get giftVoucherUses;// The parts of the amount paid by card, by purchased gift vouchers and by offered vouchers, in cents
+@JsonKey(name: 'amount_paid_by_card') int get amountPaidByCard;@JsonKey(name: 'amount_paid_by_gift_voucher') int get amountPaidByGiftVoucher;@JsonKey(name: 'amount_paid_by_offered_voucher') int get amountPaidByOfferedVoucher; ReservationRambleSummary? get ramble;
 /// Create a copy of Reservation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,16 +37,16 @@ $ReservationCopyWith<Reservation> get copyWith => _$ReservationCopyWithImpl<Rese
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Reservation&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.rambleId, rambleId) || other.rambleId == rambleId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.contactEmail, contactEmail) || other.contactEmail == contactEmail)&&(identical(other.contactPhone, contactPhone) || other.contactPhone == contactPhone)&&(identical(other.status, status) || other.status == status)&&(identical(other.confirmationDeadline, confirmationDeadline) || other.confirmationDeadline == confirmationDeadline)&&(identical(other.confirmationDate, confirmationDate) || other.confirmationDate == confirmationDate)&&(identical(other.cancellationDate, cancellationDate) || other.cancellationDate == cancellationDate)&&(identical(other.cancellationReason, cancellationReason) || other.cancellationReason == cancellationReason)&&const DeepCollectionEquality().equals(other.participants, participants)&&(identical(other.estimatedAmount, estimatedAmount) || other.estimatedAmount == estimatedAmount)&&(identical(other.hasMissingPrices, hasMissingPrices) || other.hasMissingPrices == hasMissingPrices)&&const DeepCollectionEquality().equals(other.payments, payments)&&(identical(other.hasSuccessfulPayment, hasSuccessfulPayment) || other.hasSuccessfulPayment == hasSuccessfulPayment)&&(identical(other.amountPaid, amountPaid) || other.amountPaid == amountPaid)&&(identical(other.amountDue, amountDue) || other.amountDue == amountDue)&&(identical(other.ramble, ramble) || other.ramble == ramble));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Reservation&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.rambleId, rambleId) || other.rambleId == rambleId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.contactEmail, contactEmail) || other.contactEmail == contactEmail)&&(identical(other.contactPhone, contactPhone) || other.contactPhone == contactPhone)&&(identical(other.status, status) || other.status == status)&&(identical(other.confirmationDeadline, confirmationDeadline) || other.confirmationDeadline == confirmationDeadline)&&(identical(other.confirmationDate, confirmationDate) || other.confirmationDate == confirmationDate)&&(identical(other.cancellationDate, cancellationDate) || other.cancellationDate == cancellationDate)&&(identical(other.cancellationReason, cancellationReason) || other.cancellationReason == cancellationReason)&&const DeepCollectionEquality().equals(other.participants, participants)&&(identical(other.estimatedAmount, estimatedAmount) || other.estimatedAmount == estimatedAmount)&&(identical(other.hasMissingPrices, hasMissingPrices) || other.hasMissingPrices == hasMissingPrices)&&const DeepCollectionEquality().equals(other.payments, payments)&&(identical(other.hasSuccessfulPayment, hasSuccessfulPayment) || other.hasSuccessfulPayment == hasSuccessfulPayment)&&(identical(other.amountPaid, amountPaid) || other.amountPaid == amountPaid)&&(identical(other.amountDue, amountDue) || other.amountDue == amountDue)&&const DeepCollectionEquality().equals(other.giftVoucherUses, giftVoucherUses)&&(identical(other.amountPaidByCard, amountPaidByCard) || other.amountPaidByCard == amountPaidByCard)&&(identical(other.amountPaidByGiftVoucher, amountPaidByGiftVoucher) || other.amountPaidByGiftVoucher == amountPaidByGiftVoucher)&&(identical(other.amountPaidByOfferedVoucher, amountPaidByOfferedVoucher) || other.amountPaidByOfferedVoucher == amountPaidByOfferedVoucher)&&(identical(other.ramble, ramble) || other.ramble == ramble));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,createdAt,updatedAt,rambleId,userId,contactEmail,contactPhone,status,confirmationDeadline,confirmationDate,cancellationDate,cancellationReason,const DeepCollectionEquality().hash(participants),estimatedAmount,hasMissingPrices,const DeepCollectionEquality().hash(payments),hasSuccessfulPayment,amountPaid,amountDue,ramble]);
+int get hashCode => Object.hashAll([runtimeType,id,createdAt,updatedAt,rambleId,userId,contactEmail,contactPhone,status,confirmationDeadline,confirmationDate,cancellationDate,cancellationReason,const DeepCollectionEquality().hash(participants),estimatedAmount,hasMissingPrices,const DeepCollectionEquality().hash(payments),hasSuccessfulPayment,amountPaid,amountDue,const DeepCollectionEquality().hash(giftVoucherUses),amountPaidByCard,amountPaidByGiftVoucher,amountPaidByOfferedVoucher,ramble]);
 
 @override
 String toString() {
-  return 'Reservation(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, rambleId: $rambleId, userId: $userId, contactEmail: $contactEmail, contactPhone: $contactPhone, status: $status, confirmationDeadline: $confirmationDeadline, confirmationDate: $confirmationDate, cancellationDate: $cancellationDate, cancellationReason: $cancellationReason, participants: $participants, estimatedAmount: $estimatedAmount, hasMissingPrices: $hasMissingPrices, payments: $payments, hasSuccessfulPayment: $hasSuccessfulPayment, amountPaid: $amountPaid, amountDue: $amountDue, ramble: $ramble)';
+  return 'Reservation(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, rambleId: $rambleId, userId: $userId, contactEmail: $contactEmail, contactPhone: $contactPhone, status: $status, confirmationDeadline: $confirmationDeadline, confirmationDate: $confirmationDate, cancellationDate: $cancellationDate, cancellationReason: $cancellationReason, participants: $participants, estimatedAmount: $estimatedAmount, hasMissingPrices: $hasMissingPrices, payments: $payments, hasSuccessfulPayment: $hasSuccessfulPayment, amountPaid: $amountPaid, amountDue: $amountDue, giftVoucherUses: $giftVoucherUses, amountPaidByCard: $amountPaidByCard, amountPaidByGiftVoucher: $amountPaidByGiftVoucher, amountPaidByOfferedVoucher: $amountPaidByOfferedVoucher, ramble: $ramble)';
 }
 
 
@@ -54,7 +57,7 @@ abstract mixin class $ReservationCopyWith<$Res>  {
   factory $ReservationCopyWith(Reservation value, $Res Function(Reservation) _then) = _$ReservationCopyWithImpl;
 @useResult
 $Res call({
- int id,@JsonKey(name: 'created_at')@DateSerializer() DateTime createdAt,@JsonKey(name: 'updated_at')@DateSerializer() DateTime updatedAt,@JsonKey(name: 'ramble_id') int rambleId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'contact_email') String contactEmail,@JsonKey(name: 'contact_phone') String? contactPhone, String status,@JsonKey(name: 'confirmation_deadline')@DateSerializer() DateTime? confirmationDeadline,@JsonKey(name: 'confirmation_date')@DateSerializer() DateTime? confirmationDate,@JsonKey(name: 'cancellation_date')@DateSerializer() DateTime? cancellationDate,@JsonKey(name: 'cancellation_reason') String? cancellationReason, List<Participant> participants,@JsonKey(name: 'estimated_amount') int estimatedAmount,@JsonKey(name: 'has_missing_prices') bool hasMissingPrices, List<ReservationPayment> payments,@JsonKey(name: 'has_successful_payment') bool hasSuccessfulPayment,@JsonKey(name: 'amount_paid') int amountPaid,@JsonKey(name: 'amount_due') int amountDue, ReservationRambleSummary? ramble
+ int id,@JsonKey(name: 'created_at')@DateSerializer() DateTime createdAt,@JsonKey(name: 'updated_at')@DateSerializer() DateTime updatedAt,@JsonKey(name: 'ramble_id') int rambleId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'contact_email') String contactEmail,@JsonKey(name: 'contact_phone') String? contactPhone, String status,@JsonKey(name: 'confirmation_deadline')@DateSerializer() DateTime? confirmationDeadline,@JsonKey(name: 'confirmation_date')@DateSerializer() DateTime? confirmationDate,@JsonKey(name: 'cancellation_date')@DateSerializer() DateTime? cancellationDate,@JsonKey(name: 'cancellation_reason') String? cancellationReason, List<Participant> participants,@JsonKey(name: 'estimated_amount') int estimatedAmount,@JsonKey(name: 'has_missing_prices') bool hasMissingPrices, List<ReservationPayment> payments,@JsonKey(name: 'has_successful_payment') bool hasSuccessfulPayment,@JsonKey(name: 'amount_paid') int amountPaid,@JsonKey(name: 'amount_due') int amountDue,@JsonKey(name: 'gift_voucher_uses') List<ReservationGiftVoucherUse> giftVoucherUses,@JsonKey(name: 'amount_paid_by_card') int amountPaidByCard,@JsonKey(name: 'amount_paid_by_gift_voucher') int amountPaidByGiftVoucher,@JsonKey(name: 'amount_paid_by_offered_voucher') int amountPaidByOfferedVoucher, ReservationRambleSummary? ramble
 });
 
 
@@ -71,7 +74,7 @@ class _$ReservationCopyWithImpl<$Res>
 
 /// Create a copy of Reservation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? rambleId = null,Object? userId = null,Object? contactEmail = null,Object? contactPhone = freezed,Object? status = null,Object? confirmationDeadline = freezed,Object? confirmationDate = freezed,Object? cancellationDate = freezed,Object? cancellationReason = freezed,Object? participants = null,Object? estimatedAmount = null,Object? hasMissingPrices = null,Object? payments = null,Object? hasSuccessfulPayment = null,Object? amountPaid = null,Object? amountDue = null,Object? ramble = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? rambleId = null,Object? userId = null,Object? contactEmail = null,Object? contactPhone = freezed,Object? status = null,Object? confirmationDeadline = freezed,Object? confirmationDate = freezed,Object? cancellationDate = freezed,Object? cancellationReason = freezed,Object? participants = null,Object? estimatedAmount = null,Object? hasMissingPrices = null,Object? payments = null,Object? hasSuccessfulPayment = null,Object? amountPaid = null,Object? amountDue = null,Object? giftVoucherUses = null,Object? amountPaidByCard = null,Object? amountPaidByGiftVoucher = null,Object? amountPaidByOfferedVoucher = null,Object? ramble = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -92,6 +95,10 @@ as bool,payments: null == payments ? _self.payments : payments // ignore: cast_n
 as List<ReservationPayment>,hasSuccessfulPayment: null == hasSuccessfulPayment ? _self.hasSuccessfulPayment : hasSuccessfulPayment // ignore: cast_nullable_to_non_nullable
 as bool,amountPaid: null == amountPaid ? _self.amountPaid : amountPaid // ignore: cast_nullable_to_non_nullable
 as int,amountDue: null == amountDue ? _self.amountDue : amountDue // ignore: cast_nullable_to_non_nullable
+as int,giftVoucherUses: null == giftVoucherUses ? _self.giftVoucherUses : giftVoucherUses // ignore: cast_nullable_to_non_nullable
+as List<ReservationGiftVoucherUse>,amountPaidByCard: null == amountPaidByCard ? _self.amountPaidByCard : amountPaidByCard // ignore: cast_nullable_to_non_nullable
+as int,amountPaidByGiftVoucher: null == amountPaidByGiftVoucher ? _self.amountPaidByGiftVoucher : amountPaidByGiftVoucher // ignore: cast_nullable_to_non_nullable
+as int,amountPaidByOfferedVoucher: null == amountPaidByOfferedVoucher ? _self.amountPaidByOfferedVoucher : amountPaidByOfferedVoucher // ignore: cast_nullable_to_non_nullable
 as int,ramble: freezed == ramble ? _self.ramble : ramble // ignore: cast_nullable_to_non_nullable
 as ReservationRambleSummary?,
   ));
@@ -190,10 +197,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt, @JsonKey(name: 'updated_at')@DateSerializer()  DateTime updatedAt, @JsonKey(name: 'ramble_id')  int rambleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'contact_email')  String contactEmail, @JsonKey(name: 'contact_phone')  String? contactPhone,  String status, @JsonKey(name: 'confirmation_deadline')@DateSerializer()  DateTime? confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer()  DateTime? confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer()  DateTime? cancellationDate, @JsonKey(name: 'cancellation_reason')  String? cancellationReason,  List<Participant> participants, @JsonKey(name: 'estimated_amount')  int estimatedAmount, @JsonKey(name: 'has_missing_prices')  bool hasMissingPrices,  List<ReservationPayment> payments, @JsonKey(name: 'has_successful_payment')  bool hasSuccessfulPayment, @JsonKey(name: 'amount_paid')  int amountPaid, @JsonKey(name: 'amount_due')  int amountDue,  ReservationRambleSummary? ramble)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt, @JsonKey(name: 'updated_at')@DateSerializer()  DateTime updatedAt, @JsonKey(name: 'ramble_id')  int rambleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'contact_email')  String contactEmail, @JsonKey(name: 'contact_phone')  String? contactPhone,  String status, @JsonKey(name: 'confirmation_deadline')@DateSerializer()  DateTime? confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer()  DateTime? confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer()  DateTime? cancellationDate, @JsonKey(name: 'cancellation_reason')  String? cancellationReason,  List<Participant> participants, @JsonKey(name: 'estimated_amount')  int estimatedAmount, @JsonKey(name: 'has_missing_prices')  bool hasMissingPrices,  List<ReservationPayment> payments, @JsonKey(name: 'has_successful_payment')  bool hasSuccessfulPayment, @JsonKey(name: 'amount_paid')  int amountPaid, @JsonKey(name: 'amount_due')  int amountDue, @JsonKey(name: 'gift_voucher_uses')  List<ReservationGiftVoucherUse> giftVoucherUses, @JsonKey(name: 'amount_paid_by_card')  int amountPaidByCard, @JsonKey(name: 'amount_paid_by_gift_voucher')  int amountPaidByGiftVoucher, @JsonKey(name: 'amount_paid_by_offered_voucher')  int amountPaidByOfferedVoucher,  ReservationRambleSummary? ramble)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Reservation() when $default != null:
-return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.userId,_that.contactEmail,_that.contactPhone,_that.status,_that.confirmationDeadline,_that.confirmationDate,_that.cancellationDate,_that.cancellationReason,_that.participants,_that.estimatedAmount,_that.hasMissingPrices,_that.payments,_that.hasSuccessfulPayment,_that.amountPaid,_that.amountDue,_that.ramble);case _:
+return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.userId,_that.contactEmail,_that.contactPhone,_that.status,_that.confirmationDeadline,_that.confirmationDate,_that.cancellationDate,_that.cancellationReason,_that.participants,_that.estimatedAmount,_that.hasMissingPrices,_that.payments,_that.hasSuccessfulPayment,_that.amountPaid,_that.amountDue,_that.giftVoucherUses,_that.amountPaidByCard,_that.amountPaidByGiftVoucher,_that.amountPaidByOfferedVoucher,_that.ramble);case _:
   return orElse();
 
 }
@@ -211,10 +218,10 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.us
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt, @JsonKey(name: 'updated_at')@DateSerializer()  DateTime updatedAt, @JsonKey(name: 'ramble_id')  int rambleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'contact_email')  String contactEmail, @JsonKey(name: 'contact_phone')  String? contactPhone,  String status, @JsonKey(name: 'confirmation_deadline')@DateSerializer()  DateTime? confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer()  DateTime? confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer()  DateTime? cancellationDate, @JsonKey(name: 'cancellation_reason')  String? cancellationReason,  List<Participant> participants, @JsonKey(name: 'estimated_amount')  int estimatedAmount, @JsonKey(name: 'has_missing_prices')  bool hasMissingPrices,  List<ReservationPayment> payments, @JsonKey(name: 'has_successful_payment')  bool hasSuccessfulPayment, @JsonKey(name: 'amount_paid')  int amountPaid, @JsonKey(name: 'amount_due')  int amountDue,  ReservationRambleSummary? ramble)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt, @JsonKey(name: 'updated_at')@DateSerializer()  DateTime updatedAt, @JsonKey(name: 'ramble_id')  int rambleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'contact_email')  String contactEmail, @JsonKey(name: 'contact_phone')  String? contactPhone,  String status, @JsonKey(name: 'confirmation_deadline')@DateSerializer()  DateTime? confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer()  DateTime? confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer()  DateTime? cancellationDate, @JsonKey(name: 'cancellation_reason')  String? cancellationReason,  List<Participant> participants, @JsonKey(name: 'estimated_amount')  int estimatedAmount, @JsonKey(name: 'has_missing_prices')  bool hasMissingPrices,  List<ReservationPayment> payments, @JsonKey(name: 'has_successful_payment')  bool hasSuccessfulPayment, @JsonKey(name: 'amount_paid')  int amountPaid, @JsonKey(name: 'amount_due')  int amountDue, @JsonKey(name: 'gift_voucher_uses')  List<ReservationGiftVoucherUse> giftVoucherUses, @JsonKey(name: 'amount_paid_by_card')  int amountPaidByCard, @JsonKey(name: 'amount_paid_by_gift_voucher')  int amountPaidByGiftVoucher, @JsonKey(name: 'amount_paid_by_offered_voucher')  int amountPaidByOfferedVoucher,  ReservationRambleSummary? ramble)  $default,) {final _that = this;
 switch (_that) {
 case _Reservation():
-return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.userId,_that.contactEmail,_that.contactPhone,_that.status,_that.confirmationDeadline,_that.confirmationDate,_that.cancellationDate,_that.cancellationReason,_that.participants,_that.estimatedAmount,_that.hasMissingPrices,_that.payments,_that.hasSuccessfulPayment,_that.amountPaid,_that.amountDue,_that.ramble);case _:
+return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.userId,_that.contactEmail,_that.contactPhone,_that.status,_that.confirmationDeadline,_that.confirmationDate,_that.cancellationDate,_that.cancellationReason,_that.participants,_that.estimatedAmount,_that.hasMissingPrices,_that.payments,_that.hasSuccessfulPayment,_that.amountPaid,_that.amountDue,_that.giftVoucherUses,_that.amountPaidByCard,_that.amountPaidByGiftVoucher,_that.amountPaidByOfferedVoucher,_that.ramble);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -231,10 +238,10 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.us
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt, @JsonKey(name: 'updated_at')@DateSerializer()  DateTime updatedAt, @JsonKey(name: 'ramble_id')  int rambleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'contact_email')  String contactEmail, @JsonKey(name: 'contact_phone')  String? contactPhone,  String status, @JsonKey(name: 'confirmation_deadline')@DateSerializer()  DateTime? confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer()  DateTime? confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer()  DateTime? cancellationDate, @JsonKey(name: 'cancellation_reason')  String? cancellationReason,  List<Participant> participants, @JsonKey(name: 'estimated_amount')  int estimatedAmount, @JsonKey(name: 'has_missing_prices')  bool hasMissingPrices,  List<ReservationPayment> payments, @JsonKey(name: 'has_successful_payment')  bool hasSuccessfulPayment, @JsonKey(name: 'amount_paid')  int amountPaid, @JsonKey(name: 'amount_due')  int amountDue,  ReservationRambleSummary? ramble)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt, @JsonKey(name: 'updated_at')@DateSerializer()  DateTime updatedAt, @JsonKey(name: 'ramble_id')  int rambleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'contact_email')  String contactEmail, @JsonKey(name: 'contact_phone')  String? contactPhone,  String status, @JsonKey(name: 'confirmation_deadline')@DateSerializer()  DateTime? confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer()  DateTime? confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer()  DateTime? cancellationDate, @JsonKey(name: 'cancellation_reason')  String? cancellationReason,  List<Participant> participants, @JsonKey(name: 'estimated_amount')  int estimatedAmount, @JsonKey(name: 'has_missing_prices')  bool hasMissingPrices,  List<ReservationPayment> payments, @JsonKey(name: 'has_successful_payment')  bool hasSuccessfulPayment, @JsonKey(name: 'amount_paid')  int amountPaid, @JsonKey(name: 'amount_due')  int amountDue, @JsonKey(name: 'gift_voucher_uses')  List<ReservationGiftVoucherUse> giftVoucherUses, @JsonKey(name: 'amount_paid_by_card')  int amountPaidByCard, @JsonKey(name: 'amount_paid_by_gift_voucher')  int amountPaidByGiftVoucher, @JsonKey(name: 'amount_paid_by_offered_voucher')  int amountPaidByOfferedVoucher,  ReservationRambleSummary? ramble)?  $default,) {final _that = this;
 switch (_that) {
 case _Reservation() when $default != null:
-return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.userId,_that.contactEmail,_that.contactPhone,_that.status,_that.confirmationDeadline,_that.confirmationDate,_that.cancellationDate,_that.cancellationReason,_that.participants,_that.estimatedAmount,_that.hasMissingPrices,_that.payments,_that.hasSuccessfulPayment,_that.amountPaid,_that.amountDue,_that.ramble);case _:
+return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.userId,_that.contactEmail,_that.contactPhone,_that.status,_that.confirmationDeadline,_that.confirmationDate,_that.cancellationDate,_that.cancellationReason,_that.participants,_that.estimatedAmount,_that.hasMissingPrices,_that.payments,_that.hasSuccessfulPayment,_that.amountPaid,_that.amountDue,_that.giftVoucherUses,_that.amountPaidByCard,_that.amountPaidByGiftVoucher,_that.amountPaidByOfferedVoucher,_that.ramble);case _:
   return null;
 
 }
@@ -246,7 +253,7 @@ return $default(_that.id,_that.createdAt,_that.updatedAt,_that.rambleId,_that.us
 @JsonSerializable()
 
 class _Reservation implements Reservation {
-  const _Reservation(this.id, {@JsonKey(name: 'created_at')@DateSerializer() required this.createdAt, @JsonKey(name: 'updated_at')@DateSerializer() required this.updatedAt, @JsonKey(name: 'ramble_id') required this.rambleId, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'contact_email') required this.contactEmail, @JsonKey(name: 'contact_phone') this.contactPhone, required this.status, @JsonKey(name: 'confirmation_deadline')@DateSerializer() this.confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer() this.confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer() this.cancellationDate, @JsonKey(name: 'cancellation_reason') this.cancellationReason, final  List<Participant> participants = const <Participant>[], @JsonKey(name: 'estimated_amount') this.estimatedAmount = 0, @JsonKey(name: 'has_missing_prices') this.hasMissingPrices = false, final  List<ReservationPayment> payments = const <ReservationPayment>[], @JsonKey(name: 'has_successful_payment') this.hasSuccessfulPayment = false, @JsonKey(name: 'amount_paid') this.amountPaid = 0, @JsonKey(name: 'amount_due') this.amountDue = 0, this.ramble}): _participants = participants,_payments = payments;
+  const _Reservation(this.id, {@JsonKey(name: 'created_at')@DateSerializer() required this.createdAt, @JsonKey(name: 'updated_at')@DateSerializer() required this.updatedAt, @JsonKey(name: 'ramble_id') required this.rambleId, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'contact_email') required this.contactEmail, @JsonKey(name: 'contact_phone') this.contactPhone, required this.status, @JsonKey(name: 'confirmation_deadline')@DateSerializer() this.confirmationDeadline, @JsonKey(name: 'confirmation_date')@DateSerializer() this.confirmationDate, @JsonKey(name: 'cancellation_date')@DateSerializer() this.cancellationDate, @JsonKey(name: 'cancellation_reason') this.cancellationReason, final  List<Participant> participants = const <Participant>[], @JsonKey(name: 'estimated_amount') this.estimatedAmount = 0, @JsonKey(name: 'has_missing_prices') this.hasMissingPrices = false, final  List<ReservationPayment> payments = const <ReservationPayment>[], @JsonKey(name: 'has_successful_payment') this.hasSuccessfulPayment = false, @JsonKey(name: 'amount_paid') this.amountPaid = 0, @JsonKey(name: 'amount_due') this.amountDue = 0, @JsonKey(name: 'gift_voucher_uses') final  List<ReservationGiftVoucherUse> giftVoucherUses = const <ReservationGiftVoucherUse>[], @JsonKey(name: 'amount_paid_by_card') this.amountPaidByCard = 0, @JsonKey(name: 'amount_paid_by_gift_voucher') this.amountPaidByGiftVoucher = 0, @JsonKey(name: 'amount_paid_by_offered_voucher') this.amountPaidByOfferedVoucher = 0, this.ramble}): _participants = participants,_payments = payments,_giftVoucherUses = giftVoucherUses;
   factory _Reservation.fromJson(Map<String, dynamic> json) => _$ReservationFromJson(json);
 
 @override final  int id;
@@ -282,10 +289,24 @@ class _Reservation implements Reservation {
 
 // After a removal or a cancellation, the booker is invited to contact the guide for a refund
 @override@JsonKey(name: 'has_successful_payment') final  bool hasSuccessfulPayment;
-// Amount in cents paid and kept: the succeeded payments minus their refunds
+// Amount in cents paid and kept, by card and gift voucher: the succeeded payments minus their refunds, and the
+// uses of gift vouchers minus what was recredited
 @override@JsonKey(name: 'amount_paid') final  int amountPaid;
 // Amount in cents left to pay: the estimated amount minus the amount paid
 @override@JsonKey(name: 'amount_due') final  int amountDue;
+// The amounts taken from gift vouchers to pay it
+ final  List<ReservationGiftVoucherUse> _giftVoucherUses;
+// The amounts taken from gift vouchers to pay it
+@override@JsonKey(name: 'gift_voucher_uses') List<ReservationGiftVoucherUse> get giftVoucherUses {
+  if (_giftVoucherUses is EqualUnmodifiableListView) return _giftVoucherUses;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_giftVoucherUses);
+}
+
+// The parts of the amount paid by card, by purchased gift vouchers and by offered vouchers, in cents
+@override@JsonKey(name: 'amount_paid_by_card') final  int amountPaidByCard;
+@override@JsonKey(name: 'amount_paid_by_gift_voucher') final  int amountPaidByGiftVoucher;
+@override@JsonKey(name: 'amount_paid_by_offered_voucher') final  int amountPaidByOfferedVoucher;
 @override final  ReservationRambleSummary? ramble;
 
 /// Create a copy of Reservation
@@ -301,16 +322,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Reservation&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.rambleId, rambleId) || other.rambleId == rambleId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.contactEmail, contactEmail) || other.contactEmail == contactEmail)&&(identical(other.contactPhone, contactPhone) || other.contactPhone == contactPhone)&&(identical(other.status, status) || other.status == status)&&(identical(other.confirmationDeadline, confirmationDeadline) || other.confirmationDeadline == confirmationDeadline)&&(identical(other.confirmationDate, confirmationDate) || other.confirmationDate == confirmationDate)&&(identical(other.cancellationDate, cancellationDate) || other.cancellationDate == cancellationDate)&&(identical(other.cancellationReason, cancellationReason) || other.cancellationReason == cancellationReason)&&const DeepCollectionEquality().equals(other._participants, _participants)&&(identical(other.estimatedAmount, estimatedAmount) || other.estimatedAmount == estimatedAmount)&&(identical(other.hasMissingPrices, hasMissingPrices) || other.hasMissingPrices == hasMissingPrices)&&const DeepCollectionEquality().equals(other._payments, _payments)&&(identical(other.hasSuccessfulPayment, hasSuccessfulPayment) || other.hasSuccessfulPayment == hasSuccessfulPayment)&&(identical(other.amountPaid, amountPaid) || other.amountPaid == amountPaid)&&(identical(other.amountDue, amountDue) || other.amountDue == amountDue)&&(identical(other.ramble, ramble) || other.ramble == ramble));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Reservation&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.rambleId, rambleId) || other.rambleId == rambleId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.contactEmail, contactEmail) || other.contactEmail == contactEmail)&&(identical(other.contactPhone, contactPhone) || other.contactPhone == contactPhone)&&(identical(other.status, status) || other.status == status)&&(identical(other.confirmationDeadline, confirmationDeadline) || other.confirmationDeadline == confirmationDeadline)&&(identical(other.confirmationDate, confirmationDate) || other.confirmationDate == confirmationDate)&&(identical(other.cancellationDate, cancellationDate) || other.cancellationDate == cancellationDate)&&(identical(other.cancellationReason, cancellationReason) || other.cancellationReason == cancellationReason)&&const DeepCollectionEquality().equals(other._participants, _participants)&&(identical(other.estimatedAmount, estimatedAmount) || other.estimatedAmount == estimatedAmount)&&(identical(other.hasMissingPrices, hasMissingPrices) || other.hasMissingPrices == hasMissingPrices)&&const DeepCollectionEquality().equals(other._payments, _payments)&&(identical(other.hasSuccessfulPayment, hasSuccessfulPayment) || other.hasSuccessfulPayment == hasSuccessfulPayment)&&(identical(other.amountPaid, amountPaid) || other.amountPaid == amountPaid)&&(identical(other.amountDue, amountDue) || other.amountDue == amountDue)&&const DeepCollectionEquality().equals(other._giftVoucherUses, _giftVoucherUses)&&(identical(other.amountPaidByCard, amountPaidByCard) || other.amountPaidByCard == amountPaidByCard)&&(identical(other.amountPaidByGiftVoucher, amountPaidByGiftVoucher) || other.amountPaidByGiftVoucher == amountPaidByGiftVoucher)&&(identical(other.amountPaidByOfferedVoucher, amountPaidByOfferedVoucher) || other.amountPaidByOfferedVoucher == amountPaidByOfferedVoucher)&&(identical(other.ramble, ramble) || other.ramble == ramble));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,createdAt,updatedAt,rambleId,userId,contactEmail,contactPhone,status,confirmationDeadline,confirmationDate,cancellationDate,cancellationReason,const DeepCollectionEquality().hash(_participants),estimatedAmount,hasMissingPrices,const DeepCollectionEquality().hash(_payments),hasSuccessfulPayment,amountPaid,amountDue,ramble]);
+int get hashCode => Object.hashAll([runtimeType,id,createdAt,updatedAt,rambleId,userId,contactEmail,contactPhone,status,confirmationDeadline,confirmationDate,cancellationDate,cancellationReason,const DeepCollectionEquality().hash(_participants),estimatedAmount,hasMissingPrices,const DeepCollectionEquality().hash(_payments),hasSuccessfulPayment,amountPaid,amountDue,const DeepCollectionEquality().hash(_giftVoucherUses),amountPaidByCard,amountPaidByGiftVoucher,amountPaidByOfferedVoucher,ramble]);
 
 @override
 String toString() {
-  return 'Reservation(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, rambleId: $rambleId, userId: $userId, contactEmail: $contactEmail, contactPhone: $contactPhone, status: $status, confirmationDeadline: $confirmationDeadline, confirmationDate: $confirmationDate, cancellationDate: $cancellationDate, cancellationReason: $cancellationReason, participants: $participants, estimatedAmount: $estimatedAmount, hasMissingPrices: $hasMissingPrices, payments: $payments, hasSuccessfulPayment: $hasSuccessfulPayment, amountPaid: $amountPaid, amountDue: $amountDue, ramble: $ramble)';
+  return 'Reservation(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, rambleId: $rambleId, userId: $userId, contactEmail: $contactEmail, contactPhone: $contactPhone, status: $status, confirmationDeadline: $confirmationDeadline, confirmationDate: $confirmationDate, cancellationDate: $cancellationDate, cancellationReason: $cancellationReason, participants: $participants, estimatedAmount: $estimatedAmount, hasMissingPrices: $hasMissingPrices, payments: $payments, hasSuccessfulPayment: $hasSuccessfulPayment, amountPaid: $amountPaid, amountDue: $amountDue, giftVoucherUses: $giftVoucherUses, amountPaidByCard: $amountPaidByCard, amountPaidByGiftVoucher: $amountPaidByGiftVoucher, amountPaidByOfferedVoucher: $amountPaidByOfferedVoucher, ramble: $ramble)';
 }
 
 
@@ -321,7 +342,7 @@ abstract mixin class _$ReservationCopyWith<$Res> implements $ReservationCopyWith
   factory _$ReservationCopyWith(_Reservation value, $Res Function(_Reservation) _then) = __$ReservationCopyWithImpl;
 @override @useResult
 $Res call({
- int id,@JsonKey(name: 'created_at')@DateSerializer() DateTime createdAt,@JsonKey(name: 'updated_at')@DateSerializer() DateTime updatedAt,@JsonKey(name: 'ramble_id') int rambleId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'contact_email') String contactEmail,@JsonKey(name: 'contact_phone') String? contactPhone, String status,@JsonKey(name: 'confirmation_deadline')@DateSerializer() DateTime? confirmationDeadline,@JsonKey(name: 'confirmation_date')@DateSerializer() DateTime? confirmationDate,@JsonKey(name: 'cancellation_date')@DateSerializer() DateTime? cancellationDate,@JsonKey(name: 'cancellation_reason') String? cancellationReason, List<Participant> participants,@JsonKey(name: 'estimated_amount') int estimatedAmount,@JsonKey(name: 'has_missing_prices') bool hasMissingPrices, List<ReservationPayment> payments,@JsonKey(name: 'has_successful_payment') bool hasSuccessfulPayment,@JsonKey(name: 'amount_paid') int amountPaid,@JsonKey(name: 'amount_due') int amountDue, ReservationRambleSummary? ramble
+ int id,@JsonKey(name: 'created_at')@DateSerializer() DateTime createdAt,@JsonKey(name: 'updated_at')@DateSerializer() DateTime updatedAt,@JsonKey(name: 'ramble_id') int rambleId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'contact_email') String contactEmail,@JsonKey(name: 'contact_phone') String? contactPhone, String status,@JsonKey(name: 'confirmation_deadline')@DateSerializer() DateTime? confirmationDeadline,@JsonKey(name: 'confirmation_date')@DateSerializer() DateTime? confirmationDate,@JsonKey(name: 'cancellation_date')@DateSerializer() DateTime? cancellationDate,@JsonKey(name: 'cancellation_reason') String? cancellationReason, List<Participant> participants,@JsonKey(name: 'estimated_amount') int estimatedAmount,@JsonKey(name: 'has_missing_prices') bool hasMissingPrices, List<ReservationPayment> payments,@JsonKey(name: 'has_successful_payment') bool hasSuccessfulPayment,@JsonKey(name: 'amount_paid') int amountPaid,@JsonKey(name: 'amount_due') int amountDue,@JsonKey(name: 'gift_voucher_uses') List<ReservationGiftVoucherUse> giftVoucherUses,@JsonKey(name: 'amount_paid_by_card') int amountPaidByCard,@JsonKey(name: 'amount_paid_by_gift_voucher') int amountPaidByGiftVoucher,@JsonKey(name: 'amount_paid_by_offered_voucher') int amountPaidByOfferedVoucher, ReservationRambleSummary? ramble
 });
 
 
@@ -338,7 +359,7 @@ class __$ReservationCopyWithImpl<$Res>
 
 /// Create a copy of Reservation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? rambleId = null,Object? userId = null,Object? contactEmail = null,Object? contactPhone = freezed,Object? status = null,Object? confirmationDeadline = freezed,Object? confirmationDate = freezed,Object? cancellationDate = freezed,Object? cancellationReason = freezed,Object? participants = null,Object? estimatedAmount = null,Object? hasMissingPrices = null,Object? payments = null,Object? hasSuccessfulPayment = null,Object? amountPaid = null,Object? amountDue = null,Object? ramble = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? createdAt = null,Object? updatedAt = null,Object? rambleId = null,Object? userId = null,Object? contactEmail = null,Object? contactPhone = freezed,Object? status = null,Object? confirmationDeadline = freezed,Object? confirmationDate = freezed,Object? cancellationDate = freezed,Object? cancellationReason = freezed,Object? participants = null,Object? estimatedAmount = null,Object? hasMissingPrices = null,Object? payments = null,Object? hasSuccessfulPayment = null,Object? amountPaid = null,Object? amountDue = null,Object? giftVoucherUses = null,Object? amountPaidByCard = null,Object? amountPaidByGiftVoucher = null,Object? amountPaidByOfferedVoucher = null,Object? ramble = freezed,}) {
   return _then(_Reservation(
 null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -359,6 +380,10 @@ as bool,payments: null == payments ? _self._payments : payments // ignore: cast_
 as List<ReservationPayment>,hasSuccessfulPayment: null == hasSuccessfulPayment ? _self.hasSuccessfulPayment : hasSuccessfulPayment // ignore: cast_nullable_to_non_nullable
 as bool,amountPaid: null == amountPaid ? _self.amountPaid : amountPaid // ignore: cast_nullable_to_non_nullable
 as int,amountDue: null == amountDue ? _self.amountDue : amountDue // ignore: cast_nullable_to_non_nullable
+as int,giftVoucherUses: null == giftVoucherUses ? _self._giftVoucherUses : giftVoucherUses // ignore: cast_nullable_to_non_nullable
+as List<ReservationGiftVoucherUse>,amountPaidByCard: null == amountPaidByCard ? _self.amountPaidByCard : amountPaidByCard // ignore: cast_nullable_to_non_nullable
+as int,amountPaidByGiftVoucher: null == amountPaidByGiftVoucher ? _self.amountPaidByGiftVoucher : amountPaidByGiftVoucher // ignore: cast_nullable_to_non_nullable
+as int,amountPaidByOfferedVoucher: null == amountPaidByOfferedVoucher ? _self.amountPaidByOfferedVoucher : amountPaidByOfferedVoucher // ignore: cast_nullable_to_non_nullable
 as int,ramble: freezed == ramble ? _self.ramble : ramble // ignore: cast_nullable_to_non_nullable
 as ReservationRambleSummary?,
   ));
@@ -949,6 +974,293 @@ as String,paidAt: freezed == paidAt ? _self.paidAt : paidAt // ignore: cast_null
 as DateTime?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,refundAmount: freezed == refundAmount ? _self.refundAmount : refundAmount // ignore: cast_nullable_to_non_nullable
 as int?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ReservationGiftVoucherUse {
+
+ int get id;@JsonKey(name: 'created_at')@DateSerializer() DateTime get createdAt;// Code of the voucher, hidden but its last 4 characters: ****-****-****-PQRS
+ String get code;// purchased (bon cadeau) or offered (bon offert)
+ String get kind;// Amounts in cents: taken from the voucher, given back to it since, and kept
+ int get amount;@JsonKey(name: 'recredited_amount') int get recreditedAmount;@JsonKey(name: 'net_amount') int get netAmount;
+/// Create a copy of ReservationGiftVoucherUse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ReservationGiftVoucherUseCopyWith<ReservationGiftVoucherUse> get copyWith => _$ReservationGiftVoucherUseCopyWithImpl<ReservationGiftVoucherUse>(this as ReservationGiftVoucherUse, _$identity);
+
+  /// Serializes this ReservationGiftVoucherUse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReservationGiftVoucherUse&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.code, code) || other.code == code)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.recreditedAmount, recreditedAmount) || other.recreditedAmount == recreditedAmount)&&(identical(other.netAmount, netAmount) || other.netAmount == netAmount));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,createdAt,code,kind,amount,recreditedAmount,netAmount);
+
+@override
+String toString() {
+  return 'ReservationGiftVoucherUse(id: $id, createdAt: $createdAt, code: $code, kind: $kind, amount: $amount, recreditedAmount: $recreditedAmount, netAmount: $netAmount)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ReservationGiftVoucherUseCopyWith<$Res>  {
+  factory $ReservationGiftVoucherUseCopyWith(ReservationGiftVoucherUse value, $Res Function(ReservationGiftVoucherUse) _then) = _$ReservationGiftVoucherUseCopyWithImpl;
+@useResult
+$Res call({
+ int id,@JsonKey(name: 'created_at')@DateSerializer() DateTime createdAt, String code, String kind, int amount,@JsonKey(name: 'recredited_amount') int recreditedAmount,@JsonKey(name: 'net_amount') int netAmount
+});
+
+
+
+
+}
+/// @nodoc
+class _$ReservationGiftVoucherUseCopyWithImpl<$Res>
+    implements $ReservationGiftVoucherUseCopyWith<$Res> {
+  _$ReservationGiftVoucherUseCopyWithImpl(this._self, this._then);
+
+  final ReservationGiftVoucherUse _self;
+  final $Res Function(ReservationGiftVoucherUse) _then;
+
+/// Create a copy of ReservationGiftVoucherUse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? createdAt = null,Object? code = null,Object? kind = null,Object? amount = null,Object? recreditedAmount = null,Object? netAmount = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as int,recreditedAmount: null == recreditedAmount ? _self.recreditedAmount : recreditedAmount // ignore: cast_nullable_to_non_nullable
+as int,netAmount: null == netAmount ? _self.netAmount : netAmount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ReservationGiftVoucherUse].
+extension ReservationGiftVoucherUsePatterns on ReservationGiftVoucherUse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ReservationGiftVoucherUse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ReservationGiftVoucherUse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ReservationGiftVoucherUse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ReservationGiftVoucherUse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ReservationGiftVoucherUse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ReservationGiftVoucherUse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt,  String code,  String kind,  int amount, @JsonKey(name: 'recredited_amount')  int recreditedAmount, @JsonKey(name: 'net_amount')  int netAmount)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ReservationGiftVoucherUse() when $default != null:
+return $default(_that.id,_that.createdAt,_that.code,_that.kind,_that.amount,_that.recreditedAmount,_that.netAmount);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt,  String code,  String kind,  int amount, @JsonKey(name: 'recredited_amount')  int recreditedAmount, @JsonKey(name: 'net_amount')  int netAmount)  $default,) {final _that = this;
+switch (_that) {
+case _ReservationGiftVoucherUse():
+return $default(_that.id,_that.createdAt,_that.code,_that.kind,_that.amount,_that.recreditedAmount,_that.netAmount);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id, @JsonKey(name: 'created_at')@DateSerializer()  DateTime createdAt,  String code,  String kind,  int amount, @JsonKey(name: 'recredited_amount')  int recreditedAmount, @JsonKey(name: 'net_amount')  int netAmount)?  $default,) {final _that = this;
+switch (_that) {
+case _ReservationGiftVoucherUse() when $default != null:
+return $default(_that.id,_that.createdAt,_that.code,_that.kind,_that.amount,_that.recreditedAmount,_that.netAmount);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ReservationGiftVoucherUse implements ReservationGiftVoucherUse {
+  const _ReservationGiftVoucherUse(this.id, {@JsonKey(name: 'created_at')@DateSerializer() required this.createdAt, required this.code, required this.kind, required this.amount, @JsonKey(name: 'recredited_amount') this.recreditedAmount = 0, @JsonKey(name: 'net_amount') required this.netAmount});
+  factory _ReservationGiftVoucherUse.fromJson(Map<String, dynamic> json) => _$ReservationGiftVoucherUseFromJson(json);
+
+@override final  int id;
+@override@JsonKey(name: 'created_at')@DateSerializer() final  DateTime createdAt;
+// Code of the voucher, hidden but its last 4 characters: ****-****-****-PQRS
+@override final  String code;
+// purchased (bon cadeau) or offered (bon offert)
+@override final  String kind;
+// Amounts in cents: taken from the voucher, given back to it since, and kept
+@override final  int amount;
+@override@JsonKey(name: 'recredited_amount') final  int recreditedAmount;
+@override@JsonKey(name: 'net_amount') final  int netAmount;
+
+/// Create a copy of ReservationGiftVoucherUse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ReservationGiftVoucherUseCopyWith<_ReservationGiftVoucherUse> get copyWith => __$ReservationGiftVoucherUseCopyWithImpl<_ReservationGiftVoucherUse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ReservationGiftVoucherUseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReservationGiftVoucherUse&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.code, code) || other.code == code)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.recreditedAmount, recreditedAmount) || other.recreditedAmount == recreditedAmount)&&(identical(other.netAmount, netAmount) || other.netAmount == netAmount));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,createdAt,code,kind,amount,recreditedAmount,netAmount);
+
+@override
+String toString() {
+  return 'ReservationGiftVoucherUse(id: $id, createdAt: $createdAt, code: $code, kind: $kind, amount: $amount, recreditedAmount: $recreditedAmount, netAmount: $netAmount)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ReservationGiftVoucherUseCopyWith<$Res> implements $ReservationGiftVoucherUseCopyWith<$Res> {
+  factory _$ReservationGiftVoucherUseCopyWith(_ReservationGiftVoucherUse value, $Res Function(_ReservationGiftVoucherUse) _then) = __$ReservationGiftVoucherUseCopyWithImpl;
+@override @useResult
+$Res call({
+ int id,@JsonKey(name: 'created_at')@DateSerializer() DateTime createdAt, String code, String kind, int amount,@JsonKey(name: 'recredited_amount') int recreditedAmount,@JsonKey(name: 'net_amount') int netAmount
+});
+
+
+
+
+}
+/// @nodoc
+class __$ReservationGiftVoucherUseCopyWithImpl<$Res>
+    implements _$ReservationGiftVoucherUseCopyWith<$Res> {
+  __$ReservationGiftVoucherUseCopyWithImpl(this._self, this._then);
+
+  final _ReservationGiftVoucherUse _self;
+  final $Res Function(_ReservationGiftVoucherUse) _then;
+
+/// Create a copy of ReservationGiftVoucherUse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? createdAt = null,Object? code = null,Object? kind = null,Object? amount = null,Object? recreditedAmount = null,Object? netAmount = null,}) {
+  return _then(_ReservationGiftVoucherUse(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as int,recreditedAmount: null == recreditedAmount ? _self.recreditedAmount : recreditedAmount // ignore: cast_nullable_to_non_nullable
+as int,netAmount: null == netAmount ? _self.netAmount : netAmount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

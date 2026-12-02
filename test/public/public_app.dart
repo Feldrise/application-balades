@@ -1,4 +1,6 @@
+import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/navigation/routes.dart';
+import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/themes/theme.dart';
@@ -11,10 +13,11 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../management/management_app.dart';
+import '../support/fake_card_payments.dart';
 
-/// Pumps the routed app on [location] as a visitor (not signed in), on a screen of [size].
-/// Must run inside [withFakeApi] with the same [api].
-Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required String location, required Size size}) async {
+/// Pumps the routed app on [location] as a visitor (not signed in), on a screen of [size], paying by card with
+/// [cardPayments]. Must run inside [withFakeApi] with the same [api].
+Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required String location, required Size size, FakeCardPayments? cardPayments}) async {
   await initializeDateFormatting('fr');
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = size;
@@ -23,7 +26,11 @@ Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required 
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle)))],
+      overrides: [
+        reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle))),
+        giftVouchersServiceProvider.overrideWithValue(GiftVouchersService(client: MockClient(api.handle))),
+        cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
+      ],
       child: MaterialApp.router(
         theme: MaterialTheme(Typography.material2021().black).light(),
         locale: const Locale('fr'),

@@ -50,4 +50,7 @@ class Permission {
   bool canUpdateSelfUser() => can('update:user:self');
 
   bool canConfigureGuidePayments() => can('configure:guide-payments:self');
+
+  /// Manages the payments of the platform, the gift vouchers' collector included.
+  bool canManagePayments() => can('manage:payments');
 }

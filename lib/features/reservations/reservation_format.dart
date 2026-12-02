@@ -10,6 +10,19 @@ String formatCents(int cents) {
   return rest == 0 ? '$euros €' : '$euros,${rest.toString().padLeft(2, '0')} €';
 }
 
+/// Formats an amount of money in cents, « 0 € » when it is zero, « -10 € » when negative: a balance, an amount left
+/// to pay or owed, never a price.
+String formatMoney(int cents) => cents == 0 ? '0 €' : (cents < 0 ? '-${formatCents(-cents)}' : formatCents(cents));
+
+/// « Bon cadeau » for a purchased gift voucher, « Bon offert » for an offered one.
+String giftVoucherKindLabel(String kind) => kind == 'offered' ? 'Bon offert' : 'Bon cadeau';
+
+/// A use of a gift voucher on a reservation, e.g. « Bon cadeau ****-****-****-PQRS · 2 € recrédité ».
+String giftVoucherUseLabel(ReservationGiftVoucherUse use) {
+  final recredited = use.recreditedAmount > 0 ? ' · ${formatMoney(use.recreditedAmount)} recrédité' : '';
+  return '${giftVoucherKindLabel(use.kind)} ${use.code}$recredited';
+}
+
 /// Formats an amount in euros, as given by the API for a tariff.
 String formatEuros(double euros) {
   final cents = (euros * 100).round();

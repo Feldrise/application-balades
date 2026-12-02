@@ -3,6 +3,7 @@ import 'package:balade/features/admin/reservations_management/admin_reservation_
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
 import 'package:balade/features/admin/reservations_management/widgets/booker_contact_buttons.dart';
 import 'package:balade/features/admin/reservations_management/widgets/managed_participant_row.dart';
+import 'package:balade/features/admin/reservations_management/widgets/recredit_dialog.dart';
 import 'package:balade/features/admin/reservations_management/widgets/reservation_edit_dialog.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
@@ -73,6 +74,13 @@ class _ReservationDetail extends ConsumerWidget {
         const SizedBox(height: 12),
         Text('PARTICIPANTS · ${reservation.participants.length}', style: theme.textTheme.labelSmall),
         for (final participant in reservation.participants) ManagedParticipantRow(participant: participant),
+        if (_PaymentParts.hasParts(reservation)) ...[
+          const SizedBox(height: 12),
+          _PaymentParts(
+            reservation: reservation,
+            onRecredit: permission?.isGuide() == true || permission?.canManagePayments() == true ? (use) => _recredit(context, use, changed) : null,
+          ),
+        ],
         const SizedBox(height: 12),
         Text('DATES', style: theme.textTheme.labelSmall),
         const SizedBox(height: 4),
@@ -121,6 +129,15 @@ class _ReservationDetail extends ConsumerWidget {
     );
   }
 
+  /// Recredits the use once the guide chose the amount, and reloads the reservation.
+  Future<void> _recredit(BuildContext context, ReservationGiftVoucherUse use, VoidCallback changed) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final recredited = await showDialog<int>(context: context, builder: (context) => RecreditDialog(reservation: reservation, use: use));
+    if (recredited == null || !context.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text('${formatMoney(recredited)} recrédités sur le bon')));
+    changed();
+  }
+
   Future<void> _delete(BuildContext context, WidgetRef ref, VoidCallback changed) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -148,5 +165,66 @@ class _ReservationDetail extends ConsumerWidget {
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Erreur : ${adminReservationErrorMessage(e)}')));
     }
+  }
+}
+
+/// What the reservation paid by card, by gift voucher and by offered voucher, apart, with the uses of the vouchers.
+class _PaymentParts extends StatelessWidget {
+  const _PaymentParts({required this.reservation, this.onRecredit});
+
+  final Reservation reservation;
+
+  /// Recredits a use, null when the account cannot.
+  final ValueChanged<ReservationGiftVoucherUse>? onRecredit;
+
+  static bool hasParts(Reservation reservation) =>
+      reservation.amountPaidByCard + reservation.amountPaidByGiftVoucher + reservation.amountPaidByOfferedVoucher > 0 || reservation.giftVoucherUses.isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    Widget part(String label, int amount) => Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Text(formatMoney(amount), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('PAIEMENT', style: theme.textTheme.labelSmall),
+        if (reservation.amountPaidByCard > 0) part('Carte bancaire', reservation.amountPaidByCard),
+        if (reservation.amountPaidByGiftVoucher > 0) part('Bon cadeau', reservation.amountPaidByGiftVoucher),
+        if (reservation.amountPaidByOfferedVoucher > 0) part('Bon offert', reservation.amountPaidByOfferedVoucher),
+        if (reservation.amountDue > 0) part('Reste à payer', reservation.amountDue),
+        for (final use in reservation.giftVoucherUses)
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${giftVoucherKindLabel(use.kind)} ${use.code}', style: theme.textTheme.bodySmall),
+                    Text(_paidByUse(use), style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              if (onRecredit != null && use.netAmount > 0) TextButton(onPressed: () => onRecredit!(use), child: const Text('Recréditer')),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// What a use still pays, and how, e.g. « Payé 15 € : 23 € moins 8 € recrédité ».
+  static String _paidByUse(ReservationGiftVoucherUse use) {
+    final paid = 'Payé ${formatMoney(use.netAmount)}';
+    if (use.recreditedAmount == 0) return paid;
+    return '$paid : ${formatMoney(use.amount)} moins ${formatMoney(use.recreditedAmount)} recrédité';
   }
 }

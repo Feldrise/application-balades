@@ -88,6 +88,24 @@ String reservationErrorMessage(ReservationException error) {
       return 'La balade a commencé : il n\'est plus possible d\'ajouter des participants.';
     case 'second_booker':
       return 'Un seul participant peut être la personne qui réserve.';
+    case 'gift_voucher_unknown':
+      return 'Aucun bon cadeau ne correspond à ce code. Vérifiez-le et réessayez.';
+    case 'gift_voucher_expired':
+      return 'Ce bon cadeau est expiré : il ne peut plus être utilisé.';
+    case 'gift_voucher_exhausted':
+      return 'Ce bon cadeau est épuisé : il ne lui reste rien.';
+    case 'gift_voucher_cancelled':
+      return 'Ce bon cadeau a été annulé : il ne peut plus être utilisé.';
+    case 'online_payment_disabled':
+      return 'Cette balade ne se paie pas en ligne : les bons cadeaux ne s\'y appliquent pas.';
+    case 'reservation_not_confirmed':
+      return 'Confirmez d\'abord votre réservation : le bon cadeau s\'utilise au paiement.';
+    case 'nothing_to_pay':
+      return 'Il ne reste rien à payer sur cette réservation.';
+    case 'payment_being_collected':
+      return 'Un paiement par carte de cette réservation est en cours de validation. Réessayez dans quelques minutes.';
+    case 'too_many_attempts':
+      return 'Trop de codes inconnus ont été essayés. Réessayez dans une heure.';
     default:
       return error.message;
   }

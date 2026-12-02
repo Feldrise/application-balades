@@ -79,6 +79,11 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
       title: 'Balades EcoLogiques',
       linkToPublicSite: false,
       actions: [
+        IconButton(
+          tooltip: 'Offrir un bon cadeau',
+          onPressed: () => context.go('/bon-cadeau'),
+          icon: const Icon(Icons.card_giftcard, color: Colors.white),
+        ),
         if (isMobile)
           IconButton(
             tooltip: 'Filtres',
