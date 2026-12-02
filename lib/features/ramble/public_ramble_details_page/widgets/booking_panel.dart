@@ -90,7 +90,7 @@ class BookingPanel extends StatelessWidget {
             const SizedBox(height: 16),
             CallToActionButton(label: reserveLabel(ramble), expand: true, onPressed: () => context.go(reserveLocation(ramble))),
             const SizedBox(height: 8),
-            Text('Vous confirmez 3 jours avant, et payez à ce moment-là.', style: text.bodySmall, textAlign: TextAlign.center),
+            Text('Vous confirmez 3 jours avant, et payez à ce moment\u2011là.', style: text.bodySmall, textAlign: TextAlign.center),
             if (ramble.paymentEnabled && adult != null) ...[
               const SizedBox(height: 16),
               const Divider(height: 1),
