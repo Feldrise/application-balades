@@ -5,13 +5,13 @@ import 'package:http/http.dart' as http;
 import '../management/management_app.dart';
 
 /// A gift voucher as the API looks it up.
-Map<String, Object?> voucherBalance(String code, {int initialAmount = 5000, int balance = 5000, String expiresAt = '2027-11-30T15:00:00+01:00', String status = 'active'}) => {
-  'code': code,
-  'initial_amount': initialAmount,
-  'balance': balance,
-  'expires_at': expiresAt,
-  'status': status,
-};
+Map<String, Object?> voucherBalance(
+  String code, {
+  int initialAmount = 5000,
+  int balance = 5000,
+  String expiresAt = '2027-11-30T15:00:00+01:00',
+  String status = 'active',
+}) => {'code': code, 'initial_amount': initialAmount, 'balance': balance, 'expires_at': expiresAt, 'status': status};
 
 /// A gift voucher as its collector sees it.
 Map<String, Object?> managedVoucher(
@@ -48,7 +48,13 @@ Map<String, Object?> managedVoucher(
 };
 
 /// A use of a gift voucher, as its collector sees it.
-Map<String, Object?> managedUse(int id, {int amount = 2400, int recredited = 0, String rambleTitle = 'Champignons de Paimpont', String guideName = 'Val Morin'}) => {
+Map<String, Object?> managedUse(
+  int id, {
+  int amount = 2400,
+  int recredited = 0,
+  String rambleTitle = 'Champignons de Paimpont',
+  String guideName = 'Val Morin',
+}) => {
   'id': id,
   'created_at': '2026-12-02T10:00:00+01:00',
   'reservation_id': 40 + id,
@@ -64,7 +70,13 @@ Map<String, Object?> managedUse(int id, {int amount = 2400, int recredited = 0, 
 
 /// A line of what a collector owes a guide: a use ([kind] use) or a recredit of a use settled ([kind] adjustment, of a
 /// negative [amount]).
-Map<String, Object?> debtLine(int id, {String kind = 'use', int amount = 2500, String rambleTitle = 'Champignons de Paimpont', String code = 'ABCD-EFGH-JKMN-PQRS'}) => {
+Map<String, Object?> debtLine(
+  int id, {
+  String kind = 'use',
+  int amount = 2500,
+  String rambleTitle = 'Champignons de Paimpont',
+  String code = 'ABCD-EFGH-JKMN-PQRS',
+}) => {
   'kind': kind,
   'id': id,
   'use_id': kind == 'use' ? id : 100 + id,
@@ -78,7 +90,13 @@ Map<String, Object?> debtLine(int id, {String kind = 'use', int amount = 2500, S
 };
 
 /// What the collector [collectorName] owes the guide [guideName], the total of its [lines].
-Map<String, Object?> guideBalance(int guideId, String guideName, List<Map<String, Object?>> lines, {int collectorId = 7, String collectorName = 'Vera Lemoine'}) => {
+Map<String, Object?> guideBalance(
+  int guideId,
+  String guideName,
+  List<Map<String, Object?>> lines, {
+  int collectorId = 7,
+  String collectorName = 'Vera Lemoine',
+}) => {
   'collector_guide_id': collectorId,
   'collector_name': collectorName,
   'guide_id': guideId,
@@ -88,7 +106,15 @@ Map<String, Object?> guideBalance(int guideId, String guideName, List<Map<String
 };
 
 /// A payout of the collector Vera to the guide [guideName].
-Map<String, Object?> payout(int id, {int guideId = 8, String guideName = 'Val Morin', String paidOn = '2026-12-01', int amount = 2500, bool cancelled = false, List<Map<String, Object?>>? lines}) => {
+Map<String, Object?> payout(
+  int id, {
+  int guideId = 8,
+  String guideName = 'Val Morin',
+  String paidOn = '2026-12-01',
+  int amount = 2500,
+  bool cancelled = false,
+  List<Map<String, Object?>>? lines,
+}) => {
   'id': id,
   'created_at': '${paidOn}T10:00:00+01:00',
   'collector_guide_id': 7,
@@ -118,6 +144,7 @@ class GiftVoucherApi extends FakeApi {
     List<Map<String, Object?>> payouts = const [],
     this.payoutRefusal,
     this.owed,
+    this.ramblesFail = false,
     super.rambles,
     super.guides,
     super.myGuide,
@@ -176,6 +203,9 @@ class GiftVoucherApi extends FakeApi {
   /// What the guide of the account is owed; null answers 403 (not a guide).
   Map<String, Object?>? owed;
 
+  /// When true, the list of the balades fails, as when the server cannot be reached.
+  bool ramblesFail;
+
   /// The bodies of the purchases sent.
   final List<Map<String, Object?>> purchases = [];
 
@@ -185,6 +215,7 @@ class GiftVoucherApi extends FakeApi {
   @override
   Future<http.Response> handle(http.Request request) async {
     final path = request.url.path;
+    if (ramblesFail && request.method == 'GET' && path.endsWith('/rambles')) return http.Response('{"error":"unavailable"}', 503);
     if (!path.contains('/gift-vouchers')) return super.handle(request);
     requests.add(request);
 
@@ -223,7 +254,13 @@ class GiftVoucherApi extends FakeApi {
       final body = jsonDecode(request.body) as Map<String, Object?>;
       offers.add(body);
       if (offerRefusal != null) return offerRefusal!;
-      final voucher = managedVoucher(100 + offers.length, 'OFRT-ABCD-EFGH-JKMN', kind: 'offered', initialAmount: body['amount']! as int, recipientEmail: body['recipient_email']! as String);
+      final voucher = managedVoucher(
+        100 + offers.length,
+        'OFRT-ABCD-EFGH-JKMN',
+        kind: 'offered',
+        initialAmount: body['amount']! as int,
+        recipientEmail: body['recipient_email']! as String,
+      );
       managed.insert(0, voucher);
       return json(voucher, status: 201);
     }
@@ -271,7 +308,8 @@ class GiftVoucherApi extends FakeApi {
   static String _normalized(String code) => code.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
 }
 
-http.Response json(Object body, {int status = 200}) => http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json; charset=utf-8'});
+http.Response json(Object body, {int status = 200}) =>
+    http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json; charset=utf-8'});
 
 /// A business refusal of the API.
 http.Response refusal(int status, String reason) => json({'status': reason, 'reason': reason, 'error': reason}, status: status);
