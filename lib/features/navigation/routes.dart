@@ -24,6 +24,8 @@ import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/public_ramble_details_page.dart';
 import 'package:balade/features/ramble/public_rambles_page/public_rambles_page.dart';
+import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/reservation_booked_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
@@ -105,6 +107,16 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                     final child = id == null ? const Scaffold(body: Center(child: Text('ID de balade invalide'))) : ReserveRamblePage(rambleId: id);
                     return _buildPageWithDefaultTransition(context: context, state: state, child: child);
                   },
+                ),
+                GoRoute(
+                  path: "reservee",
+                  // The reservation saved comes with the navigation: without it (page reloaded), back to the balade
+                  redirect: (context, state) => state.extra is Reservation ? null : '/balades/${state.pathParameters['id']}',
+                  pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                    context: context,
+                    state: state,
+                    child: ReservationBookedPage(reservation: state.extra! as Reservation),
+                  ),
                 ),
               ],
             ),

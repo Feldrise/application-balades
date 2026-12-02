@@ -459,7 +459,7 @@ class _Actions extends ConsumerWidget {
             label: Text('Payer ${formatCents(amountDue(reservation))}'),
           ),
         if (canAddParticipants(reservation))
-          FilledButton.tonalIcon(onPressed: () => showAddParticipantsSheet(context, reservation), icon: const Icon(Icons.group_add), label: const Text('Ajouter des participants')),
+          FilledButton.tonalIcon(onPressed: () => context.go('/balades/${reservation.rambleId}/reserver'), icon: const Icon(Icons.group_add), label: const Text('Ajouter des participants')),
         OutlinedButton.icon(
           onPressed: () => cancelReservation(context, ref, reservation),
           style: OutlinedButton.styleFrom(foregroundColor: Charte.darkRed),

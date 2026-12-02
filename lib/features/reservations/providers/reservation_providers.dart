@@ -38,7 +38,7 @@ final reservationRambleProvider = FutureProvider.autoDispose.family<Ramble, int>
   return RamblesService.instance.fetchRamble(rambleId, authorization: ref.read(authenticationProvider)?.token);
 });
 
-/// The reservation being filled in for a ramble, shared by the counters on the ramble page and the form.
+/// The reservation being filled in for a ramble, on its booking page.
 final reservationFormProvider = StateNotifierProvider.autoDispose.family<ReservationFormNotifier, ReservationFormState, Ramble>((ref, ramble) {
   return ReservationFormNotifier(ref.read(reservationsServiceProvider), ramble);
 });
@@ -73,8 +73,9 @@ class ReservationFormNotifier extends StateNotifier<ReservationFormState> {
 
   void removeParticipant(int index) => _update((draft) => draft.removeParticipant(index));
 
-  void updateParticipant(int index, {String? firstName, String? lastName, String? priceLabel, bool? isBooker}) {
-    _update((draft) => draft.withParticipant(index, firstName: firstName, lastName: lastName, priceLabel: priceLabel, isBooker: isBooker));
+  /// Changes the name of a line, or whether it is the person who books; its tariff comes from the counters.
+  void updateParticipant(int index, {String? firstName, String? lastName, bool? isBooker}) {
+    _update((draft) => draft.withParticipant(index, firstName: firstName, lastName: lastName, isBooker: isBooker));
   }
 
   void prefill({required String firstName, required String lastName}) => _update((draft) => draft.prefilledWith(firstName: firstName, lastName: lastName));

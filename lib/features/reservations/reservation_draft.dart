@@ -26,10 +26,12 @@ class DraftParticipant {
 /// The server stays the authority: [maxParticipants] is the API's per-reservation limit,
 /// and the amount is only an estimate for display.
 class ReservationDraft {
-  ReservationDraft({required this.prices, required this.maxParticipants, this.placesLeft, List<DraftParticipant>? participants})
-    : participants = List.unmodifiable(participants ?? [DraftParticipant(priceLabel: prices.isEmpty ? '' : prices.first.label)]);
+  ReservationDraft({required this.prices, required this.maxParticipants, this.placesLeft, List<DraftParticipant>? participants, bool bookerComes = false})
+    : participants = List.unmodifiable(participants ?? [DraftParticipant(priceLabel: prices.isEmpty ? '' : prices.first.label, isBooker: bookerComes)]);
 
-  factory ReservationDraft.forRamble(Ramble ramble) => ReservationDraft(prices: ramble.prices, placesLeft: ramble.placesLeft, maxParticipants: ramble.maxParticipantsPerReservation);
+  /// A new reservation of [ramble]: the person who books comes, until they say otherwise.
+  factory ReservationDraft.forRamble(Ramble ramble) =>
+      ReservationDraft(prices: ramble.prices, placesLeft: ramble.placesLeft, maxParticipants: ramble.maxParticipantsPerReservation, bookerComes: true);
 
   final List<RamblePrice> prices;
   final int? placesLeft;

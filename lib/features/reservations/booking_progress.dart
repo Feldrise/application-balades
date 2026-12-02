@@ -1,0 +1,178 @@
+import 'package:balade/features/guides/models/guide/guide.dart';
+import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/features/ramble/public/ramble_facts.dart';
+import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/features/reservations/widgets/reservation_actions.dart';
+import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
+
+/// Where a reservation stands for the person who booked it, at [now]: its status mixed with what is left to do, the
+/// next step in one sentence, and the dated steps from the reservation to the balade. [ramble] tells whether the
+/// balade is paid online; unknown (not loaded), it is not.
+class BookingProgress {
+  const BookingProgress(this.reservation, {required this.ramble, required this.now});
+
+  final Reservation reservation;
+  final Ramble? ramble;
+  final DateTime now;
+
+  bool get pays => ramble?.paymentEnabled ?? false;
+
+  DateTime? get rambleDate => (reservation.ramble?.date ?? ramble?.date)?.toLocal();
+
+  bool get isCancelled => reservation.status == 'cancelled';
+
+  bool get isPast => rambleDate != null && rambleDate!.isBefore(now);
+
+  /// Within the confirmation period of a pending reservation.
+  bool get canConfirmNow => canConfirm(reservation, now: now);
+
+  /// Confirmed, paid online, with something left to pay: even after the balade.
+  bool get toPay => pays && canPayBalance(reservation);
+
+  /// Something to do now: confirm, or pay.
+  bool get actionNeeded => canConfirmNow || toPay;
+
+  /// What the call to action costs: the amount due.
+  int get amountDue => reservation.amountDue;
+
+  bool get isPaid => isReservationPaid(reservation);
+
+  /// « À confirmer maintenant », « Confirmée · à payer »…
+  BookingStatus get status {
+    switch (reservation.status) {
+      case 'pending':
+        return canConfirmNow ? BookingStatus.toConfirmNow : BookingStatus.toConfirm;
+      case 'confirmed':
+        if (toPay) return BookingStatus.toPay;
+        return isPaid ? BookingStatus.paid : BookingStatus.confirmed;
+      case 'waiting_list':
+        return BookingStatus.waitingList;
+      default:
+        return BookingStatus.cancelled;
+    }
+  }
+
+  /// What comes next, in one sentence.
+  String get nextStep {
+    final deadline = confirmationDeadline(reservation)?.toLocal();
+    final opening = confirmationOpening(reservation)?.toLocal();
+    final andPay = pays ? ' et payez' : '';
+    switch (reservation.status) {
+      case 'pending':
+        if (deadline == null || opening == null) return 'Vous confirmerez qui vient 3 jours avant la balade, une fois sa date fixée.';
+        if (canConfirmNow) return 'Confirmez qui vient$andPay avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, sinon la réservation est annulée.';
+        if (now.isBefore(opening)) {
+          return 'Vous confirmerez qui vient${pays ? ' et paierez' : ''} entre le ${dayAndMonth(opening)} et le ${dayAndMonth(deadline)} à ${hourOf(deadline)}.';
+        }
+        return 'Le délai de confirmation est dépassé : la réservation n\'a pas été confirmée à temps.';
+      case 'confirmed':
+        if (pays && reservation.hasMissingPrices) return 'Précisez le tarif de chaque participant pour payer ce qui reste.';
+        if (toPay) return 'Il reste ${formatMoney(amountDue)} à payer, même après la balade.';
+        if (isPast) return 'Merci d\'être venus !';
+        final date = rambleDate;
+        return date == null ? 'Tout est en ordre.' : 'Tout est en ordre. Rendez-vous le ${dayAndMonth(date)} à ${hourOf(date)}.';
+      case 'waiting_list':
+        return 'Vous passerez en entier dès que la place le permettra. On vous écrit à ce moment-là.';
+      default:
+        return 'Cette réservation est annulée.';
+    }
+  }
+
+  /// The dated steps, from the reservation to the balade.
+  List<TunnelStep> get steps {
+    final confirmed = reservation.status == 'confirmed';
+    return bookingSteps(
+      rambleDate: rambleDate,
+      pays: pays,
+      meetingPoint: meetingPointOf(ramble),
+      guides: ramble?.guides ?? const [],
+      now: now,
+      confirmed: confirmed && !toPay,
+      met: confirmed && isPast,
+    );
+  }
+
+  /// The step to do now: confirming (and paying), or going to the balade.
+  int? get currentStep => switch (reservation.status) {
+    'pending' => 1,
+    'confirmed' when toPay => 1,
+    'confirmed' => isPast ? null : 2,
+    _ => null,
+  };
+}
+
+/// The statuses of a reservation as its booker sees them, each with what is left to do.
+enum BookingStatus {
+  toConfirmNow('À confirmer maintenant'),
+  toConfirm('Réservée · à confirmer'),
+  toPay('Confirmée · à payer'),
+  confirmed('Confirmée'),
+  paid('Confirmée · payée'),
+  waitingList('Liste d\'attente'),
+  cancelled('Annulée');
+
+  const BookingStatus(this.label);
+
+  final String label;
+}
+
+/// Where to meet: the meeting point, else the place of the balade.
+String? meetingPointOf(Ramble? ramble) {
+  if (ramble == null) return null;
+  final point = ramble.meetingPoint?.trim() ?? '';
+  if (point.isNotEmpty) return point;
+  final place = ramble.location?.trim() ?? '';
+  return place.isEmpty ? null : place;
+}
+
+/// The three dated steps of a reservation: booked without paying ([bookedToday]: being booked now), confirmed (and
+/// paid) from 3 days before the balade until 12 hours before, then the meeting with the guides. Booked within 3 days of
+/// the balade, the confirmation is immediate.
+List<TunnelStep> bookingSteps({
+  required DateTime? rambleDate,
+  required bool pays,
+  required String? meetingPoint,
+  required List<Guide> guides,
+  required DateTime now,
+  bool bookedToday = false,
+  bool confirmed = false,
+  bool met = false,
+}) {
+  final opening = rambleDate?.subtract(kConfirmationPeriod);
+  final deadline = rambleDate?.subtract(kConfirmationDeadlineBeforeRamble);
+  final immediate = bookedToday && opening != null && !now.isBefore(opening);
+  final names = guides.map((g) => g.firstName).toList();
+  final withGuides = names.isEmpty
+      ? 'avec votre guide'
+      : 'avec ${names.length == 1 ? names.single : '${names.sublist(0, names.length - 1).join(', ')} et ${names.last}'}';
+  return [
+    (
+      when: bookedToday ? 'AUJOURD\'HUI' : 'RÉSERVÉE',
+      what: bookedToday ? 'Vous réservez, sans rien payer.' : 'Vous avez réservé, sans rien payer.',
+      done: true,
+    ),
+    if (immediate)
+      (
+        when: 'AUJOURD\'HUI',
+        what:
+            'La balade a lieu dans moins de 3 jours : votre réservation est confirmée tout de suite.${pays ? ' Vous payez ensuite depuis votre réservation, par carte ou bon cadeau.' : ''}',
+        done: confirmed,
+      )
+    else
+      (
+        when: opening == null || deadline == null
+            ? '3 JOURS AVANT LA BALADE'
+            : 'DU ${dayAndMonth(opening).toUpperCase()} AU ${dayAndMonth(deadline).toUpperCase()} À ${hourOf(deadline).toUpperCase()}',
+        what: pays
+            ? 'Vous confirmez qui vient et payez, par carte ou bon cadeau. On vous prévient par email.'
+            : 'Vous confirmez qui vient. On vous prévient par email.',
+        done: confirmed,
+      ),
+    (
+      when: rambleDate == null ? 'LE JOUR DE LA BALADE' : dateAndHour(rambleDate).toUpperCase(),
+      what: 'Rendez-vous ${meetingPoint == null ? '' : 'à $meetingPoint '}$withGuides.',
+      done: met,
+    ),
+  ];
+}

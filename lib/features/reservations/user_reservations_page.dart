@@ -88,7 +88,7 @@ class _ReservationsContentState extends ConsumerState<_ReservationsContent> {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Des participants ne peuvent pas être ajoutés à cette réservation.')));
         return;
       }
-      showAddParticipantsSheet(context, reservation);
+      context.go('/balades/${reservation.rambleId}/reserver');
     });
   }
 
