@@ -1,5 +1,5 @@
 // PROTOTYPE — throwaway (branche proto/catalogue-fiche).
-// Trois variantes du catalogue `/balades` et de la fiche `/balades/:id`, à choisir avec ?variant=A|B|C ou la barre
+// Trois variantes du catalogue `/balades` et de la fiche `/balades/:id`, à choisir avec ?variant=A|B|C|D ou la barre
 // flottante (← →). La variante choisie vaut pour le catalogue et la fiche. ?donnees=reelles|demo bascule les données.
 import 'package:balade/prototype/accueil/accueil_kit.dart';
 import 'package:balade/prototype/catalogue/catalogue_data.dart';
@@ -7,20 +7,22 @@ import 'package:balade/prototype/catalogue/catalogue_kit.dart';
 import 'package:balade/prototype/catalogue/variant_a.dart';
 import 'package:balade/prototype/catalogue/variant_b.dart';
 import 'package:balade/prototype/catalogue/variant_c.dart';
+import 'package:balade/prototype/catalogue/variant_d.dart';
 import 'package:balade/prototype/charte/prototype_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const _keys = ['A', 'B', 'C'];
-const _labels = ['A · Programme', 'B · Par balade', 'C · Calendrier'];
+const _keys = ['A', 'B', 'C', 'D'];
+const _labels = ['A · Programme', 'B · Par balade', 'C · Calendrier', 'D · Calendrier + encart'];
 const _pitches = [
   'Agenda par mois, une ligne par date, sans cartes. Fiche classique : photo, colonne de texte, encart de réservation collant (desktop) / barre fixe (mobile).',
   'Les dates d\'une même balade regroupées en une carte, dates en pastilles. Fiche éditoriale : bandeau de l\'accueil, choix de la date, tarifs en ticket.',
   'Calendrier du mois, toucher un jour filtre. Cartes larges photo à gauche. Fiche « billet d\'abord » : tout pour réserver sans défiler.',
+  'Catalogue de C avec « aussi le… ». Fiche : tout pour réserver sans défiler, sans billet. Encart blanc avec toutes les dates (celle affichée reste sélectionnée), places, tarifs.',
 ];
 
-final catalogueVariant = ValueNotifier<int>(0);
+final catalogueVariant = ValueNotifier<int>(3);
 
 void _syncParams(GoRouterState state) {
   final v = _keys.indexOf(state.uri.queryParameters['variant'] ?? '');
@@ -46,7 +48,8 @@ class ProtoCatalogue extends StatelessWidget {
         builder: (context, all) => switch (catalogueVariant.value) {
           0 => CatalogueA(all: all),
           1 => CatalogueB(all: all),
-          _ => CatalogueC(all: all),
+          2 => CatalogueC(all: all),
+          _ => CatalogueC(all: all, otherDates: true), // D : le calendrier de C, avec « aussi le… »
         },
       ),
     );
@@ -77,7 +80,8 @@ class ProtoFiche extends StatelessWidget {
           return switch (catalogueVariant.value) {
             0 => FicheA(key: ValueKey(r.id), r: r),
             1 => FicheB(key: ValueKey(r.id), r: r, sessions: sessions.cast()),
-            _ => FicheC(key: ValueKey(r.id), r: r, sessions: sessions.cast()),
+            2 => FicheC(key: ValueKey(r.id), r: r, sessions: sessions.cast()),
+            _ => FicheD(key: ValueKey(r.id), r: r, sessions: sessions.cast()),
           };
         },
       ),

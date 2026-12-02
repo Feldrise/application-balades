@@ -18,8 +18,10 @@ import 'package:intl/intl.dart';
 final _month = ValueNotifier<DateTime?>(null);
 
 class CatalogueC extends StatelessWidget {
-  const CatalogueC({super.key, required this.all});
+  const CatalogueC({super.key, required this.all, this.otherDates = false});
   final List<Ramble> all;
+  /// D : chaque carte montre aussi les autres dates de la même balade.
+  final bool otherDates;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -56,7 +58,11 @@ class CatalogueC extends StatelessWidget {
             Text('${shown.length} balade${shown.length > 1 ? 's' : ''}', style: c.uiFont(14, color: muted)),
             const SizedBox(height: 18),
             if (shown.isEmpty) emptyResults(context),
-            for (final r in shown) Padding(padding: const EdgeInsets.only(bottom: 16), child: _WideCard(r)),
+            for (final r in shown)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _WideCard(r, others: otherDates ? all.where((o) => o.title == r.title && o.id != r.id).toList() : null),
+              ),
           ],
         );
         return ListView(
@@ -209,14 +215,32 @@ class _Calendar extends StatelessWidget {
 
 /// Carte large : photo à gauche, texte à droite, prix et places en bas.
 class _WideCard extends StatelessWidget {
-  const _WideCard(this.r);
+  const _WideCard(this.r, {this.others});
   final Ramble r;
+  final List<Ramble>? others;
+
+  /// « Aussi le 7 déc., 9 déc. +12 » : les dates suivantes de la même balade, chacune ouvre sa fiche.
+  Widget _also(BuildContext context, bool wide) {
+    final next = others!.where((o) => o.date!.isAfter(r.date!)).toList();
+    final list = next.isNotEmpty ? next : others!;
+    final take = wide ? 3 : 2;
+    final link = c.uiFont(wide ? 13.5 : 12.5, color: Pdf.shadow).copyWith(decoration: TextDecoration.underline, decorationColor: Pdf.shadow);
+    return Wrap(
+      spacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Aussi le', style: c.uiFont(wide ? 13.5 : 12.5, weight: FontWeight.w600, color: muted)),
+        for (final o in list.take(take)) tappable(Text('${dayNumber(o)} ${monthAbbr(o)}${isFull(o) ? ' (complet)' : ''}', style: link), () => context.go('/balades/${o.id}')),
+        if (list.length > take) Text('+${others!.length - take}', style: c.uiFont(wide ? 13.5 : 12.5, color: muted)),
+      ],
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
     return tappable(
       Container(
-        height: wide ? 190 : 168,
+        height: (wide ? 190 : 168) + (others?.isNotEmpty == true && !wide ? 22 : 0),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x140b2a10), blurRadius: 16, offset: Offset(0, 5))]),
         clipBehavior: Clip.antiAlias,
         child: Row(
@@ -251,6 +275,7 @@ class _WideCard extends StatelessWidget {
                     Text(r.title, style: c.titleFont(wide ? 21 : 16.5), maxLines: 2, overflow: TextOverflow.ellipsis),
                     const SizedBox(height: 6),
                     guidesLine(r, size: wide ? 28 : 22, fontSize: wide ? 14.5 : 13),
+                    if (others?.isNotEmpty == true) ...[SizedBox(height: wide ? 8 : 6), _also(context, wide)],
                     const Spacer(),
                     Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [priceFrom(r, size: wide ? 20 : 17), if (isFull(r) || isFew(r) || wide) placesBadge(r)]),
                   ],
