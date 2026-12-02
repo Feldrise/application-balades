@@ -4,22 +4,24 @@
 // réservations, connexion) : la navigation se juge en cliquant, pas seulement sur l'accueil.
 import 'package:balade/prototype/accueil/accueil_kit.dart';
 import 'package:balade/prototype/accueil/variant_a.dart';
+import 'package:balade/prototype/accueil/variant_a2.dart';
 import 'package:balade/prototype/accueil/variant_b.dart';
 import 'package:balade/prototype/accueil/variant_c.dart';
 import 'package:balade/prototype/charte/prototype_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-const _keys = ['A', 'B', 'C'];
-const _labels = ['A · Vitrine', 'B · Agenda d\'abord', 'C · Les guides d\'abord'];
+const _keys = ['A', 'A2', 'B', 'C'];
+const _labels = ['A · Vitrine', 'A2 · Vitrine éditoriale', 'B · Agenda d\'abord', 'C · Les guides d\'abord'];
 const _pitches = [
   'Accueil long qui raconte : balades en carrousel, bon cadeau, avis, guides, valeurs. Burger → menu plein écran.',
+  'A avec les recommandations validées, moins gabarit : grille unique, compositions asymétriques, bandeau ticket, pied vert.',
   'L\'accueil est le programme : filtres, agenda par mois, bon cadeau dans la liste. Onglets en bas sur mobile.',
   'On vend des personnes : histoire, chaque guide et sa prochaine balade. « Réserver » toujours visible, tiroir à droite, barre d\'appel collante.',
 ];
 
 /// La variante courante, gardée en mémoire quand on navigue hors de l'accueil.
-final protoVariant = ValueNotifier<int>(0);
+final protoVariant = ValueNotifier<int>(1);
 
 class ProtoHome extends StatelessWidget {
   const ProtoHome({super.key, this.variant});
@@ -32,7 +34,7 @@ class ProtoHome extends StatelessWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) => protoVariant.value = fromUrl);
     }
     final index = fromUrl >= 0 ? fromUrl : protoVariant.value;
-    return ColoredBox(color: pageBg, child: [const HomeA(), const HomeB(), const HomeC()][index]);
+    return ColoredBox(color: pageBg, child: [const HomeA(), const HomeA2(), const HomeB(), const HomeC()][index]);
   }
 }
 
@@ -57,15 +59,16 @@ class _ProtoPublicShellState extends State<ProtoPublicShell> {
       final home = path == '/';
       final Widget bar = switch (index) {
         0 => NavA(path: path),
-        1 => NavB(path: path),
+        1 => NavA2(path: path),
+        2 => NavB(path: path),
         _ => NavC(path: path, openDrawer: () => _scaffoldKey.currentState?.openEndDrawer()),
       };
-      final bottomTabs = index == 1 && !wide;
-      final stickyCta = index == 2 && !wide && home;
+      final bottomTabs = index == 2 && !wide;
+      final stickyCta = index == 3 && !wide && home;
       return Scaffold(
         key: _scaffoldKey,
         backgroundColor: pageBg,
-        endDrawer: index == 2 && !wide ? DrawerC(path: path) : null,
+        endDrawer: index == 3 && !wide ? DrawerC(path: path) : null,
         bottomNavigationBar: bottomTabs ? BottomTabsB(path: path) : null,
         body: SafeArea(
           bottom: false,
