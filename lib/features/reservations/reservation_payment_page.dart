@@ -224,8 +224,7 @@ class _Recap extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final ramble = ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull;
     final date = (reservation.ramble?.date ?? ramble?.date)?.toLocal();
-    final vouchers = reservation.giftVoucherUses.fold(0, (sum, use) => sum + use.netAmount);
-    final card = reservation.amountPaidByCard > 0 ? reservation.amountPaidByCard : reservation.amountPaid - vouchers;
+    final card = paidByCard(reservation);
 
     return TicketBox(
       child: Column(

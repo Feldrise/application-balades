@@ -55,3 +55,10 @@ String formatParticipantTariff(Participant participant) {
   if (participant.priceLabel.isEmpty) return '';
   return '${participant.priceLabel} · ${formatEuros(participant.priceAmount)}';
 }
+
+/// What the card paid on [reservation], in cents: as the API gives it, else what was paid less the gift vouchers used.
+int paidByCard(Reservation reservation) {
+  if (reservation.amountPaidByCard > 0) return reservation.amountPaidByCard;
+  final vouchers = reservation.giftVoucherUses.fold(0, (sum, use) => sum + use.netAmount);
+  return reservation.amountPaid - vouchers;
+}

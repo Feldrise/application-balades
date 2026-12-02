@@ -223,8 +223,7 @@ class _Payment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vouchers = reservation.giftVoucherUses.fold(0, (sum, use) => sum + use.netAmount);
-    final card = reservation.amountPaidByCard > 0 ? reservation.amountPaidByCard : reservation.amountPaid - vouchers;
+    final card = paidByCard(reservation);
     final due = reservation.amountDue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
