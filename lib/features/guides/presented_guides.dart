@@ -2,7 +2,10 @@ import 'package:balade/features/guides/models/guide/guide.dart';
 
 /// How the site presents one of its guides: a portrait and words written in the app, taken from the showcase site.
 class PresentedGuide {
-  const PresentedGuide({required this.photo, required this.pitch, required this.topics});
+  const PresentedGuide({required this.name, required this.photo, required this.pitch, required this.topics});
+
+  /// The first and last names, as the site presents them.
+  final String name;
 
   /// The portrait, an asset of the app.
   final String photo;
@@ -19,18 +22,21 @@ class PresentedGuide {
 const Map<int, PresentedGuide> presentedGuides = {
   // Vera Lorenzetti
   2: PresentedGuide(
+    name: 'Vera Lorenzetti',
     photo: 'assets/images/guide-vera.webp',
     pitch: 'Écologue, secrétaire de la Société Mycologique de Rennes. Balades, ateliers et conférences sur les champignons, les plantes et l\'écologie.',
     topics: ['Champignons', 'Plantes', 'Écologie'],
   ),
   // Valentin Legendre
   5: PresentedGuide(
+    name: 'Valentin Legendre',
     photo: 'assets/images/guide-valentin.webp',
     pitch: 'Animateur nature, ornithologue de cœur. Balades et animations pour petits et grands sur les oiseaux, les insectes, les amphibiens et les reptiles.',
     topics: ['Oiseaux', 'Insectes', 'Amphibiens'],
   ),
   // Val Fortina
   6: PresentedGuide(
+    name: 'Val Fortina',
     photo: 'assets/images/guide-val.webp',
     pitch: 'Installée au cœur de Brocéliande. Balades en français et en anglais sur l\'usage traditionnel des plantes, la botanique et les écosystèmes.',
     topics: ['Usages des plantes', 'Botanique', 'Brocéliande'],
