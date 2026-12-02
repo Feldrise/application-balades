@@ -239,15 +239,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
       children: [
         GiftHero(onCompose: () => _scrollTo(_formSection), onBalance: () => _scrollTo(_balanceSection)),
         spaced(const GiftPerks(), top: wide ? 72 : 40),
-        if (wide) ...[
-          spaced(const GiftHowItWorks()),
-          spaced(GiftProgramme(payable: payable)),
-          spaced(form),
-        ] else ...[
-          spaced(form, top: 48),
-          spaced(const GiftHowItWorks()),
-          spaced(GiftProgramme(payable: payable)),
-        ],
+        spaced(form, top: wide ? null : 48),
+        spaced(const GiftHowItWorks()),
+        spaced(GiftProgramme(payable: payable)),
         spaced(const GiftFaq()),
         spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
       ],

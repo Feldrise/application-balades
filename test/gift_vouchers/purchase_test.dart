@@ -110,6 +110,14 @@ void main() {
         });
       });
 
+      testWidgets('the form comes right after the perks, before how it works and the programme', (tester) async {
+        await _onPage(size: size, tester, (api) async {
+          double top(String text) => tester.getTopLeft(find.text(text)).dy;
+          final order = ['Composez votre bon cadeau', 'Comment ça marche ?', 'Quelques balades au programme', 'Questions fréquentes'].map(top).toList();
+          expect(order, orderedEquals([...order]..sort()));
+        });
+      });
+
       testWidgets('the purchase of a voucher, its payment by card and the thanks', (tester) async {
         final cards = FakeCardPayments();
         await _onPage(size: size, cards: cards, tester, (api) async {
