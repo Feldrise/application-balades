@@ -17,7 +17,7 @@ import 'package:balade/features/gift_vouchers/management/new_payout_page.dart';
 import 'package:balade/features/gift_vouchers/management/offer_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
 import 'package:balade/features/gift_vouchers/owed_gift_vouchers_page.dart';
-import 'package:balade/features/navigation/main_page/main_page.dart';
+import 'package:balade/prototype/accueil/accueil_shell.dart';
 import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/public_ramble_details_page.dart';
@@ -66,9 +66,13 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
     // PROTOTYPE — throwaway, charte graphique
     GoRoute(path: '/prototype/charte', builder: (context, state) => CharteSpecimenPage(variant: state.uri.queryParameters['variant'])),
     ShellRoute(
-      builder: (context, state, child) => MainPage(child: LoadingOverlay(child: child)),
+      // PROTOTYPE — throwaway (proto/accueil-navigation) : navigation et accueil en trois variantes, au lieu de MainPage
+      builder: (context, state, child) => ProtoPublicShell(path: state.uri.path, child: LoadingOverlay(child: child)),
       routes: [
-        GoRoute(path: "/", redirect: (context, state) => '/balades'),
+        GoRoute(
+          path: "/",
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: ProtoHome(variant: state.uri.queryParameters['variant'])),
+        ),
         GoRoute(
           path: "/balades",
           pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const PublicRamblesPage()),
