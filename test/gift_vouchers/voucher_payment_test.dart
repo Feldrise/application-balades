@@ -1,8 +1,10 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
+import '../public/public_app.dart';
 import '../reservations/booker_app.dart';
 import '../support/fake_card_payments.dart';
 import 'voucher_payment_api.dart';
@@ -16,7 +18,7 @@ Future<void> _onPayment(WidgetTester tester, VoucherPaymentApi api, Future<void>
     await withClock(_now, () async {
       await pumpManagementApp(tester, api: api, location: '/mes-reservations/12/paiement', user: booker, size: phone);
       await check();
-      expect(tester.takeException(), isNull, reason: 'nothing overflows at 390 px');
+      expectNoOverflow(tester);
     });
   });
 }
@@ -39,8 +41,8 @@ void main() {
   testWidgets('a voucher pays part of the reservation, previewed first, and the rest is paid by card', (tester) async {
     final api = VoucherPaymentApi(balances: {'ABCD-EFGH-JKMN-PQRS': 1000});
     await _onPayment(tester, api, () async {
-      expect(find.text('J\'ai un bon cadeau'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Payer 18,50 €'), findsOneWidget);
+      expect(find.text('Vous avez un bon cadeau ?'), findsOneWidget);
+      expect(find.widgetWithText(CallToActionButton, 'Payer 18,50 €'), findsOneWidget);
 
       await _check(tester, 'abcd efgh jkmn pqrs');
 
@@ -51,8 +53,9 @@ void main() {
 
       expect(api.used, ['ABCDEFGHJKMNPQRS']);
       expect(find.text('10 € pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0 €.'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Payer 8,50 €'), findsOneWidget);
-      expect(find.text('J\'ai un bon cadeau'), findsOneWidget, reason: 'another voucher can pay the rest');
+      expect(find.widgetWithText(CallToActionButton, 'Payer 8,50 €'), findsOneWidget);
+      expect(find.text('Le reste par carte'), findsOneWidget);
+      expect(find.text('Vous avez un bon cadeau ?'), findsOneWidget, reason: 'another voucher can pay the rest');
     });
   });
 
@@ -66,15 +69,15 @@ void main() {
         await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
 
         await _tap(tester, find.text('Carte de test complète'));
-        final pay = find.widgetWithText(FilledButton, 'Payer 8,50 €');
+        final pay = find.widgetWithText(CallToActionButton, 'Payer 8,50 €');
         await tester.ensureVisible(pay);
         await tester.tap(pay);
-        // The button spins behind the dialog of the success: nothing settles.
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
 
         expect(cards.paid, [('pk_test_vera', 'pi_test_42_secret')], reason: 'the payment of 8,50 €, not the one of 18,50 €');
-        expect(find.text('Paiement réussi !'), findsOneWidget);
+        expect(currentLocation(tester), '/mes-reservations/12/payee');
+        expect(find.text('Merci, c\'est payé !'), findsOneWidget);
+        expect(find.text('10 € pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0 €.'), findsOneWidget);
       });
     });
   });
@@ -92,10 +95,9 @@ void main() {
       expect(api.used, ['AAAABBBBCCCCDDDD', 'EEEEFFFFGGGGHHHH']);
       expect(find.text('10 € pris sur le bon AAAA-BBBB-CCCC-DDDD. Solde restant sur le bon : 0 €.'), findsOneWidget);
       expect(find.text('8,50 € pris sur le bon EEEE-FFFF-GGGG-HHHH. Solde restant sur le bon : 41,50 €.'), findsOneWidget);
-      expect(find.textContaining('Votre réservation est payée'), findsOneWidget);
+      expect(currentLocation(tester), '/mes-reservations/12/payee', reason: 'paid without card');
+      expect(find.text('Merci, c\'est payé !'), findsOneWidget);
       expect(find.text('Carte de test complète'), findsNothing, reason: 'no card form once paid');
-      expect(find.text('J\'ai un bon cadeau'), findsNothing);
-      expect(find.widgetWithText(FilledButton, 'Voir ma réservation'), findsOneWidget);
     });
   });
 
@@ -114,7 +116,7 @@ void main() {
 
         expect(find.text(message), findsOneWidget);
         expect(find.widgetWithText(FilledButton, 'Utiliser ce bon'), findsNothing);
-        expect(find.widgetWithText(FilledButton, 'Payer 18,50 €'), findsOneWidget, reason: 'the card still pays it all');
+        expect(find.widgetWithText(CallToActionButton, 'Payer 18,50 €'), findsOneWidget, reason: 'the card still pays it all');
       });
     });
   }
@@ -125,7 +127,7 @@ void main() {
       VoucherPaymentApi(reservation: bookerReservation(status: 'pending')),
     ]) {
       await _onPayment(tester, api, () async {
-        expect(find.text('J\'ai un bon cadeau'), findsNothing);
+        expect(find.text('Vous avez un bon cadeau ?'), findsNothing);
       });
     }
   });

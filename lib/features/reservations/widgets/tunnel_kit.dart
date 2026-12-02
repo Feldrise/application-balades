@@ -424,11 +424,12 @@ class RambleThumb extends StatelessWidget {
             )
           : RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(12)),
     );
-    if (grey)
+    if (grey) {
       cover = ColorFiltered(
         colorFilter: const ColorFilter.matrix([0.33, 0.33, 0.33, 0, 0, 0.33, 0.33, 0.33, 0, 0, 0.33, 0.33, 0.33, 0, 0, 0, 0, 0, 0.6, 0]),
         child: cover,
       );
+    }
     final date = ramble?.localDate;
     return SizedBox(
       width: width,

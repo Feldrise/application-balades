@@ -28,6 +28,7 @@ import 'package:balade/features/reservations/confirm_reservation_page.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_booked_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
+import 'package:balade/features/reservations/reservation_paid_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/reserve_ramble_page.dart';
@@ -142,6 +143,17 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                     final child = id == null
                         ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
                         : ConfirmReservationPage(reservationId: id);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+                GoRoute(
+                  path: "payee",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final payment = state.extra is PaymentMade ? state.extra as PaymentMade : null;
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ReservationPaidPage(reservationId: id, payment: payment);
                     return _buildPageWithDefaultTransition(context: context, state: state, child: child);
                   },
                 ),

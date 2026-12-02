@@ -1,13 +1,15 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
-import 'package:balade/features/reservations/widgets/reservation_notices.dart';
+import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// « J'ai un bon cadeau », on the payment of a confirmed reservation: the booker types a code, sees what the voucher
+/// « Vous avez un bon cadeau ? », on the payment of a confirmed reservation: the booker types a code, sees what the voucher
 /// would pay, then uses it. The use is final: [onUsed] gets the reservation with the payment by card of the rest.
 class GiftVoucherPaymentField extends ConsumerStatefulWidget {
   const GiftVoucherPaymentField({super.key, required this.reservationId, required this.onUsed, this.enabled = true});
@@ -77,67 +79,73 @@ class _GiftVoucherPaymentFieldState extends ConsumerState<GiftVoucherPaymentFiel
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final text = Theme.of(context).textTheme;
+    final wide = PublicLayout.isWide(context);
     final preview = _preview;
     final enabled = widget.enabled && !_busy;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.card_giftcard, color: colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text('J\'ai un bon cadeau', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+    return TunnelPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Vous avez un bon cadeau ?', style: text.titleLarge?.copyWith(color: Charte.ink)),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Il paie tout ou partie de ce qu\'il reste à payer ; ce qu\'il lui reste est gardé pour une autre fois.',
+                      style: text.bodyMedium?.copyWith(color: Charte.muted),
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(width: 12),
+              ExcludeSemantics(child: Image.asset('assets/illustrations/homme-jumelles.webp', height: wide ? 96 : 72)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _code,
+            enabled: enabled,
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(labelText: 'Code du bon cadeau', hintText: 'XXXX-XXXX-XXXX-XXXX'),
+            onChanged: (_) {
+              if (_preview != null || _error != null) {
+                setState(() {
+                  _preview = null;
+                  _error = null;
+                });
+              }
+            },
+            onSubmitted: enabled ? (_) => _check() : null,
+          ),
+          const SizedBox(height: 10),
+          if (preview == null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton(onPressed: enabled ? _check : null, child: const Text('Vérifier')),
+            )
+          else ...[
+            TunnelNotice(giftVoucherPreviewText(preview), icon: Icons.card_giftcard),
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton(onPressed: enabled ? () => setState(() => _preview = null) : null, child: const Text('Annuler')),
+                FilledButton(onPressed: enabled ? () => _use(preview) : null, child: const Text('Utiliser ce bon')),
               ],
             ),
-            const SizedBox(height: 8),
-            Text('Le bon paie tout ou partie de ce qu\'il reste à payer ; ce qu\'il lui reste est gardé pour une autre fois.', style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _code,
-              enabled: enabled,
-              textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Code du bon cadeau', hintText: 'XXXX-XXXX-XXXX-XXXX', border: OutlineInputBorder()),
-              onChanged: (_) {
-                if (_preview != null || _error != null) {
-                  setState(() {
-                    _preview = null;
-                    _error = null;
-                  });
-                }
-              },
-              onSubmitted: enabled ? (_) => _check() : null,
-            ),
-            const SizedBox(height: 8),
-            if (preview == null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton(onPressed: enabled ? _check : null, child: const Text('Vérifier')),
-              )
-            else ...[
-              ReservationNotice(icon: Icons.card_giftcard, message: giftVoucherPreviewText(preview)),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  TextButton(onPressed: enabled ? () => setState(() => _preview = null) : null, child: const Text('Annuler')),
-                  FilledButton(onPressed: enabled ? () => _use(preview) : null, child: const Text('Utiliser ce bon')),
-                ],
-              ),
-            ],
-            if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
-            if (_error != null) ...[const SizedBox(height: 8), ReservationNotice(icon: Icons.error_outline, color: colorScheme.error, message: _error!)],
           ],
-        ),
+          if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
+          if (_error != null) ...[const SizedBox(height: 10), TunnelNotice(_error!, kind: NoticeKind.error)],
+        ],
       ),
     );
   }
@@ -150,4 +158,5 @@ String giftVoucherPreviewText(GiftVoucherUse preview) {
 }
 
 /// What the voucher paid, once used.
-String giftVoucherUsedText(GiftVoucherUse use) => '${formatMoney(use.amount)} pris sur le bon ${use.code}. Solde restant sur le bon : ${formatMoney(use.voucherBalance)}.';
+String giftVoucherUsedText(GiftVoucherUse use) =>
+    '${formatMoney(use.amount)} pris sur le bon ${use.code}. Solde restant sur le bon : ${formatMoney(use.voucherBalance)}.';

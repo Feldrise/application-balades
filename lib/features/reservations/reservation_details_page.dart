@@ -70,7 +70,7 @@ class _Detail extends ConsumerWidget {
             child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(20)),
           );
     final aside = ramble != null
-        ? _MeetingPanel(ramble: ramble, date: progress.rambleDate)
+        ? MeetingPanel(ramble: ramble, date: progress.rambleDate)
         : rambleAsync.hasError
         ? TunnelPanel(
             color: Charte.paleGreen,
@@ -245,8 +245,8 @@ class _Payment extends StatelessWidget {
 }
 
 /// The pale green panel of the day: the meeting point with Maps, the guides to call or write to, what to bring.
-class _MeetingPanel extends StatelessWidget {
-  const _MeetingPanel({required this.ramble, required this.date});
+class MeetingPanel extends StatelessWidget {
+  const MeetingPanel({super.key, required this.ramble, required this.date});
 
   final Ramble ramble;
   final DateTime? date;
