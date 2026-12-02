@@ -65,7 +65,7 @@ class CallToActionButton extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: compact ? 44 : 52),
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 22, vertical: 8),
-                    child: Center(widthFactor: expand ? null : 1, child: content),
+                    child: Center(widthFactor: expand ? null : 1, heightFactor: 1, child: content),
                   ),
                 ),
               ),
