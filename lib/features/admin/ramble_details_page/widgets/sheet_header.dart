@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
@@ -25,7 +26,7 @@ class SheetHeader extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: ManagementColors.deepGreen,
+        color: Charte.shadowGreen,
         image: cover == null || cover.isEmpty ? null : DecorationImage(image: NetworkImage('$kBaseUrl/uploads/ramble/${ramble.id}/$cover'), fit: BoxFit.cover, onError: (_, _) {}),
       ),
       child: Container(
@@ -83,12 +84,12 @@ class SheetHeader extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.place, size: 15, color: ManagementColors.lightGreen),
+                              const Icon(Icons.place, size: 15, color: Charte.accentBottom),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   place,
-                                  style: white?.copyWith(color: ManagementColors.lightGreen, decoration: TextDecoration.underline, decorationColor: ManagementColors.lightGreen),
+                                  style: white?.copyWith(color: Charte.accentBottom, decoration: TextDecoration.underline, decorationColor: Charte.accentBottom),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),

@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
@@ -29,7 +30,7 @@ class ReservationPayment extends StatelessWidget {
       textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: paid ? ManagementColors.green : ManagementColors.text),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.ink),
     );
   }
 }
@@ -67,13 +68,13 @@ class ReservationRow extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.event_outlined, size: 14, color: ManagementColors.muted),
+              const Icon(Icons.event_outlined, size: 14, color: Charte.muted),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(_when(reservation), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               const SizedBox(width: 12),
-              const Icon(Icons.group_outlined, size: 14, color: ManagementColors.muted),
+              const Icon(Icons.group_outlined, size: 14, color: Charte.muted),
               const SizedBox(width: 4),
               Text(_participants(reservation), style: theme.textTheme.bodySmall),
               const SizedBox(width: 12),
@@ -116,7 +117,7 @@ class ReservationTableHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ManagementColumnLabel(label),
-            if (active) Icon(sortAscending ? Icons.arrow_upward : Icons.arrow_downward, size: 12, color: ManagementColors.muted),
+            if (active) Icon(sortAscending ? Icons.arrow_upward : Icons.arrow_downward, size: 12, color: Charte.muted),
           ],
         ),
       );
@@ -160,7 +161,7 @@ class ReservationTableRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      color: selected ? ManagementColors.mint.withValues(alpha: 0.5) : null,
+      color: selected ? Charte.paleGreen.withValues(alpha: 0.5) : null,
       child: InkWell(
         onTap: onOpen,
         child: Padding(

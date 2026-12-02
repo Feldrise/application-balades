@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -63,7 +64,7 @@ class _StatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = selected ? ManagementColors.deepGreen : Colors.white;
+    final foreground = selected ? Charte.shadowGreen : Colors.white;
     return Semantics(
       button: true,
       selected: selected,

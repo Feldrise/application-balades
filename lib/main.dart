@@ -6,7 +6,6 @@ import 'package:balade/features/navigation/routed_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl_standalone.dart';
-import 'util.dart';
 import 'themes/theme.dart';
 
 Future<void> main() async {
@@ -22,20 +21,10 @@ Future<void> main() async {
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  static final _theme = a2Theme();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // final brightness = View.of(context).platformDispatcher.platformBrightness;
-    final brightness = Brightness.light;
-
-    // Retrieves the default theme for the platform
-    //TextTheme textTheme = Theme.of(context).textTheme;
-
-    // Use with Google Fonts package to use downloadable fonts
-    TextTheme textTheme = createTextTheme(context, "Lora", "Lato");
-
-    MaterialTheme theme = MaterialTheme(textTheme);
-
     return FutureBuilder(
       future: ref.read(authenticationProvider.notifier).init(shouldFakeDelay: false),
 
@@ -44,7 +33,7 @@ class MyApp extends ConsumerWidget {
           return const SplashScreen();
         }
 
-        return RoutedApp(theme: brightness == Brightness.light ? theme.light() : theme.dark());
+        return RoutedApp(theme: _theme);
       },
     );
   }

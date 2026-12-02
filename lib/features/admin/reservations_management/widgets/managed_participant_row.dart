@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -27,12 +28,12 @@ class ManagedParticipantRow extends StatelessWidget {
           leading ??
               SizedBox(
                 width: 32,
-                child: Icon(Icons.person_outline, size: 16, color: ManagementColors.muted.withValues(alpha: muted ? 0.6 : 1)),
+                child: Icon(Icons.person_outline, size: 16, color: Charte.muted.withValues(alpha: muted ? 0.6 : 1)),
               ),
           Expanded(
             child: Text(
               '${participant.firstName} ${participant.lastName}',
-              style: theme.textTheme.bodyMedium?.copyWith(color: muted ? ManagementColors.muted : null),
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted ? Charte.muted : null),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

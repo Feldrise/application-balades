@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/admin/layout/management_navigation.dart';
@@ -83,7 +84,7 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = Theme.of(context).textTheme.labelMedium;
     return NavigationBar(
-      backgroundColor: ManagementColors.deepGreen,
+      backgroundColor: Charte.shadowGreen,
       indicatorColor: Colors.white.withValues(alpha: 0.16),
       selectedIndex: selected,
       height: 64,
@@ -117,7 +118,7 @@ class _Sidebar extends StatelessWidget {
       extended: extended,
       minWidth: 80,
       minExtendedWidth: 232,
-      backgroundColor: ManagementColors.deepGreen,
+      backgroundColor: Charte.shadowGreen,
       indicatorColor: Colors.white.withValues(alpha: 0.16),
       selectedIndex: selected,
       onDestinationSelected: onSelected,
@@ -129,7 +130,7 @@ class _Sidebar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-          child: const AppLogo(height: 30, width: 42),
+          child: const AppLogo.badge(height: 30, width: 42),
         ),
       ),
       trailing: Expanded(

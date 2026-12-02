@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/navigation/main_page/widgets/navigation_panel.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +9,7 @@ class MainNavigationDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: ManagementColors.deepGreen,
+      backgroundColor: Charte.shadowGreen,
       child: NavigationPanel(onNavigated: () => Navigator.pop(context)),
     );
   }

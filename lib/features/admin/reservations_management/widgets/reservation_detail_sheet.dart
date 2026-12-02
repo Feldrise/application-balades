@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
@@ -58,7 +59,7 @@ class _ReservationDetail extends ConsumerWidget {
             ReservationStatusBadge(status: reservation.status),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? ManagementColors.green : ManagementColors.muted)),
+              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.muted)),
             ),
             BookerContactButtons(reservation: reservation),
           ],

@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:flutter/material.dart';
 
@@ -23,7 +24,7 @@ class BookerPageFrame extends StatelessWidget {
       data: managementTheme(Theme.of(context)),
       child: Builder(
         builder: (context) => Scaffold(
-          backgroundColor: ManagementColors.background,
+          backgroundColor: Charte.background,
           body: Column(
             children: [
               ManagementPageHeader(title: title, subtitle: subtitle, leading: leading, actions: actions, linkToPublicSite: false),

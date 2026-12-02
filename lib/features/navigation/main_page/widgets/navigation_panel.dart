@@ -1,5 +1,5 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/widgets/app_logo.dart';
-import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/navigation/main_page/widgets/navigation_items.dart';
@@ -29,7 +29,7 @@ class NavigationPanel extends ConsumerWidget {
     }
 
     return Material(
-      color: ManagementColors.deepGreen,
+      color: Charte.shadowGreen,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,7 +61,7 @@ class NavigationPanel extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               child: authed == null
                   ? FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ManagementColors.deepGreen),
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Charte.shadowGreen),
                       onPressed: () => go('/connexion'),
                       icon: const Icon(Icons.login, size: 18),
                       label: const Text('Se connecter'),

@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/guides/providers/current_guide_provider.dart';
@@ -152,10 +153,10 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
                   SegmentedButton<_Tab>(
                     showSelectedIcon: false,
                     style: SegmentedButton.styleFrom(
-                      selectedBackgroundColor: ManagementColors.deepGreen,
+                      selectedBackgroundColor: Charte.shadowGreen,
                       selectedForegroundColor: Colors.white,
-                      backgroundColor: ManagementColors.surface,
-                      side: const BorderSide(color: ManagementColors.border),
+                      backgroundColor: Charte.surface,
+                      side: const BorderSide(color: Charte.line),
                     ),
                     segments: [
                       ButtonSegment(value: _Tab.participants, label: Text('Participants (${sheet.placesTaken})')),

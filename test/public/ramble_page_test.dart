@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ Ramble _champignons({bool cancelled = false}) => balade(7, inDays: 20, title: 'S
 );
 
 /// Whether [text] sits in the deep green header of the style D.
-Finder _inGreenHeader(String text) => find.descendant(of: find.byWidgetPredicate((w) => w is Material && w.color == ManagementColors.deepGreen), matching: find.text(text));
+Finder _inGreenHeader(String text) => find.descendant(of: find.byWidgetPredicate((w) => w is Material && w.color == Charte.shadowGreen), matching: find.text(text));
 
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {

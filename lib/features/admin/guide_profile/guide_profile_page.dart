@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/forms/form_layout.dart';
 import 'package:balade/core/widgets/error_snackbar.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -208,7 +209,7 @@ class _OwedLink extends StatelessWidget {
           child: ManagementPanel(
             children: [
               ListTile(
-                leading: const Icon(Icons.card_giftcard, color: ManagementColors.green),
+                leading: const Icon(Icons.card_giftcard, color: Charte.shadowGreen),
                 title: const Text('Bons cadeaux : ce qui m\'est dû'),
                 subtitle: const Text('Les bons utilisés sur vos balades et leurs reversements'),
                 trailing: const Icon(Icons.chevron_right),

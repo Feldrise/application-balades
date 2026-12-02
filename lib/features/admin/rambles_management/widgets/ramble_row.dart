@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
@@ -163,8 +164,8 @@ class RambleThumbnail extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      color: ManagementColors.mint,
-      child: Icon(Icons.landscape, size: size / 2, color: ManagementColors.green),
+      color: Charte.paleGreen,
+      child: Icon(Icons.landscape, size: size / 2, color: Charte.shadowGreen),
     );
     final cover = ramble.coverImage;
     return ClipRRect(

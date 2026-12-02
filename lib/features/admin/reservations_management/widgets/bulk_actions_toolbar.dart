@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -25,7 +26,7 @@ class BulkActionsToolbar extends ConsumerWidget {
 
     final theme = Theme.of(context);
     return Material(
-      color: ManagementColors.deepGreen,
+      color: Charte.shadowGreen,
       child: SafeArea(
         top: false,
         child: Padding(

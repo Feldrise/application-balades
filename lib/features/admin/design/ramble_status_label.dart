@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,7 @@ import 'package:flutter/material.dart';
   if (ramble.isCancelled) return ('Annulée', ManagementColors.cancelled);
   if (ramble.isDraft) return ('Brouillon', ManagementColors.draft);
   if (ramble.isScheduled) return ('Programmée', ManagementColors.pending);
-  return ('Publiée', ManagementColors.green);
+  return ('Publiée', Charte.shadowGreen);
 }
 
 /// The status of a balade, as a coloured dot and its label.

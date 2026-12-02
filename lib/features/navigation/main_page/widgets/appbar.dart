@@ -1,5 +1,5 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/widgets/app_logo.dart';
-import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/themes/screen_helper.dart';
 import 'package:flutter/material.dart';
 
@@ -19,7 +19,7 @@ class BeAppbar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       elevation: 0,
-      backgroundColor: ManagementColors.deepGreen,
+      backgroundColor: Charte.shadowGreen,
       foregroundColor: Colors.white,
       title: Row(
         children: [

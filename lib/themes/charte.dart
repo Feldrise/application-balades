@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+/// The colours of the A2 charter (« Forêt + Ticket »), drawn from the gift voucher PDF: the single source from which
+/// the public theme and the theme of the Espace guide are both built.
+abstract final class Charte {
+  /// Text.
+  static const ink = Color(0xff1c2a1e);
+
+  /// Secondary text.
+  static const muted = Color(0xff56665a);
+
+  /// Page background, under white surfaces.
+  static const background = Color(0xfff6f8f4);
+  static const surface = Colors.white;
+
+  /// Hairlines between rows, borders of fields and panels.
+  static const line = Color(0xffd5dfd6);
+
+  /// Shadow green: buttons, links, accent text, and the solid background of the footer only.
+  static const shadowGreen = Color(0xff0b6d14);
+
+  /// Dark green of the icons, and of large text only.
+  static const iconGreen = Color(0xff0e8c19);
+
+  /// Accent green of the logo oval, top and bottom: the price oval and hairlines, never text.
+  static const accentTop = Color(0xff12b515);
+  static const accentBottom = Color(0xff1ed45a);
+  static const accentGradient = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [accentTop, accentBottom]);
+
+  /// Yellow of the call-to-action button: only to book, to offer and to pay.
+  static const yellow = Color(0xffffcb00);
+
+  /// Red of the « À OFFRIR » label, large text only.
+  static const giftRed = Color(0xffff1515);
+
+  /// Full balades and errors: dark red on pale pink.
+  static const darkRed = Color(0xffb3000c);
+  static const palePink = Color(0xffffe4e2);
+
+  /// Background of the gift voucher band and of the ticket-like boxes.
+  static const cream = Color(0xfffff6d6);
+
+  /// Pale green of the booking boxes and of selected chips.
+  static const paleGreen = Color(0xffe8f3e6);
+
+  /// Families of the embedded fonts: Lato for titles and interface, Lora for running text.
+  static const lato = 'Lato';
+  static const lora = 'Lora';
+}

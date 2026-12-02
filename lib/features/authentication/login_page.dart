@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/form_validator.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -162,7 +163,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       data: managementTheme(Theme.of(context)),
       child: Builder(
         builder: (context) => Scaffold(
-          backgroundColor: ManagementColors.background,
+          backgroundColor: Charte.background,
           body: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -170,9 +171,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: ManagementColors.surface,
+                    color: Charte.surface,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: ManagementColors.border),
+                    border: Border.all(color: Charte.line),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Form(
@@ -298,7 +299,7 @@ class _Header extends StatelessWidget {
       _Step.code => 'Saisissez le code reçu par email.',
     };
     return Container(
-      color: ManagementColors.deepGreen,
+      color: Charte.shadowGreen,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,7 +324,7 @@ class _PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton.icon(
-      style: FilledButton.styleFrom(backgroundColor: ManagementColors.green, padding: const EdgeInsets.symmetric(vertical: 14)),
+      style: FilledButton.styleFrom(backgroundColor: Charte.shadowGreen, padding: const EdgeInsets.symmetric(vertical: 14)),
       onPressed: isLoading ? null : onPressed,
       icon: isLoading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(icon, size: 18),
       label: Text(label),
@@ -341,17 +342,17 @@ class _ErrorMessage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: ManagementColors.cancelled.withValues(alpha: 0.08),
+        color: Charte.darkRed.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ManagementColors.cancelled.withValues(alpha: 0.3)),
+        border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, color: ManagementColors.cancelled, size: 20),
+          const Icon(Icons.error_outline, color: Charte.darkRed, size: 20),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ManagementColors.cancelled)),
+            child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.darkRed)),
           ),
         ],
       ),

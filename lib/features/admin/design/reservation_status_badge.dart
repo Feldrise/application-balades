@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ Color reservationStatusColor(ReservationStatus? status) => switch (status) {
   ReservationStatus.pending => ManagementColors.pending,
   ReservationStatus.waitingList => ManagementColors.waitingList,
   ReservationStatus.cancelled => ManagementColors.cancelled,
-  null => ManagementColors.muted,
+  null => Charte.muted,
 };
 
 /// The status badge of a reservation. With [onTap] it becomes the clickable variant (a ▾ marks it),

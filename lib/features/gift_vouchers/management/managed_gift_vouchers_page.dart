@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'dart:async';
 
 import 'package:balade/features/admin/design/design.dart';
@@ -83,7 +84,7 @@ class _VoucherListState extends ConsumerState<_VoucherList> {
                 ManagementPanel(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.payments_outlined, color: ManagementColors.green),
+                      leading: const Icon(Icons.payments_outlined, color: Charte.shadowGreen),
                       title: const Text('Reversements'),
                       subtitle: const Text('Ce que vous devez aux guides et vos virements'),
                       trailing: const Icon(Icons.chevron_right),
@@ -158,7 +159,7 @@ class _VoucherRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: Charte.muted);
     return InkWell(
       onTap: () => context.go('/admin/bons-cadeaux/${voucher.id}'),
       child: Padding(

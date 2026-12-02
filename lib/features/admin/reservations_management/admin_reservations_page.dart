@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
@@ -180,7 +181,7 @@ class _Content extends ConsumerWidget {
                 ),
               TextButton.icon(
                 onPressed: onFilters,
-                style: TextButton.styleFrom(foregroundColor: ManagementColors.green, visualDensity: VisualDensity.compact),
+                style: TextButton.styleFrom(foregroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
                 icon: const Icon(Icons.tune, size: 18),
                 label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres · $activeFilters'),
               ),

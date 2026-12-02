@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -67,20 +68,20 @@ class RamblePublicCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: ManagementColors.cancelled.withValues(alpha: 0.1),
+                            color: Charte.darkRed.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: ManagementColors.cancelled.withValues(alpha: 0.3)),
+                            border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.cancel, size: 16, color: ManagementColors.cancelled),
+                                  Icon(Icons.cancel, size: 16, color: Charte.darkRed),
                                   const SizedBox(width: 4),
                                   Text(
                                     'Balade annulée',
-                                    style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.cancelled, fontWeight: FontWeight.w600),
+                                    style: theme.textTheme.bodySmall?.copyWith(color: Charte.darkRed, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
@@ -251,7 +252,7 @@ class RamblePublicCard extends StatelessWidget {
             height: 120,
             width: double.infinity,
             decoration: BoxDecoration(color: Colors.grey.withValues(alpha: 0.4)),
-            child: Center(child: Icon(Icons.cancel, size: 32, color: ManagementColors.cancelled)),
+            child: Center(child: Icon(Icons.cancel, size: 32, color: Charte.darkRed)),
           ),
         ],
       );
@@ -284,13 +285,13 @@ class RamblePublicCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: ManagementColors.cancelled.withValues(alpha: 0.1),
+        color: Charte.darkRed.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ManagementColors.cancelled.withValues(alpha: 0.3)),
+        border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
       ),
       child: Text(
         'Annulée',
-        style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.cancelled, fontWeight: FontWeight.w500),
+        style: theme.textTheme.bodySmall?.copyWith(color: Charte.darkRed, fontWeight: FontWeight.w500),
       ),
     );
   }

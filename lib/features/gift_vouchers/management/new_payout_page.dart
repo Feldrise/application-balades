@@ -1,3 +1,4 @@
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
@@ -166,7 +167,7 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Le montant d\'un reversement doit être positif : les recrédits après reversement se déduisent du prochain.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted),
+                      style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted),
                     ),
                   ),
                 if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),

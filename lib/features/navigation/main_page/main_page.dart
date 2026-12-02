@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:balade/features/navigation/main_page/widgets/appbar.dart';
 import 'package:balade/features/navigation/main_page/widgets/navigation_drawer.dart';
 import 'package:balade/features/navigation/main_page/widgets/side_navigation.dart';
@@ -30,7 +30,7 @@ class _MainPageState extends State<MainPage> {
         children: [
           if (isDesktop || isTablet) SideNavigation(isDesktop: isDesktop),
           Expanded(
-            child: ColoredBox(color: ManagementColors.background, child: widget.child),
+            child: ColoredBox(color: Charte.background, child: widget.child),
           ),
         ],
       ),

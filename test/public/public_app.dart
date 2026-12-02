@@ -32,7 +32,7 @@ Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required 
         cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(
-        theme: MaterialTheme(Typography.material2021().black).light(),
+        theme: a2Theme(),
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
