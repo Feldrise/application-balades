@@ -73,7 +73,7 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
-      expect(find.textContaining('10h00 · Forêt de Paimpont · Vera'), findsOneWidget);
+      expect(find.textContaining('10h00 · Brocéliande · Forêt de Paimpont · Vera'), findsOneWidget);
       expect(find.text('3/10'), findsOneWidget);
       expect(find.text('Publiée'), findsOneWidget);
       expect(find.text(_months[date.month - 1]), findsOneWidget);
@@ -108,6 +108,7 @@ void main() {
         expect(find.text('CETTE SEMAINE · 1'), findsOneWidget);
         expect(find.text('PLUS TARD · 1'), findsOneWidget);
         expect(find.text('Val'), findsOneWidget);
+        expect(find.textContaining('Brocéliande · Paimpont'), findsNWidgets(2), reason: 'the zone of each balade, to spot a misplaced one');
 
         await tester.tap(find.text('Brame du cerf'));
         await tester.pump();

@@ -1,0 +1,50 @@
+import 'package:balade/features/guides/models/guide/guide.dart';
+
+/// How the site presents one of its guides: a portrait and words written in the app, taken from the showcase site.
+class PresentedGuide {
+  const PresentedGuide({required this.photo, required this.pitch, required this.topics});
+
+  /// The portrait, an asset of the app.
+  final String photo;
+
+  /// The presentation of the guide, in one or two sentences.
+  final String pitch;
+
+  /// The specialities of the guide, shortest first.
+  final List<String> topics;
+}
+
+/// The guides presented by the site, found by the identifier of their guide profile in the API. A new guide asks
+/// for an update of the app; the others show their avatar and biography from the API.
+const Map<int, PresentedGuide> presentedGuides = {
+  // Vera Lorenzetti
+  2: PresentedGuide(
+    photo: 'assets/images/guide-vera.webp',
+    pitch: 'Écologue, secrétaire de la Société Mycologique de Rennes. Balades, ateliers et conférences sur les champignons, les plantes et l\'écologie.',
+    topics: ['Champignons', 'Plantes', 'Écologie'],
+  ),
+  // Valentin Legendre
+  5: PresentedGuide(
+    photo: 'assets/images/guide-valentin.webp',
+    pitch: 'Animateur nature, ornithologue de cœur. Balades et animations pour petits et grands sur les oiseaux, les insectes, les amphibiens et les reptiles.',
+    topics: ['Oiseaux', 'Insectes', 'Amphibiens'],
+  ),
+  // Val Fortina
+  6: PresentedGuide(
+    photo: 'assets/images/guide-val.webp',
+    pitch: 'Installée au cœur de Brocéliande. Balades en français et en anglais sur l\'usage traditionnel des plantes, la botanique et les écosystèmes.',
+    topics: ['Usages des plantes', 'Botanique', 'Brocéliande'],
+  ),
+};
+
+extension GuidePresentation on Guide {
+  PresentedGuide? get presentation => presentedGuides[id];
+
+  String get fullName => '$firstName $lastName';
+
+  /// The presentation written in the app, else the biography or the specialities given to the API.
+  String get pitch => presentation?.pitch ?? (bio?.trim().isNotEmpty == true ? bio!.trim() : (specialties ?? '').trim());
+
+  /// « Champignons · Plantes · Écologie », or the specialities given to the API.
+  String get topics => presentation?.topics.join(' · ') ?? (specialties ?? '').trim();
+}

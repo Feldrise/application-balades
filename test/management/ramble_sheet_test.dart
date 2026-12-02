@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -146,6 +147,36 @@ void main() {
       expect(find.text('Dupliquer'), findsOneWidget);
       expect(find.text('claire@example.com'), findsNothing);
       expect(find.text('Annuler la balade'), findsNothing, reason: 'destructive actions sit in the « ⋯ » menu');
+    });
+  });
+
+  testWidgets('a duplicated balade keeps its zone: its form sends it without choosing it again', (tester) async {
+    final api = FakeApi(
+      rambles: [
+        balade(1, inDays: 3, zone: 'rennes').copyWith(meetingPoint: 'Parking de l\'étang', description: 'Une matinée en forêt.', prices: const [RamblePrice(label: 'Adulte', amount: 12)]),
+      ],
+      reservations: [_claire],
+    );
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: tablet);
+
+      await tester.tap(find.text('Balade'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dupliquer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Dupliquer'));
+      await tester.pumpAndSettle();
+
+      expect(currentLocation(tester), '/admin/modifier-balade/101');
+      // The « Balade dupliquée » snackbar covers the action bar for a while
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      final save = api.requests.lastWhere((r) => r.method == 'PUT');
+      expect(save.url.path, endsWith('/rambles/101'));
+      expect(jsonDecode(save.body)['zone'], 'rennes');
     });
   });
 
