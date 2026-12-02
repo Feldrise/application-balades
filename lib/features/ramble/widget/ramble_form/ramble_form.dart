@@ -18,6 +18,7 @@ import 'package:balade/features/guides/widgets/guide_small_card.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/rambles_service.dart';
 import 'package:balade/features/ramble/widget/ramble_form/widgets/pricing_list.dart';
+import 'package:balade/features/ramble/widget/ramble_form/widgets/zone_field.dart';
 import 'package:date_field/date_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +61,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
   String _selectedType = "decouverte"; // Default type
   DateTime? _selectedDate;
   String _selectedDifficulty = "facile"; // Default difficulty
+  String? _selectedZone; // No zone beforehand: the guide must choose one
   Duration _selectedDuration = const Duration(hours: 2);
 
   final List<int> _selectedGuides = [];
@@ -94,6 +96,8 @@ class RambleFormState extends ConsumerState<RambleForm> {
     _selectedType = widget.initialRamble?.type ?? "decouverte";
     _selectedDate = widget.initialRamble?.date;
     _selectedDifficulty = widget.initialRamble?.difficulty ?? "facile";
+    // A duplicated balade comes with the zone of the original
+    _selectedZone = rambleZoneLabels.containsKey(widget.initialRamble?.zone) ? widget.initialRamble!.zone : null;
     _selectedDuration = widget.initialRamble?.estimatedDuration ?? const Duration(hours: 2);
 
     _selectedGuides.addAll(widget.initialRamble?.guides.map((g) => g.id) ?? []);
@@ -342,6 +346,10 @@ class RambleFormState extends ConsumerState<RambleForm> {
             FormSection(
               title: 'Lieu et logistique',
               children: [
+                FormLargeField(
+                  child: ZoneField(initialValue: _selectedZone, onChanged: (zone) => setState(() => _selectedZone = zone)),
+                ),
+
                 TextFormField(
                   controller: _locationController,
                   decoration: const InputDecoration(labelText: 'Lieu général', hintText: 'Ex: Forêt de Fontainebleau'),
@@ -685,6 +693,8 @@ class RambleFormState extends ConsumerState<RambleForm> {
         'type': _selectedType,
         'date': _selectedDate?.toUtc().toIso8601String(),
         'location': _locationController.text,
+        // Required by the API on every save, the edition included
+        'zone': _selectedZone,
         'meeting_point': _meetingPointController.text,
         'meeting_latitude': double.tryParse(_meetingLatitudeController.text),
         'meeting_longitude': double.tryParse(_meetingLongitudeController.text),

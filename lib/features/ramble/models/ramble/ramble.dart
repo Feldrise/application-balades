@@ -32,6 +32,9 @@ Map<String, Color> rambleDifficultyColors = {'facile': Colors.green, 'modere': C
 
 Map<String, String> rambleDifficultyLabels = {'facile': 'Facile', 'modere': 'Modéré', 'difficile': 'Difficile'};
 
+/// The zones a balade takes place in, as the API names them, with their labels. The API refuses any other value.
+const Map<String, String> rambleZoneLabels = {'rennes': 'Rennes', 'broceliande': 'Brocéliande'};
+
 enum PublicationMode { publishNow, draft, scheduled }
 
 @freezed
@@ -48,6 +51,8 @@ abstract class Ramble with _$Ramble {
     required String type,
     @DateSerializer() DateTime? date,
     String? location,
+    // The zone of the balade (a key of [rambleZoneLabels]); always set by the API, absent from older fixtures
+    String? zone,
     @JsonKey(name: 'meeting_point') String? meetingPoint,
     @JsonKey(name: 'meeting_latitude') double? meetingLatitude,
     @JsonKey(name: 'meeting_longitude') double? meetingLongitude,
@@ -78,6 +83,9 @@ abstract class Ramble with _$Ramble {
   bool get isDraft => publishedAt == null;
 
   bool get isScheduled => publishedAt != null && publishedAt!.isAfter(DateTime.now());
+
+  /// « Rennes », « Brocéliande », or null when the zone is unknown.
+  String? get zoneLabel => rambleZoneLabels[zone];
 }
 
 @freezed

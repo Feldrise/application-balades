@@ -47,7 +47,7 @@ class RambleRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  [_time(ramble.date), if (ramble.location?.isNotEmpty == true) ramble.location!, _guides(ramble)].join(' · '),
+                  [_time(ramble.date), ?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!, _guides(ramble)].join(' · '),
                   style: theme.textTheme.bodySmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -103,7 +103,7 @@ class RambleTableRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text([_time(ramble.date), if (ramble.location?.isNotEmpty == true) ramble.location!].join(' · '), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text([_time(ramble.date), ?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!].join(' · '), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
