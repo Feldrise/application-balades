@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const _keys = ['0', 'A', 'B', 'C'];
+const _keys = ['0', 'A', 'A2', 'B', 'C'];
 
 class CharteSpecimenPage extends StatelessWidget {
   const CharteSpecimenPage({super.key, required this.variant});
@@ -103,7 +103,9 @@ class _Specimen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                c.primaryButton('Réserver'),
+                c.ctaButton('Réserver'),
+                const SizedBox(height: 14),
+                c.primaryButton('Continuer'),
                 const SizedBox(height: 14),
                 c.secondaryButton('Offrir une balade', icon: Icons.card_giftcard),
                 const SizedBox(height: 14),

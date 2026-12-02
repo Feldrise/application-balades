@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'chart_foret2.dart';
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Couleurs du PDF du bon cadeau (api-gift-pdf/pkg/giftvouchers/pdf.go)
 abstract final class Pdf {
@@ -138,6 +140,9 @@ abstract class Charte {
 
   // --- Boutons
   Widget primaryButton(String label, {IconData? icon, bool enabled = true});
+
+  /// Bouton d'appel à la conversion (réserver, offrir) ; le bouton principal par défaut.
+  Widget ctaButton(String label, {IconData? icon}) => primaryButton(label, icon: icon);
   Widget secondaryButton(String label, {IconData? icon});
   Widget textButton(String label) => Text(label, style: uiFont(15, color: primary).copyWith(decoration: TextDecoration.underline, decorationColor: primary));
 
@@ -483,8 +488,8 @@ class ChartForet extends Charte {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  _filled('Voir les balades', bg: Colors.white, fg: Pdf.shadow),
-                  _outlined('Offrir une balade', fg: Colors.white, icon: Icons.card_giftcard),
+                  filled('Voir les balades', bg: Colors.white, fg: Pdf.shadow),
+                  outlined('Offrir une balade', fg: Colors.white, icon: Icons.card_giftcard),
                 ],
               ),
             ],
@@ -504,7 +509,7 @@ class ChartForet extends Charte {
     ],
   );
 
-  Widget _filled(String label, {required Color bg, required Color fg, IconData? icon, bool enabled = true}) => FilledButton.icon(
+  Widget filled(String label, {required Color bg, required Color fg, IconData? icon, bool enabled = true}) => FilledButton.icon(
     onPressed: enabled ? () {} : null,
     icon: icon == null ? null : Icon(icon, size: 18),
     label: Text(label),
@@ -520,7 +525,7 @@ class ChartForet extends Charte {
     ),
   );
 
-  Widget _outlined(String label, {required Color fg, IconData? icon}) => OutlinedButton.icon(
+  Widget outlined(String label, {required Color fg, IconData? icon}) => OutlinedButton.icon(
     onPressed: () {},
     icon: icon == null ? null : Icon(icon, size: 18),
     label: Text(label),
@@ -535,10 +540,10 @@ class ChartForet extends Charte {
   );
 
   @override
-  Widget primaryButton(String label, {IconData? icon, bool enabled = true}) => _filled(label, bg: Pdf.shadow, fg: Colors.white, icon: icon, enabled: enabled);
+  Widget primaryButton(String label, {IconData? icon, bool enabled = true}) => filled(label, bg: Pdf.shadow, fg: Colors.white, icon: icon, enabled: enabled);
 
   @override
-  Widget secondaryButton(String label, {IconData? icon}) => _outlined(label, fg: Pdf.shadow, icon: icon);
+  Widget secondaryButton(String label, {IconData? icon}) => outlined(label, fg: Pdf.shadow, icon: icon);
 
   @override
   Widget badge(String text, BadgeKind kind) {
@@ -587,9 +592,9 @@ class ChartForet extends Charte {
             children: [
               Text(r.title, style: titleFont(18)),
               const SizedBox(height: 8),
-              _meta(Icons.schedule, r.time),
-              _meta(Icons.place_outlined, r.place),
-              _meta(Icons.person_outline, 'Avec ${r.guide}'),
+              meta(Icons.schedule, r.time),
+              meta(Icons.place_outlined, r.place),
+              meta(Icons.person_outline, 'Avec ${r.guide}'),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -608,7 +613,7 @@ class ChartForet extends Charte {
     ),
   );
 
-  Widget _meta(IconData icon, String text) => Padding(
+  Widget meta(IconData icon, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 4),
     child: Row(children: [Icon(icon, size: 16, color: Pdf.darkGreen), const SizedBox(width: 6), Expanded(child: Text(text, style: bodyFont(14, color: muted)))]),
   );
@@ -735,7 +740,7 @@ class ChartTicket extends Charte {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Transform.rotate(angle: -0.08, child: _sticker('NOUVEAU PROGRAMME')),
+                  Transform.rotate(angle: -0.08, child: sticker('NOUVEAU PROGRAMME')),
                   const SizedBox(height: 16),
                   shadowedText('SORTEZ OBSERVER LE VIVANT !', titleFont(wide ? 48 : 34, color: Pdf.yellow), Pdf.shadow, offset: 3),
                   const SizedBox(height: 12),
@@ -751,7 +756,7 @@ class ChartTicket extends Charte {
     ),
   );
 
-  Widget _sticker(String text, {Color fg = Pdf.red, Color bg = Colors.white}) => Container(
+  Widget sticker(String text, {Color fg = Pdf.red, Color bg = Colors.white}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     color: bg,
     child: Text(text, style: GoogleFonts.lato(fontSize: 15, fontWeight: FontWeight.w900, color: fg)),
@@ -766,7 +771,7 @@ class ChartTicket extends Charte {
     ],
   );
 
-  Widget _chunky(String label, {required Color bg, required Color fg, required Color shadow, IconData? icon, bool enabled = true}) => Opacity(
+  Widget chunky(String label, {required Color bg, required Color fg, required Color shadow, IconData? icon, bool enabled = true}) => Opacity(
     opacity: enabled ? 1 : 0.4,
     child: Container(
       decoration: BoxDecoration(
@@ -786,13 +791,13 @@ class ChartTicket extends Charte {
     ),
   );
 
-  Widget _whiteButton(String label) => _chunky(label, bg: Colors.white, fg: Pdf.ink, shadow: Pdf.shadow);
+  Widget _whiteButton(String label) => chunky(label, bg: Colors.white, fg: Pdf.ink, shadow: Pdf.shadow);
 
   @override
-  Widget primaryButton(String label, {IconData? icon, bool enabled = true}) => _chunky(label.toUpperCase(), bg: Pdf.yellow, fg: Pdf.ink, shadow: Pdf.shadow, icon: icon, enabled: enabled);
+  Widget primaryButton(String label, {IconData? icon, bool enabled = true}) => chunky(label.toUpperCase(), bg: Pdf.yellow, fg: Pdf.ink, shadow: Pdf.shadow, icon: icon, enabled: enabled);
 
   @override
-  Widget secondaryButton(String label, {IconData? icon}) => _chunky(label.toUpperCase(), bg: Colors.white, fg: Pdf.ink, shadow: Pdf.ink, icon: icon);
+  Widget secondaryButton(String label, {IconData? icon}) => chunky(label.toUpperCase(), bg: Colors.white, fg: Pdf.ink, shadow: Pdf.ink, icon: icon);
 
   @override
   Widget textButton(String label) => Text(label.toUpperCase(), style: GoogleFonts.lato(fontSize: 15, fontWeight: FontWeight.w900, color: Pdf.darkGreen, decoration: TextDecoration.underline, decorationColor: Pdf.yellow, decorationThickness: 3));
@@ -801,10 +806,10 @@ class ChartTicket extends Charte {
   Widget badge(String text, BadgeKind kind) {
     final t = text.toUpperCase();
     return switch (kind) {
-      BadgeKind.full => Transform.rotate(angle: -0.07, child: _sticker(t, fg: Colors.white, bg: Pdf.red)),
-      BadgeKind.few => Transform.rotate(angle: 0.05, child: Container(decoration: BoxDecoration(border: Border.all(color: Pdf.red, width: 2)), child: _sticker(t))),
-      BadgeKind.places => _sticker(t, fg: Pdf.ink, bg: Pdf.codeFill),
-      BadgeKind.confirmed => _sticker(t, fg: Pdf.ink, bg: Pdf.logoGreen),
+      BadgeKind.full => Transform.rotate(angle: -0.07, child: sticker(t, fg: Colors.white, bg: Pdf.red)),
+      BadgeKind.few => Transform.rotate(angle: 0.05, child: Container(decoration: BoxDecoration(border: Border.all(color: Pdf.red, width: 2)), child: sticker(t))),
+      BadgeKind.places => sticker(t, fg: Pdf.ink, bg: Pdf.codeFill),
+      BadgeKind.confirmed => sticker(t, fg: Pdf.ink, bg: Pdf.logoGreen),
     };
   }
 
@@ -838,7 +843,7 @@ class ChartTicket extends Charte {
           children: [
             AspectRatio(aspectRatio: 16 / 10, child: photo(r.photo, radius: BorderRadius.circular(14))),
             Positioned(right: -4, bottom: -22, child: priceOval('${r.fromPrice} €', caption: 'DÈS')),
-            Positioned(left: 10, top: 10, child: _sticker(r.date.toUpperCase(), fg: Pdf.ink, bg: Pdf.yellow)),
+            Positioned(left: 10, top: 10, child: sticker(r.date.toUpperCase(), fg: Pdf.ink, bg: Pdf.yellow)),
             if (r.full) Positioned(left: 10, bottom: 12, child: badge('Complet', BadgeKind.full)),
           ],
         ),
@@ -887,7 +892,7 @@ class ChartTicket extends Charte {
                 children: [
                   priceOval('40 €', width: 110),
                   const SizedBox(height: 6),
-                  Transform.rotate(angle: 0.15, child: _sticker('À OFFRIR')),
+                  Transform.rotate(angle: 0.15, child: sticker('À OFFRIR')),
                 ],
               ),
             ],
@@ -1188,4 +1193,4 @@ class ChartCarnet extends Charte {
   );
 }
 
-final chartes = <Charte>[ChartActuelle(), ChartForet(), ChartTicket(), ChartCarnet()];
+final chartes = <Charte>[ChartActuelle(), ChartForet(), ChartForet2(), ChartTicket(), ChartCarnet()];
