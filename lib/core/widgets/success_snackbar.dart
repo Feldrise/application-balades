@@ -8,8 +8,8 @@ class SuccessSnackbar {
   static show(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: Colors.green,
-        content: Text(message, style: TextStyle(color: Colors.white)),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        content: Text(message, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary)),
       ),
     );
   }

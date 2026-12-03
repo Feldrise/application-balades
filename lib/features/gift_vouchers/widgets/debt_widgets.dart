@@ -1,6 +1,7 @@
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -23,8 +24,8 @@ class DebtSectionLabel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: ManagementColors.green, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
-          if (note != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted))),
+          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: Charte.shadowGreen, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+          if (note != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted))),
         ],
       ),
     );
@@ -57,7 +58,7 @@ class DebtLineTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(line.rambleTitle, style: theme.textTheme.bodyMedium),
-                Text(debtLineDetail(line), style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted)),
+                Text(debtLineDetail(line), style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted)),
               ],
             ),
           ),
@@ -103,7 +104,7 @@ class GuideBalancePanel extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted)),
+                if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted)),
                 if (action != null) Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: Alignment.centerLeft, child: action)),
               ],
             ),
@@ -140,7 +141,7 @@ class PayoutRow extends StatelessWidget {
                 Text(title, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                 Text(
                   'Virement du ${debtDay.format(payout.paidOn)} · $uses ligne${uses > 1 ? 's' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted),
                 ),
               ],
             ),

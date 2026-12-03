@@ -1,54 +1,144 @@
-import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
+import '../public/public_app.dart';
 import 'booker_app.dart';
 
+/// Within the confirmation period of the balade of 1 December 2026: from 28 November until 30 November in the evening.
 final _withinPeriod = Clock.fixed(DateTime.utc(2026, 11, 29, 10));
 
-void main() {
-  testWidgets('Mes réservations lists the reservations in the style of the management area and opens one', (tester) async {
-    final api = BookerApi(
-      ramble: publicBalade(),
-      bookings: [
-        bookerReservation(),
-        bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850),
-        bookerReservation(id: 14, status: 'waiting_list'),
-      ],
-    );
-    await withFakeApi(api, () async {
-      await withClock(_withinPeriod, () async {
-        await pumpManagementApp(tester, api: api, location: '/mes-reservations', user: booker, size: phone);
+/// After the balade.
+final _afterBalade = Clock.fixed(DateTime.utc(2026, 12, 8, 10));
 
-        expect(find.text('Mes réservations'), findsOneWidget);
-        expect(find.byType(ManagementPageHeader), findsOneWidget);
-        expect(find.byType(CalendarDateBlock), findsNWidgets(3));
-        expect(find.byType(ReservationStatusBadge), findsNWidgets(3));
-        expect(find.text('À confirmer'), findsOneWidget);
-        expect(find.text('Confirmée'), findsOneWidget);
-        expect(find.text('Liste d\'attente'), findsOneWidget);
-        expect(find.text('Sortie champignons'), findsNWidgets(3));
-        expect(find.textContaining('2 participants'), findsNWidgets(3));
-        expect(tester.takeException(), isNull, reason: 'nothing overflows at 390 px');
+const _sizes = [('on a 390 px phone', phone), ('on desktop', desktop)];
 
-        await tester.tap(find.text('Sortie champignons').at(1));
-        await tester.pumpAndSettle();
-
-        expect(currentLocation(tester), '/mes-reservations/13');
-        expect(find.text('Ma réservation'), findsOneWidget);
-        expect(find.textContaining('Votre place est confirmée'), findsOneWidget);
-      });
+Future<void> _onMyReservations(
+  WidgetTester tester, {
+  required Size size,
+  required List<Map<String, Object?>> bookings,
+  Clock? now,
+  required Future<void> Function() check,
+}) async {
+  final api = BookerApi(ramble: publicBalade(), bookings: bookings);
+  await withFakeApi(api, () async {
+    await withClock(now ?? _withinPeriod, () async {
+      await pumpManagementApp(tester, api: api, location: '/mes-reservations', user: booker, size: size);
+      await check();
+      expectNoOverflow(tester);
     });
+  });
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+double _top(WidgetTester tester, String text) => tester.getTopLeft(find.text(text).first).dy;
+
+Finder _call(String label) => find.widgetWithText(CallToActionButton, label);
+
+void main() {
+  for (final (name, size) in _sizes) {
+    testWidgets('Mes réservations shows first what is to do now, then what is to come, then the past and cancelled ones, $name', (tester) async {
+      await _onMyReservations(
+        tester,
+        size: size,
+        bookings: [
+          bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850),
+          bookerReservation(id: 15, status: 'cancelled'),
+          bookerReservation(id: 12),
+          bookerReservation(id: 14, status: 'waiting_list'),
+          bookerReservation(id: 16, status: 'confirmed'),
+        ],
+        check: () async {
+          expect(find.text('À confirmer maintenant'), findsOneWidget);
+          expect(find.text('Confirmée · à payer'), findsOneWidget);
+          expect(find.text('Confirmée · payée'), findsOneWidget);
+          expect(find.text('Liste d\'attente'), findsOneWidget);
+          expect(find.text('Annulée'), findsOneWidget);
+
+          final todo = _top(tester, 'À FAIRE MAINTENANT');
+          final upcoming = _top(tester, 'À VENIR');
+          final past = _top(tester, 'PASSÉES ET ANNULÉES');
+          expect([todo, upcoming, past], orderedEquals([todo, upcoming, past]..sort()));
+          for (final status in ['À confirmer maintenant', 'Confirmée · à payer']) {
+            expect(_top(tester, status), inExclusiveRange(todo, upcoming), reason: '$status is to do now');
+          }
+          for (final status in ['Confirmée · payée', 'Liste d\'attente']) {
+            expect(_top(tester, status), inExclusiveRange(upcoming, past), reason: '$status is to come');
+          }
+          expect(_top(tester, 'Annulée'), greaterThan(past));
+          expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
+
+          expect(_call('Payer 18,50 €'), findsOneWidget);
+          await _tap(tester, _call('Confirmer et payer'));
+          expect(currentLocation(tester), '/mes-reservations/12/confirmer');
+        },
+      );
+    });
+  }
+
+  testWidgets('a reservation left to pay after the balade stays to do now', (tester) async {
+    await _onMyReservations(
+      tester,
+      size: phone,
+      now: _afterBalade,
+      bookings: [
+        bookerReservation(id: 16, status: 'confirmed'),
+        bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850),
+      ],
+      check: () async {
+        expect(find.text('À VENIR'), findsNothing);
+        expect(_top(tester, 'Confirmée · à payer'), lessThan(_top(tester, 'PASSÉES ET ANNULÉES')));
+        expect(_top(tester, 'Confirmée · payée'), greaterThan(_top(tester, 'PASSÉES ET ANNULÉES')));
+
+        await _tap(tester, _call('Payer 18,50 €'));
+        expect(currentLocation(tester), '/mes-reservations/16/paiement');
+      },
+    );
+  });
+
+  testWidgets('a reservation opens its detail', (tester) async {
+    await _onMyReservations(
+      tester,
+      size: phone,
+      bookings: [bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850)],
+      check: () async {
+        expect(find.textContaining('2 participants · 18,50 €'), findsOneWidget);
+        await _tap(tester, find.text('Sortie champignons'));
+        expect(currentLocation(tester), '/mes-reservations/13');
+      },
+    );
   });
 
   testWidgets('a booker without reservation is invited to discover the balades', (tester) async {
-    final api = BookerApi(ramble: publicBalade(), bookings: []);
-    await withFakeApi(api, () async {
-      await pumpManagementApp(tester, api: api, location: '/mes-reservations', user: booker, size: phone);
+    await _onMyReservations(
+      tester,
+      size: phone,
+      bookings: [],
+      check: () async {
+        expect(find.text('Pas encore de réservation'), findsOneWidget);
+        await _tap(tester, find.widgetWithText(FilledButton, 'Voir le programme'));
+        expect(currentLocation(tester), '/balades');
+      },
+    );
+  });
 
-      expect(find.text('Aucune réservation pour le moment'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+  testWidgets('a visitor is asked to sign in, and comes back to Mes réservations', (tester) async {
+    final api = BookerApi(ramble: publicBalade());
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/mes-reservations', size: phone);
+
+      expect(find.text('Connectez-vous pour voir vos réservations'), findsOneWidget);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Se connecter'));
+      expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations');
+      expectNoOverflow(tester);
     });
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,6 +20,30 @@ Future<void> _fill(WidgetTester tester, String label, String text) async {
 String _valueOf(WidgetTester tester, String label) => tester.widget<TextFormField>(_field(label)).controller!.text;
 
 Future<void> _openCreationForm(WidgetTester tester, FakeApi api, Size size) => pumpManagementApp(tester, api: api, location: '/admin/nouvelle-balade', user: admin, size: size);
+
+/// [ramble] with every field the form requires, so that only the zone may stop its saving.
+Ramble _complete(Ramble ramble) => ramble.copyWith(
+  description: 'Une matinée en forêt.',
+  meetingPoint: 'Parking de l\'étang',
+  prices: const [RamblePrice(label: 'Adulte', amount: 12)],
+);
+
+Future<void> _chooseZone(WidgetTester tester, String zone) async {
+  await tester.ensureVisible(find.text(zone));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(zone));
+  await tester.pumpAndSettle();
+}
+
+/// Fills every required field of the creation form, but the zone.
+Future<void> _fillAllButZone(WidgetTester tester) async {
+  await _fill(tester, 'Titre de la balade', 'Sortie brame');
+  await _fill(tester, 'Description', 'Écouter les cerfs');
+  await _fill(tester, 'Lieu général', 'Paimpont');
+  await _fill(tester, 'Point de rendez-vous', 'Parking de l\'étang');
+  await _fill(tester, 'Nombre maximum de participants', '12');
+  await _fill(tester, 'Prix (€)', '10');
+}
 
 void main() {
   testWidgets('on a phone, the creation form fits 390 px with its title, cards and fixed action bar', (tester) async {
@@ -132,6 +157,7 @@ void main() {
 
       await _fill(tester, 'Titre de la balade', 'Sortie brame');
       await _fill(tester, 'Description', 'Écouter les cerfs');
+      await _chooseZone(tester, 'Brocéliande');
       await _fill(tester, 'Lieu général', 'Paimpont');
       await _fill(tester, 'Point de rendez-vous', 'Parking de l\'étang');
       await _fill(tester, _mapsLabel, '48.0123, -2.1456');
@@ -147,6 +173,70 @@ void main() {
       expect(body['title'], 'Sortie brame');
       expect(body['meeting_latitude'], 48.0123);
       expect(body['meeting_longitude'], -2.1456);
+      expect(body['zone'], 'broceliande');
+    });
+  });
+
+  for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
+    testWidgets('$name, the zone comes first in « Lieu et logistique », as two buttons with none chosen', (tester) async {
+      final api = FakeApi();
+      await withFakeApi(api, () async {
+        await _openCreationForm(tester, api, size);
+
+        final rennes = find.text('Rennes');
+        await tester.ensureVisible(rennes);
+        await tester.pumpAndSettle();
+        expect(find.text('Zone'), findsOneWidget);
+        expect(find.text('Brocéliande'), findsOneWidget);
+        expect(tester.getTopLeft(find.text('Lieu et logistique')).dy, lessThan(tester.getTopLeft(rennes).dy));
+        expect(tester.getTopLeft(rennes).dy, lessThan(tester.getTopLeft(_field('Lieu général')).dy));
+        expect(find.byIcon(Icons.check), findsNothing, reason: 'no zone chosen beforehand');
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+
+  testWidgets('a balade cannot be created without a zone', (tester) async {
+    final api = FakeApi();
+    await withFakeApi(api, () async {
+      await _openCreationForm(tester, api, phone);
+      await _fillAllButZone(tester);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Créer la balade'));
+      await tester.pumpAndSettle();
+
+      expect(api.requests.where((r) => r.method == 'POST'), isEmpty);
+      expect(find.text('Choisissez la zone de la balade'), findsOneWidget);
+    });
+  });
+
+  testWidgets('editing a balade sends its zone, or the one chosen instead', (tester) async {
+    final api = FakeApi(rambles: [_complete(balade(5, inDays: 4, zone: 'rennes'))]);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/modifier-balade/5', user: admin, size: phone);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(api.requests.lastWhere((r) => r.method == 'PUT').body)['zone'], 'rennes');
+
+      await pumpManagementApp(tester, api: api, location: '/admin/modifier-balade/5', user: admin, size: phone);
+      await _chooseZone(tester, 'Brocéliande');
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(api.requests.lastWhere((r) => r.method == 'PUT').body)['zone'], 'broceliande');
+    });
+  });
+
+  testWidgets('a balade saved before zones existed cannot be saved again without one', (tester) async {
+    final api = FakeApi(rambles: [_complete(balade(5, inDays: 4, zone: null))]);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/modifier-balade/5', user: admin, size: phone);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(api.requests.where((r) => r.method == 'PUT'), isEmpty);
+      expect(find.text('Choisissez la zone de la balade'), findsOneWidget);
     });
   });
 

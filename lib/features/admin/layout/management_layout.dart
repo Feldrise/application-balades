@@ -4,6 +4,7 @@ import 'package:balade/features/admin/layout/management_navigation.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/guides/providers/current_guide_provider.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +58,10 @@ class ManagementLayout extends ConsumerWidget {
   }
 }
 
+/// The active tab of the navigation: a light pill outlined by a hairline in the accent green of the logo, the only
+/// place of the accent green in the Espace guide.
+const _activeTab = StadiumBorder(side: BorderSide(color: Charte.accentBottom, width: 1.5));
+
 class _UnlinkedBanner extends StatelessWidget {
   const _UnlinkedBanner();
 
@@ -83,8 +88,9 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = Theme.of(context).textTheme.labelMedium;
     return NavigationBar(
-      backgroundColor: ManagementColors.deepGreen,
+      backgroundColor: Charte.shadowGreen,
       indicatorColor: Colors.white.withValues(alpha: 0.16),
+      indicatorShape: _activeTab,
       selectedIndex: selected,
       height: 64,
       onDestinationSelected: onSelected,
@@ -117,8 +123,9 @@ class _Sidebar extends StatelessWidget {
       extended: extended,
       minWidth: 80,
       minExtendedWidth: 232,
-      backgroundColor: ManagementColors.deepGreen,
+      backgroundColor: Charte.shadowGreen,
       indicatorColor: Colors.white.withValues(alpha: 0.16),
+      indicatorShape: _activeTab,
       selectedIndex: selected,
       onDestinationSelected: onSelected,
       labelType: NavigationRailLabelType.none,
@@ -129,7 +136,7 @@ class _Sidebar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-          child: const AppLogo(height: 30, width: 42),
+          child: const AppLogo.badge(height: 30, width: 42),
         ),
       ),
       trailing: Expanded(

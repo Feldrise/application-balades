@@ -43,7 +43,8 @@ final guide = AuthedUser(
   token: 'guide-token',
 );
 
-/// A balade [inDays] days from now (the test's [clock]), at 10h00.
+/// A balade [inDays] days from now (the test's [clock]), at 10h00, in [zone] (`rennes` or `broceliande`, null for a
+/// balade saved before zones existed).
 Ramble balade(
   int id, {
   required int inDays,
@@ -54,6 +55,7 @@ Ramble balade(
   bool published = true,
   bool cancelled = false,
   String location = 'Paimpont',
+  String? zone = 'broceliande',
 }) {
   final today = clock.now();
   return Ramble(
@@ -63,6 +65,7 @@ Ramble balade(
     difficulty: 'facile',
     date: DateTime(today.year, today.month, today.day + inDays, 10),
     location: location,
+    zone: zone,
     guides: guides,
     maxParticipants: max,
     placesLeft: placesLeft,
@@ -138,6 +141,9 @@ class FakeApi {
 
   final List<http.Request> requests = [];
 
+  /// The copies made by duplicating a balade; the API serves them as balades too.
+  final List<Ramble> duplicates = [];
+
   Future<http.Response> handle(http.Request request) async {
     requests.add(request);
     final path = request.url.path;
@@ -148,7 +154,9 @@ class FakeApi {
     if (request.method == 'PUT' && path.endsWith('/guides/me')) return _json({});
     if (request.method == 'POST' && path.endsWith('/rambles')) return http.Response('{"id":99}', 201, headers: {'content-type': 'application/json'});
     if (path.endsWith('/guides')) return _json([for (final g in guides) g.toJson()]);
-    if (path.endsWith('/rambles')) return _json([for (final r in rambles) r.toJson()]);
+    if (path.endsWith('/rambles')) return _json([for (final r in rambles) if (_matches(r, request.url.queryParameters)) r.toJson()]);
+    final duplicated = RegExp(r'/rambles/(\d+)/duplicate$').firstMatch(path)?.group(1);
+    if (request.method == 'POST' && duplicated != null) return _duplicate(rambles.firstWhere((r) => '${r.id}' == duplicated), request);
     final cancelled = RegExp(r'/rambles/(\d+)/cancel$').firstMatch(path)?.group(1);
     if (cancelled != null) {
       final ramble = rambles.firstWhere((r) => '${r.id}' == cancelled);
@@ -163,7 +171,7 @@ class FakeApi {
     }
     if (request.method == 'PUT' && RegExp(r'/reservations/admin/rambles/\d+/presence$').hasMatch(path)) return presenceRefusal ?? _markPresence(request);
     final rambleId = RegExp(r'/rambles/(\d+)$').firstMatch(path)?.group(1);
-    final ramble = rambles.where((r) => '${r.id}' == rambleId).firstOrNull;
+    final ramble = [...rambles, ...duplicates].where((r) => '${r.id}' == rambleId).firstOrNull;
     if (ramble != null) return _json(ramble.toJson());
     if (request.method == 'POST' && path.endsWith('/reservations/admin/bulk-action')) {
       final ids = ((jsonDecode(request.body) as Map<String, Object?>)['reservation_ids'] as List).length;
@@ -181,6 +189,26 @@ class FakeApi {
       return _json({'reservations': served, 'total': served.length, 'page': 1, 'per_page': 500, 'total_pages': 1});
     }
     return http.Response('{"error":"not faked: $path"}', 404);
+  }
+
+  /// Whether the balades list serves [ramble] for the filters of its [query], as the API does for those faked.
+  static bool _matches(Ramble ramble, Map<String, String> query) {
+    final zone = query['zone'];
+    final cancelled = query['is_cancelled'];
+    return (zone == null || ramble.zone == zone) && (cancelled == null || '${ramble.isCancelled}' == cancelled);
+  }
+
+  /// A draft copy of [source], with the title and date asked, keeping everything else (its zone included), as the API does.
+  http.Response _duplicate(Ramble source, http.Request request) {
+    final body = jsonDecode(request.body) as Map<String, Object?>;
+    final copy = source.copyWith(
+      id: 100 + source.id,
+      title: body['title'] as String? ?? source.title,
+      date: body['date'] == null ? source.date : DateTime.parse(body['date']! as String),
+      publishedAt: null,
+    );
+    duplicates.add(copy);
+    return http.Response.bytes(utf8.encode(jsonEncode(copy.toJson())), 201, headers: {'content-type': 'application/json; charset=utf-8'});
   }
 
   /// Records each presence change on the participant served, as the API does.
@@ -236,7 +264,7 @@ Future<void> pumpManagementApp(WidgetTester tester, {required FakeApi api, requi
         cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(
-        theme: MaterialTheme(Typography.material2021().black).light(),
+        theme: a2Theme(),
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

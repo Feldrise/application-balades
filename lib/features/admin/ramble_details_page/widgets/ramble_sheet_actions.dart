@@ -103,39 +103,13 @@ class _CancelRambleDialogState extends State<_CancelRambleDialog> {
 
 /// Asks for the title and the date of the copy, duplicates [ramble] as a draft, then opens the copy in the form.
 Future<void> duplicateRamble(BuildContext context, WidgetRef ref, Ramble ramble) async {
-  final title = TextEditingController(text: '${ramble.title} (copie)');
-  DateTime? date = ramble.date;
-  final confirmed = await showDialog<bool>(
+  final asked = await showDialog<(String, DateTime?)>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text('Dupliquer « ${ramble.title} »'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: title,
-            decoration: const InputDecoration(labelText: 'Titre de la copie', border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 16),
-          DateTimeFormField(
-            initialValue: date,
-            dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-            decoration: const InputDecoration(labelText: 'Date de la balade', suffixIcon: Icon(Icons.calendar_today)),
-            mode: DateTimeFieldPickerMode.dateAndTime,
-            onChanged: (value) => date = value,
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Annuler')),
-        FilledButton.icon(onPressed: () => Navigator.of(context).pop(true), icon: const Icon(Icons.copy), label: const Text('Dupliquer')),
-      ],
-    ),
+    builder: (context) => _DuplicateDialog(ramble: ramble),
   );
-  final copyTitle = title.text.trim();
-  title.dispose();
   final token = ref.read(authenticationProvider)?.token;
-  if (confirmed != true || token == null || !context.mounted) return;
+  if (asked == null || token == null || !context.mounted) return;
+  final (copyTitle, date) = asked;
 
   final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.of(context);
@@ -179,4 +153,58 @@ void copyBookerEmails(BuildContext context, List<Reservation> reservations) {
   final emails = reservations.map((r) => r.contactEmail).toSet();
   Clipboard.setData(ClipboardData(text: emails.join(', ')));
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${emails.length} email(s) copié(s)')));
+}
+
+/// Asks for the title and the date of the copy of [ramble]; pops them, or null when cancelled. It owns its text
+/// controller, so that the field stays usable while the dialog closes.
+class _DuplicateDialog extends StatefulWidget {
+  const _DuplicateDialog({required this.ramble});
+
+  final Ramble ramble;
+
+  @override
+  State<_DuplicateDialog> createState() => _DuplicateDialogState();
+}
+
+class _DuplicateDialogState extends State<_DuplicateDialog> {
+  late final _title = TextEditingController(text: '${widget.ramble.title} (copie)');
+  late DateTime? _date = widget.ramble.date;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Dupliquer « ${widget.ramble.title} »'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _title,
+            decoration: const InputDecoration(labelText: 'Titre de la copie', border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 16),
+          DateTimeFormField(
+            initialValue: _date,
+            dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
+            decoration: const InputDecoration(labelText: 'Date de la balade', suffixIcon: Icon(Icons.calendar_today)),
+            mode: DateTimeFieldPickerMode.dateAndTime,
+            onChanged: (value) => _date = value,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
+        FilledButton.icon(
+          onPressed: () => Navigator.of(context).pop((_title.text.trim(), _date)),
+          icon: const Icon(Icons.copy),
+          label: const Text('Dupliquer'),
+        ),
+      ],
+    );
+  }
 }

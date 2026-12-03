@@ -10,6 +10,7 @@ import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -58,7 +59,7 @@ class _ReservationDetail extends ConsumerWidget {
             ReservationStatusBadge(status: reservation.status),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? ManagementColors.green : ManagementColors.muted)),
+              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.muted)),
             ),
             BookerContactButtons(reservation: reservation),
           ],

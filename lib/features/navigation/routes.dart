@@ -10,6 +10,8 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/authentication/login_page.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_balance_page.dart';
+import 'package:balade/features/gift_vouchers/gift_voucher_payment_page.dart';
+import 'package:balade/features/gift_vouchers/gift_voucher_purchase.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/managed_gift_vouchers_page.dart';
@@ -17,14 +19,21 @@ import 'package:balade/features/gift_vouchers/management/new_payout_page.dart';
 import 'package:balade/features/gift_vouchers/management/offer_gift_voucher_page.dart';
 import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
 import 'package:balade/features/gift_vouchers/owed_gift_vouchers_page.dart';
-import 'package:balade/features/navigation/main_page/main_page.dart';
+import 'package:balade/features/home/home_page.dart';
+import 'package:balade/features/navigation/not_found_page.dart';
+import 'package:balade/features/navigation/public/public_shell.dart';
 import 'package:balade/features/ramble/add_ramble_page/add_ramble_page.dart';
 import 'package:balade/features/ramble/edit_ramble_page/edit_ramble_page.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/public_ramble_details_page.dart';
 import 'package:balade/features/ramble/public_rambles_page/public_rambles_page.dart';
+import 'package:balade/features/reservations/confirm_reservation_page.dart';
+import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/reservation_booked_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
+import 'package:balade/features/reservations/reservation_paid_page.dart';
 import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
+import 'package:balade/features/reservations/reserve_ramble_page.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,16 +65,26 @@ String? _loginBeforeManagementArea(BuildContext context, GoRouterState state) {
   return Uri(path: '/connexion', queryParameters: {'redirection': state.uri.toString()}).toString();
 }
 
+/// The purchase of a gift voucher under way.
+GiftVoucherPurchase _giftVoucherPurchase(BuildContext context) => ProviderScope.containerOf(context, listen: false).read(giftVoucherPurchaseProvider);
+
 /// The routes of the app. [refreshListenable] re-runs the redirections, e.g. on login and logout.
 GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenable? refreshListenable}) => GoRouter(
   initialLocation: initialLocation,
   refreshListenable: refreshListenable,
   redirect: _loginBeforeManagementArea,
+  errorBuilder: (context, state) => PublicShell(path: state.uri.path, child: const NotFoundPage()),
   routes: [
     ShellRoute(
-      builder: (context, state, child) => MainPage(child: LoadingOverlay(child: child)),
+      builder: (context, state, child) => PublicShell(
+        path: state.uri.path,
+        child: LoadingOverlay(child: child),
+      ),
       routes: [
-        GoRoute(path: "/", redirect: (context, state) => '/balades'),
+        GoRoute(
+          path: "/",
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const HomePage()),
+        ),
         GoRoute(
           path: "/balades",
           pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const PublicRamblesPage()),
@@ -87,16 +106,32 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                   child: PublicRambleDetailsPage(rambleId: id),
                 );
               },
+              routes: [
+                GoRoute(
+                  path: "reserver",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final child = id == null ? const Scaffold(body: Center(child: Text('ID de balade invalide'))) : ReserveRamblePage(rambleId: id);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+                GoRoute(
+                  path: "reservee",
+                  // The reservation saved comes with the navigation: without it (page reloaded), back to the balade
+                  redirect: (context, state) => state.extra is Reservation ? null : '/balades/${state.pathParameters['id']}',
+                  pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+                    context: context,
+                    state: state,
+                    child: ReservationBookedPage(reservation: state.extra! as Reservation),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
         GoRoute(
           path: "/mes-reservations",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
-            context: context,
-            state: state,
-            child: UserReservationsPage(addToReservationId: int.tryParse(state.uri.queryParameters['ajouter'] ?? '')),
-          ),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const UserReservationsPage()),
           routes: [
             GoRoute(
               path: ":id",
@@ -107,11 +142,34 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
               },
               routes: [
                 GoRoute(
+                  path: "confirmer",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ConfirmReservationPage(reservationId: id);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+                GoRoute(
+                  path: "payee",
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    final payment = state.extra is PaymentMade ? state.extra as PaymentMade : null;
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ReservationPaidPage(reservationId: id, payment: payment);
+                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                  },
+                ),
+                GoRoute(
                   path: "paiement",
                   pageBuilder: (context, state) {
                     final id = int.tryParse(state.pathParameters['id'] ?? '');
                     final payment = state.extra is PaymentToMake ? state.extra as PaymentToMake : null;
-                    final child = id == null ? const Scaffold(body: Center(child: Text('ID de réservation invalide'))) : ReservationPaymentPage(reservationId: id, payment: payment);
+                    final child = id == null
+                        ? const Scaffold(body: Center(child: Text('ID de réservation invalide')))
+                        : ReservationPaymentPage(reservationId: id, payment: payment);
                     return _buildPageWithDefaultTransition(context: context, state: state, child: child);
                   },
                 ),
@@ -121,8 +179,26 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
         ),
         GoRoute(
           path: "/bon-cadeau",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherPurchasePage()),
+          pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: GiftVoucherPurchasePage(
+              tariff: double.tryParse(state.uri.queryParameters['montant'] ?? ''),
+              rambleId: int.tryParse(state.uri.queryParameters['balade'] ?? ''),
+            ),
+          ),
           routes: [
+            GoRoute(
+              path: "paiement",
+              // Without a payment started (page reloaded, voucher paid or changed), back to the form
+              redirect: (context, state) => _giftVoucherPurchase(context).payment == null ? '/bon-cadeau' : null,
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherPaymentPage()),
+            ),
+            GoRoute(
+              path: "merci",
+              redirect: (context, state) => _giftVoucherPurchase(context).sentTo == null ? '/bon-cadeau' : null,
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherThanksPage()),
+            ),
             GoRoute(
               path: "solde",
               pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherBalancePage()),
@@ -136,14 +212,6 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
             state: state,
             child: LoginPage(email: state.uri.queryParameters['email'], redirection: state.uri.queryParameters['redirection']),
           ),
-        ),
-        GoRoute(
-          path: "/mon-compte",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const _AccountPage()),
-        ),
-        GoRoute(
-          path: "/aide",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const _HelpPage()),
         ),
       ],
     ),
@@ -238,28 +306,3 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
     ),
   ],
 );
-
-// Placeholder pages, out of the navigation until they are built
-class _AccountPage extends StatelessWidget {
-  const _AccountPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Center(child: Text("Mon Compte - À venir")),
-    );
-  }
-}
-
-class _HelpPage extends StatelessWidget {
-  const _HelpPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Center(child: Text("Aide - À venir")),
-    );
-  }
-}

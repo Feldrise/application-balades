@@ -1,5 +1,5 @@
-import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,13 +20,13 @@ class BookerContactButtons extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             tooltip: 'Appeler',
             onPressed: () => _open(context, Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[\s.]'), '')), 'Impossible de lancer l\'appel'),
-            icon: const Icon(Icons.call_outlined, size: 20, color: ManagementColors.green),
+            icon: const Icon(Icons.call_outlined, size: 20, color: Charte.shadowGreen),
           ),
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: 'Écrire',
           onPressed: () => _open(context, Uri(scheme: 'mailto', path: reservation.contactEmail), 'Impossible d\'ouvrir le client mail'),
-          icon: const Icon(Icons.mail_outline, size: 20, color: ManagementColors.green),
+          icon: const Icon(Icons.mail_outline, size: 20, color: Charte.shadowGreen),
         ),
       ],
     );

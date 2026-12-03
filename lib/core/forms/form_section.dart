@@ -1,5 +1,4 @@
 import 'package:balade/core/forms/form_large_field.dart';
-import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/themes/screen_helper.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +28,7 @@ class FormSection extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(title!, style: theme.textTheme.titleMedium?.copyWith(color: ManagementColors.green)),
+                        child: Text(title!, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
                       ),
                       ...actions,
                     ],

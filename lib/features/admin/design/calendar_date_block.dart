@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -22,9 +22,9 @@ class CalendarDateBlock extends StatelessWidget {
       child: Container(
         width: 52,
         decoration: BoxDecoration(
-          color: ManagementColors.surface,
+          color: Charte.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: ManagementColors.border),
+          border: Border.all(color: Charte.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -32,7 +32,7 @@ class CalendarDateBlock extends StatelessWidget {
           children: [
             Container(
               width: double.infinity,
-              color: ManagementColors.green,
+              color: Charte.shadowGreen,
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Text(
                 month,
@@ -40,7 +40,7 @@ class CalendarDateBlock extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(color: Colors.white, letterSpacing: 0.5),
               ),
             ),
-            Text(day, style: theme.textTheme.titleLarge?.copyWith(color: ManagementColors.deepGreen, height: 1.2)),
+            Text(day, style: theme.textTheme.titleLarge?.copyWith(color: Charte.shadowGreen, height: 1.2)),
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(weekday, style: theme.textTheme.bodySmall?.copyWith(fontSize: 10.5)),

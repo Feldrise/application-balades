@@ -2,6 +2,7 @@ import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,7 +44,7 @@ class SheetRamblePanel extends ConsumerWidget {
                   children: [
                     if (canEdit)
                       FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: ManagementColors.deepGreen, visualDensity: VisualDensity.compact),
+                        style: FilledButton.styleFrom(backgroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
                         onPressed: () => context.go('/admin/modifier-balade/${ramble.id}'),
                         icon: const Icon(Icons.edit, size: 16),
                         label: const Text('Modifier'),
@@ -76,12 +77,12 @@ class SheetRamblePanel extends ConsumerWidget {
             onTap: () => launchUrl(Uri.parse(documents!), mode: LaunchMode.externalApplication),
             child: Row(
               children: [
-                const Icon(Icons.description_outlined, size: 18, color: ManagementColors.green),
+                const Icon(Icons.description_outlined, size: 18, color: Charte.shadowGreen),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Documents complémentaires', style: theme.textTheme.labelLarge?.copyWith(color: ManagementColors.green)),
+                  child: Text('Documents complémentaires', style: theme.textTheme.labelLarge?.copyWith(color: Charte.shadowGreen)),
                 ),
-                const Icon(Icons.open_in_new, size: 16, color: ManagementColors.green),
+                const Icon(Icons.open_in_new, size: 16, color: Charte.shadowGreen),
               ],
             ),
           ),

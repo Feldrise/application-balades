@@ -1,7 +1,7 @@
-import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,7 +83,7 @@ class _MenuChip<T extends Object> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(label),
-              const Icon(Icons.arrow_drop_down, size: 18, color: ManagementColors.muted),
+              const Icon(Icons.arrow_drop_down, size: 18, color: Charte.muted),
             ],
           ),
           selected: selected,

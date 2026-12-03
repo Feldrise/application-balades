@@ -1,4 +1,4 @@
-import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// A white panel whose [children] are rows separated by thin lines: the base of every list
@@ -15,9 +15,9 @@ class ManagementPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: ManagementColors.surface,
+        color: Charte.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: ManagementColors.border),
+        border: Border.all(color: Charte.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -59,9 +59,9 @@ class ManagementSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: ManagementColors.subtleSurface,
+      color: Charte.background,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-      child: Text(label.toUpperCase(), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: ManagementColors.green, letterSpacing: 0.8)),
+      child: Text(label.toUpperCase(), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Charte.shadowGreen, letterSpacing: 0.8)),
     );
   }
 }
@@ -75,7 +75,7 @@ class ManagementTableHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(color: ManagementColors.background, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), child: child);
+    return Container(color: Charte.background, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), child: child);
   }
 }
 

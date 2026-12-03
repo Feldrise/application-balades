@@ -3,6 +3,7 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/gift_vouchers/management/gift_voucher_access_gate.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -110,7 +111,7 @@ class _Summary extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 130, child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted))),
+          SizedBox(width: 130, child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted))),
           Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
         ],
       ),
@@ -155,7 +156,7 @@ class _Uses extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: ManagementColors.muted);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: Charte.muted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -17,14 +17,25 @@ const _longEmail = 'marie-berenice.de-la-tour-dauvergne-lauraguais@association-d
 const _bigAmount = 123456789;
 
 final _paymentsAdmin = AuthedUser(
-  user: const User(1, email: 'admin@example.com', roles: ['admin'], permissions: ['create:ramble', 'update:ramble', 'delete:ramble', 'view:all-registrations', 'manage:payments']),
+  user: const User(
+    1,
+    email: 'admin@example.com',
+    roles: ['admin'],
+    permissions: ['create:ramble', 'update:ramble', 'delete:ramble', 'view:all-registrations', 'manage:payments'],
+  ),
   token: 'admin-token',
 );
 
-Map<String, Object?> _longLine(int id, {String kind = 'use', int amount = _bigAmount}) => debtLine(id, kind: kind, amount: amount, rambleTitle: _longTitle, code: 'ABCD-EFGH-JKMN-PQRS-TUVW');
+Map<String, Object?> _longLine(int id, {String kind = 'use', int amount = _bigAmount}) =>
+    debtLine(id, kind: kind, amount: amount, rambleTitle: _longTitle, code: 'ABCD-EFGH-JKMN-PQRS-TUVW');
 
-Map<String, Object?> _longBalance(int guideId, {int collectorId = 7}) =>
-    guideBalance(guideId, _longName, [_longLine(1), _longLine(2, kind: 'adjustment', amount: -_bigAmount)], collectorId: collectorId, collectorName: _longName);
+Map<String, Object?> _longBalance(int guideId, {int collectorId = 7}) => guideBalance(
+  guideId,
+  _longName,
+  [_longLine(1), _longLine(2, kind: 'adjustment', amount: -_bigAmount)],
+  collectorId: collectorId,
+  collectorName: _longName,
+);
 
 List<Map<String, Object?>> _longPayouts() => [
   {...payout(1, guideName: _longName, amount: _bigAmount), 'collector_name': _longName},
@@ -51,7 +62,18 @@ GiftVoucherApi _longApi() => GiftVoucherApi(
   collectorId: 7,
   myGuide: val,
   access: const {'manage': true, 'offer': true},
-  managed: [_longVoucher(), managedVoucher(2, 'OFRT-WXYZ-2345-6789', kind: 'offered', initialAmount: _bigAmount, recipientEmail: _longEmail, cancellationReason: 'Fraude ' * 30, status: 'cancelled')],
+  managed: [
+    _longVoucher(),
+    managedVoucher(
+      2,
+      'OFRT-WXYZ-2345-6789',
+      kind: 'offered',
+      initialAmount: _bigAmount,
+      recipientEmail: _longEmail,
+      cancellationReason: 'Fraude ' * 30,
+      status: 'cancelled',
+    ),
+  ],
   vouchers: [voucherBalance('ABCD-EFGH-JKMN-PQRS', initialAmount: _bigAmount, balance: _bigAmount, status: 'exhausted')],
   // Two collectors: an admin sees who owes each debt.
   debts: {
@@ -59,7 +81,11 @@ GiftVoucherApi _longApi() => GiftVoucherApi(
     'offered': [_longBalance(8)],
   },
   payouts: _longPayouts(),
-  owed: {'due': [_longBalance(8), _longBalance(8, collectorId: 10)], 'payouts': _longPayouts(), 'offered': [_longBalance(8)]},
+  owed: {
+    'due': [_longBalance(8), _longBalance(8, collectorId: 10)],
+    'payouts': _longPayouts(),
+    'offered': [_longBalance(8)],
+  },
 );
 
 Future<void> _scrollThrough(WidgetTester tester) async {
@@ -137,8 +163,8 @@ void main() {
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/bon-cadeau/solde', size: phone);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Code du bon *'), 'ABCD-EFGH-JKMN-PQRS');
-      final button = find.widgetWithText(FilledButton, 'Consulter');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Code du bon'), 'ABCD-EFGH-JKMN-PQRS');
+      final button = find.widgetWithText(FilledButton, 'Voir le solde');
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);

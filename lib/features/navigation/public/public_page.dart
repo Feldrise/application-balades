@@ -1,0 +1,50 @@
+import 'package:balade/features/navigation/public/public_footer.dart';
+import 'package:balade/themes/charte.dart';
+import 'package:flutter/material.dart';
+
+/// A page of the public site: its content scrolls under the top bar of the shell and ends with the [PublicFooter],
+/// at the bottom of the screen when the content is short.
+///
+/// Each of [children] takes the whole width: wrap the content in a [PublicGrid]. [bottomBar] stays fixed at the bottom
+/// of the screen, e.g. a booking bar.
+class PublicPage extends StatelessWidget {
+  const PublicPage({super.key, this.children = const [], this.controller, this.bottomBar});
+
+  final List<Widget> children;
+  final ScrollController? controller;
+  final Widget? bottomBar;
+
+  @override
+  Widget build(BuildContext context) {
+    final footer = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Room for the man with binoculars standing on the footer
+        SizedBox(height: PublicFooter.illustrationOverhang(context) + 24),
+        const PublicFooter(),
+      ],
+    );
+
+    return Scaffold(
+      backgroundColor: Charte.background,
+      bottomNavigationBar: bottomBar,
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          controller: controller,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            // At least the screen high, the space left going between the content and the footer
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                footer,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

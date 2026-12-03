@@ -8,6 +8,7 @@ import 'package:balade/features/admin/reservations_management/widgets/reservatio
 import 'package:balade/features/admin/reservations_management/widgets/reservation_stat_chips.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -180,7 +181,7 @@ class _Content extends ConsumerWidget {
                 ),
               TextButton.icon(
                 onPressed: onFilters,
-                style: TextButton.styleFrom(foregroundColor: ManagementColors.green, visualDensity: VisualDensity.compact),
+                style: TextButton.styleFrom(foregroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
                 icon: const Icon(Icons.tune, size: 18),
                 label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres · $activeFilters'),
               ),

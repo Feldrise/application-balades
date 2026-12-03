@@ -8,6 +8,7 @@ import 'package:balade/features/admin/reservations_management/widgets/managed_pa
 import 'package:balade/features/admin/reservations_management/widgets/reservation_detail_sheet.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// The numbers strip of the feuille de balade: places taken, present, confirmed, to confirm, cancelled.
@@ -27,7 +28,7 @@ class SheetNumbers extends StatelessWidget {
         NumbersStrip(
           numbers: [
             StripNumber(value: max == null ? '${sheet.placesTaken}' : '${sheet.placesTaken}/$max', label: 'places prises'),
-            StripNumber(value: '${sheet.presentCount(presence?.presenceOf)}/${sheet.placesTaken}', label: 'présents', color: ManagementColors.green, highlighted: true),
+            StripNumber(value: '${sheet.presentCount(presence?.presenceOf)}/${sheet.placesTaken}', label: 'présents', color: Charte.shadowGreen, highlighted: true),
             StripNumber(value: '${sheet.count(ReservationStatus.confirmed)}', label: 'confirmées', color: ManagementColors.confirmed),
             StripNumber(value: '${sheet.count(ReservationStatus.pending)}', label: 'à confirmer', color: ManagementColors.pending),
             StripNumber(value: '${sheet.count(ReservationStatus.cancelled)}', label: 'annulées', color: ManagementColors.cancelled),
@@ -149,7 +150,7 @@ class _ReservationRow extends StatelessWidget {
       children: [
         Text(
           bookerName(reservation),
-          style: theme.textTheme.titleSmall?.copyWith(color: muted ? ManagementColors.muted : null),
+          style: theme.textTheme.titleSmall?.copyWith(color: muted ? Charte.muted : null),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -157,11 +158,11 @@ class _ReservationRow extends StatelessWidget {
       ],
     );
     final badge = ChangeableStatusBadge(reservation: reservation, onChanged: (_) => onChanged());
-    final payment = Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? ManagementColors.green : ManagementColors.muted));
+    final payment = Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.muted));
     final contact = BookerContactButtons(reservation: reservation);
 
     return Container(
-      color: muted ? ManagementColors.subtleSurface : null,
+      color: muted ? Charte.background : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

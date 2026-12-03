@@ -1,24 +1,13 @@
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
-/// Colours of the management area, direction D « Clair & vert ».
-/// The identity green stays #006d41; the deep green carries the navigation and the page headers.
+/// The colours proper to the Espace guide: its reservation statuses, distinct at a glance in a list. Everything else
+/// comes from the [Charte].
 abstract final class ManagementColors {
-  static const green = Color(0xff006d41);
-  static const deepGreen = Color(0xff00341d);
-  static const mint = Color(0xffdff2e7);
-  static const lightGreen = Color(0xff9fe3bd);
-
-  static const background = Color(0xfff4f7f5);
-  static const surface = Colors.white;
-  static const subtleSurface = Color(0xfff8faf9);
-  static const border = Color(0xffe0e6e2);
-  static const text = Color(0xff17201b);
-  static const muted = Color(0xff637068);
-
-  static const confirmed = Color(0xff0b6b3a);
+  static const confirmed = Charte.shadowGreen;
   static const pending = Color(0xff8a5a00);
   static const waitingList = Color(0xff34557a);
-  static const cancelled = Color(0xff9d2b1d);
+  static const cancelled = Charte.darkRed;
   static const draft = Color(0xff6b6b6b);
 }
 
@@ -35,55 +24,116 @@ abstract final class ManagementBreakpoints {
   static double gutter(BuildContext context) => isDesktop(context) ? 28 : 16;
 }
 
-/// The theme of the management area, derived from the app theme: sober type scale (no huge section titles),
-/// Lora for page titles only, Lato everywhere else, white panels on a light green-grey background.
+/// The sober variant of A2 for the Espace guide, built from the app theme [base]: Lato everywhere (titles in Lato 800,
+/// never in capitals), the current density (10 px corners, tight type scale), white panels on the light background.
+/// No yellow button, no price oval, no « À OFFRIR » here.
 ThemeData managementTheme(ThemeData base) {
   final text = base.textTheme;
-  final body = text.bodyMedium ?? const TextStyle();
-  final display = text.headlineSmall ?? const TextStyle();
+  final body = (text.bodyMedium ?? const TextStyle()).copyWith(fontFamily: Charte.lato, letterSpacing: 0);
 
-  TextStyle lato(double size, FontWeight weight) => body.copyWith(fontSize: size, fontWeight: weight, height: 1.3, color: ManagementColors.text);
-  TextStyle lora(double size) => display.copyWith(fontSize: size, fontWeight: FontWeight.w700, height: 1.25, color: ManagementColors.text);
+  TextStyle lato(double size, FontWeight weight) => body.copyWith(fontSize: size, fontWeight: weight, height: 1.3, color: Charte.ink);
+  final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
+  const buttonSize = Size(48, 44);
+  final buttonText = lato(14, FontWeight.w700);
+  OutlineInputBorder field(Color color, {double width = 1}) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: color, width: width),
+  );
+
+  final textTheme = text.copyWith(
+    displayLarge: lato(34, FontWeight.w900),
+    displayMedium: lato(30, FontWeight.w900),
+    displaySmall: lato(28, FontWeight.w800),
+    headlineLarge: lato(26, FontWeight.w800),
+    headlineMedium: lato(24, FontWeight.w800),
+    headlineSmall: lato(22, FontWeight.w800),
+    titleLarge: lato(18, FontWeight.w800),
+    titleMedium: lato(15, FontWeight.w800),
+    titleSmall: lato(14, FontWeight.w700),
+    bodyLarge: lato(15, FontWeight.w400),
+    bodyMedium: lato(14, FontWeight.w400),
+    bodySmall: lato(12.5, FontWeight.w400).copyWith(color: Charte.muted),
+    labelLarge: lato(14, FontWeight.w700),
+    labelMedium: lato(12.5, FontWeight.w700),
+    labelSmall: lato(11, FontWeight.w800).copyWith(letterSpacing: 0.4, color: Charte.muted),
+  );
 
   return base.copyWith(
-    scaffoldBackgroundColor: ManagementColors.background,
-    dividerColor: ManagementColors.border,
-    dividerTheme: const DividerThemeData(color: ManagementColors.border, thickness: 1, space: 1),
-    textTheme: text.copyWith(
-      headlineLarge: lora(26),
-      headlineMedium: lora(24),
-      headlineSmall: lora(22),
-      titleLarge: lato(18, FontWeight.w800),
-      titleMedium: lato(15, FontWeight.w800),
-      titleSmall: lato(14, FontWeight.w700),
-      bodyLarge: lato(15, FontWeight.w400),
-      bodyMedium: lato(14, FontWeight.w400),
-      bodySmall: lato(12.5, FontWeight.w400).copyWith(color: ManagementColors.muted),
-      labelLarge: lato(14, FontWeight.w700),
-      labelMedium: lato(12.5, FontWeight.w700),
-      labelSmall: lato(11, FontWeight.w800).copyWith(letterSpacing: 0.4, color: ManagementColors.muted),
+    scaffoldBackgroundColor: Charte.background,
+    textTheme: textTheme,
+    inputDecorationTheme: base.inputDecorationTheme.copyWith(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      labelStyle: lato(15, FontWeight.w400).copyWith(color: Charte.muted),
+      floatingLabelStyle: lato(15, FontWeight.w400).copyWith(color: Charte.shadowGreen),
+      errorStyle: lato(12.5, FontWeight.w400).copyWith(color: Charte.darkRed),
+      border: field(Charte.line),
+      enabledBorder: field(Charte.line),
+      focusedBorder: field(Charte.shadowGreen, width: 2),
+      errorBorder: field(Charte.darkRed, width: 2),
+      focusedErrorBorder: field(Charte.darkRed, width: 2),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: Charte.shadowGreen,
+        foregroundColor: Colors.white,
+        minimumSize: buttonSize,
+        padding: buttonPadding,
+        shape: buttonShape,
+        textStyle: buttonText,
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: Charte.shadowGreen,
+        foregroundColor: Colors.white,
+        minimumSize: buttonSize,
+        padding: buttonPadding,
+        shape: buttonShape,
+        textStyle: buttonText,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Charte.shadowGreen,
+        side: const BorderSide(color: Charte.shadowGreen),
+        minimumSize: buttonSize,
+        padding: buttonPadding,
+        shape: buttonShape,
+        textStyle: buttonText,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: Charte.shadowGreen, textStyle: buttonText, shape: buttonShape),
     ),
     cardTheme: base.cardTheme.copyWith(
-      color: ManagementColors.surface,
+      color: Charte.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: ManagementColors.border),
+        side: const BorderSide(color: Charte.line),
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
-      backgroundColor: ManagementColors.surface,
-      selectedColor: ManagementColors.mint,
-      side: const BorderSide(color: ManagementColors.border),
+      backgroundColor: Charte.surface,
+      selectedColor: Charte.paleGreen,
+      side: const BorderSide(color: Charte.line),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       labelStyle: lato(12.5, FontWeight.w400),
-      secondaryLabelStyle: lato(12.5, FontWeight.w800).copyWith(color: ManagementColors.deepGreen),
+      secondaryLabelStyle: lato(12.5, FontWeight.w800).copyWith(color: Charte.shadowGreen),
       showCheckmark: false,
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
-      backgroundColor: ManagementColors.surface,
+      backgroundColor: Charte.surface,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
     ),
+    dialogTheme: base.dialogTheme.copyWith(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      titleTextStyle: lato(20, FontWeight.w800),
+    ),
+    snackBarTheme: base.snackBarTheme.copyWith(contentTextStyle: lato(14, FontWeight.w400).copyWith(color: Colors.white)),
   );
 }

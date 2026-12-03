@@ -94,7 +94,7 @@ Future<void> pumpSignedOutApp(WidgetTester tester, {required LoginApi api, requi
         reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle))),
       ],
       // The production routed app, so a login that changes the authentication state behaves as in the app
-      child: RoutedApp(theme: MaterialTheme(Typography.material2021().black).light(), locale: const Locale('fr'), initialLocation: location),
+      child: RoutedApp(theme: a2Theme(), locale: const Locale('fr'), initialLocation: location),
     ),
   );
   await tester.pumpAndSettle();

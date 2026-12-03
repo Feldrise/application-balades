@@ -2,6 +2,7 @@ import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -46,7 +47,7 @@ class RambleRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  [_time(ramble.date), if (ramble.location?.isNotEmpty == true) ramble.location!, _guides(ramble)].join(' · '),
+                  [_time(ramble.date), ?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!, _guides(ramble)].join(' · '),
                   style: theme.textTheme.bodySmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -102,7 +103,7 @@ class RambleTableRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text([_time(ramble.date), if (ramble.location?.isNotEmpty == true) ramble.location!].join(' · '), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text([_time(ramble.date), ?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!].join(' · '), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -163,8 +164,8 @@ class RambleThumbnail extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      color: ManagementColors.mint,
-      child: Icon(Icons.landscape, size: size / 2, color: ManagementColors.green),
+      color: Charte.paleGreen,
+      child: Icon(Icons.landscape, size: size / 2, color: Charte.shadowGreen),
     );
     final cover = ramble.coverImage;
     return ClipRRect(

@@ -21,6 +21,18 @@ final userReservationsProvider = FutureProvider.autoDispose<List<Reservation>>((
   return service.fetchUserReservations(token: authed.token);
 });
 
+/// The reservations of the connected booker, each with its balade (null when it could not be loaded): its cover, its
+/// guides, and whether it is paid online.
+final bookerReservationsProvider = FutureProvider.autoDispose<List<(Reservation, Ramble?)>>((ref) async {
+  final reservations = await ref.watch(userReservationsProvider.future);
+  final ids = {for (final reservation in reservations) reservation.rambleId};
+  final rambles = <int, Ramble?>{};
+  await Future.wait([
+    for (final id in ids) ref.watch(reservationRambleProvider(id).future).then<void>((ramble) => rambles[id] = ramble, onError: (_) => rambles[id] = null),
+  ]);
+  return [for (final reservation in reservations) (reservation, rambles[reservation.rambleId])];
+});
+
 /// One reservation of the connected booker, as the target of the link of the confirmation request.
 final reservationProvider = FutureProvider.autoDispose.family<Reservation, int>((ref, id) async {
   final authed = ref.watch(authenticationProvider);
@@ -38,7 +50,7 @@ final reservationRambleProvider = FutureProvider.autoDispose.family<Ramble, int>
   return RamblesService.instance.fetchRamble(rambleId, authorization: ref.read(authenticationProvider)?.token);
 });
 
-/// The reservation being filled in for a ramble, shared by the counters on the ramble page and the form.
+/// The reservation being filled in for a ramble, on its booking page.
 final reservationFormProvider = StateNotifierProvider.autoDispose.family<ReservationFormNotifier, ReservationFormState, Ramble>((ref, ramble) {
   return ReservationFormNotifier(ref.read(reservationsServiceProvider), ramble);
 });
@@ -57,7 +69,13 @@ class ReservationFormState {
   final int? existingReservationId;
 
   ReservationFormState copyWith({ReservationDraft? draft, bool? isSubmitting, String? error, Reservation? created, int? existingReservationId}) {
-    return ReservationFormState(draft: draft ?? this.draft, isSubmitting: isSubmitting ?? this.isSubmitting, error: error, created: created ?? this.created, existingReservationId: existingReservationId);
+    return ReservationFormState(
+      draft: draft ?? this.draft,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      error: error,
+      created: created ?? this.created,
+      existingReservationId: existingReservationId,
+    );
   }
 }
 
@@ -73,8 +91,9 @@ class ReservationFormNotifier extends StateNotifier<ReservationFormState> {
 
   void removeParticipant(int index) => _update((draft) => draft.removeParticipant(index));
 
-  void updateParticipant(int index, {String? firstName, String? lastName, String? priceLabel, bool? isBooker}) {
-    _update((draft) => draft.withParticipant(index, firstName: firstName, lastName: lastName, priceLabel: priceLabel, isBooker: isBooker));
+  /// Changes the name of a line, or whether it is the person who books; its tariff comes from the counters.
+  void updateParticipant(int index, {String? firstName, String? lastName, bool? isBooker}) {
+    _update((draft) => draft.withParticipant(index, firstName: firstName, lastName: lastName, isBooker: isBooker));
   }
 
   void prefill({required String firstName, required String lastName}) => _update((draft) => draft.prefilledWith(firstName: firstName, lastName: lastName));
@@ -114,4 +133,7 @@ class ReservationFormNotifier extends StateNotifier<ReservationFormState> {
 }
 
 /// The current time for the reservation rules, replaced in tests.
-final reservationClockProvider = Provider<DateTime Function()>((ref) => () => clock.now());
+final reservationClockProvider = Provider<DateTime Function()>(
+  (ref) =>
+      () => clock.now(),
+);

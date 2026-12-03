@@ -1,4 +1,5 @@
 import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// The places gauge: places taken over the capacity, amber once the balade is full.
@@ -29,8 +30,8 @@ class PlacesGauge extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: max == 0 ? 1 : (taken / max).clamp(0, 1),
                 minHeight: 5,
-                color: full ? ManagementColors.pending : ManagementColors.green,
-                backgroundColor: ManagementColors.border,
+                color: full ? ManagementColors.pending : Charte.shadowGreen,
+                backgroundColor: Charte.line,
               ),
             ),
           ),
