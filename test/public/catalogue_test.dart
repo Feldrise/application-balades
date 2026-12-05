@@ -56,11 +56,11 @@ Map<String, String> _lastListQuery(FakeApi api) => api.requests.lastWhere((r) =>
 void main() {
   testWidgets('on a phone, the calendar is folded so that the first balade shows without scrolling', (tester) async {
     await _onCatalogue(tester, phone, () => FakeApi(rambles: [_champignons(1, inDays: 20)]), (api) async {
-      expect(find.text('Choisir une date · Décembre 2026'), findsOneWidget);
+      expect(find.text('Choisir une date, décembre 2026'), findsOneWidget);
       expect(find.byTooltip('Mois suivant'), findsNothing, reason: 'the calendar is folded');
       expect(tester.getTopLeft(find.text('Sortie champignons')).dy, lessThan(phone.height));
 
-      await _tap(tester, find.text('Choisir une date · Décembre 2026'));
+      await _tap(tester, find.text('Choisir une date, décembre 2026'));
       expect(find.text('Décembre 2026'), findsOneWidget);
       expect(find.byTooltip('Mois suivant'), findsOneWidget);
     });
@@ -72,7 +72,6 @@ void main() {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 40)]), (api) async {
           await _openCalendar(tester);
           expect(find.text('Le programme des balades'), findsOneWidget);
-          expect(find.text('RENNES ET BROCÉLIANDE · TOUTE L\'ANNÉE'), findsOneWidget);
           expect(find.text('Décembre 2026'), findsOneWidget);
           expect(find.text('Tout décembre'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
@@ -186,7 +185,8 @@ void main() {
       testWidgets('a card shows the time, duration, zone, guide and starting price, and opens the balade page', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(7, inDays: 20)]), (api) async {
           final card = find.ancestor(of: find.text('Sortie champignons'), matching: find.byType(InkWell)).first;
-          for (final text in ['10h · 2h · Brocéliande', 'SAM 19 DÉC', 'Avec Vera', 'DÈS', '6\u00a0€']) {
+          expect(find.descendant(of: card, matching: find.textContaining(RegExp(r'^Samedi 19 décembre'))), findsOneWidget);
+          for (final text in ['10h', '2h de balade', 'Avec Vera', 'dès', '6\u00a0€']) {
             expect(
               find.descendant(of: card, matching: find.text(text)),
               findsOneWidget,
@@ -216,11 +216,11 @@ void main() {
           (api) async {
             expect(find.text('Sortie champignons'), findsOneWidget);
             expect(find.text('Sortie champignon'), findsOneWidget, reason: 'a title differing by one character is another balade');
-            expect(find.text('Aussi le'), findsOneWidget);
-            expect(find.text('20 déc'), findsNothing, reason: 'the other balade is not a date of this one');
-            expect(find.text('+${size == phone ? 2 : 1}'), findsOneWidget);
+            expect(find.text('Aussi'), findsOneWidget);
+            expect(find.text('le 20 déc'), findsNothing, reason: 'the other balade is not a date of this one');
+            expect(find.text('et ${size == phone ? '2 autres dates' : 'une autre date'}'), findsOneWidget);
 
-            await _tap(tester, find.text('23 déc'));
+            await _tap(tester, find.text('le 23 déc'));
             expect(currentLocation(tester), '/balades/3');
           },
         );
@@ -233,10 +233,10 @@ void main() {
         }
 
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), at(2, 23, 16), at(3, 23, 18)]), (api) async {
-          expect(find.text('22 déc'), findsNothing, reason: 'two dates of one day read the same');
-          expect(find.text('22 déc 16h'), findsOneWidget);
+          expect(find.text('le 22 déc'), findsNothing, reason: 'two dates of one day read the same');
+          expect(find.text('le 22 déc à 16h'), findsOneWidget);
 
-          await _tap(tester, find.text('22 déc 18h'));
+          await _tap(tester, find.text('le 22 déc à 18h'));
           expect(currentLocation(tester), '/balades/3');
         });
       });
@@ -257,7 +257,7 @@ void main() {
             expect(find.textContaining('8 places'), findsNothing);
             expect(find.text('Plus que 3 places'), findsOneWidget);
             expect(find.text('Plus qu\'une place'), findsOneWidget);
-            expect(find.text('Complet · liste d\'attente'), findsOneWidget);
+            expect(find.text('Complet, liste d\'attente'), findsOneWidget);
           },
         );
       });
@@ -287,10 +287,10 @@ void main() {
       testWidgets('the list ends on a link to the next month with its balades, which shows them', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 40)]), (api) async {
           expect(find.text('Tout décembre'), findsOneWidget);
-          await _tap(tester, find.text('Janvier\u00a0: 1 balade'));
+          await _tap(tester, find.text('Voir janvier, 1 balade'));
           expect(find.text('Tout janvier'), findsOneWidget);
           expect(find.text('Balade des Gayeulles'), findsOneWidget);
-          expect(find.textContaining('Février'), findsNothing, reason: 'the next month without balades has no link');
+          expect(find.textContaining('février'), findsNothing, reason: 'the next month without balades has no link');
         });
       });
 

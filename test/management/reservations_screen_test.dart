@@ -186,7 +186,7 @@ void main() {
 
         expect(find.text('claire@example.com'), findsOneWidget);
         expect(find.text('Léo Martin'), findsOneWidget);
-        expect(find.text('Enfant · 6\u00a0€'), findsOneWidget);
+        expect(find.text('Enfant, 6\u00a0€'), findsOneWidget);
         expect(find.text('Payé 24\u00a0€'), findsNWidgets(2));
         expect(find.byTooltip('Appeler'), findsOneWidget);
         expect(find.byTooltip('Écrire'), findsOneWidget);
