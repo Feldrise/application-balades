@@ -1,4 +1,5 @@
 import 'package:balade/core/widgets/focus_ring.dart';
+import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/guides/presented_guides.dart';
 import 'package:balade/features/navigation/public/public.dart';
@@ -264,7 +265,7 @@ String _folded(String text) {
   return text.toLowerCase().split('').map((char) => accents[char] ?? char).join();
 }
 
-/// The editorial head of the catalogue: overline, title and a sentence.
+/// The editorial head of the catalogue: the title and a sentence.
 class _Intro extends StatelessWidget {
   const _Intro();
 
@@ -331,12 +332,9 @@ class _RamblesList extends StatelessWidget {
     final next = nextMonth;
     final nextLink = next == null || upcoming.isLoading
         ? null
-        : TextButton.icon(
-            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
-            onPressed: onNextMonth,
-            icon: const Icon(Icons.arrow_forward, size: 18),
-            iconAlignment: IconAlignment.end,
-            label: Text('${capitalized(DateFormat('MMMM', 'fr').format(next.month))}\u00a0: ${next.count == 1 ? '1 balade' : '${next.count} balades'}'),
+        : UnderlinedLink(
+            label: 'Voir ${DateFormat('MMMM', 'fr').format(next.month)}, ${next.count == 1 ? '1 balade' : '${next.count} balades'}',
+            onTap: onNextMonth,
           );
 
     final Widget body;
@@ -371,7 +369,7 @@ class _RamblesList extends StatelessWidget {
                 ],
               ),
             ),
-          if (nextLink != null) Align(alignment: Alignment.centerLeft, child: nextLink),
+          if (nextLink != null) Align(alignment: Alignment.centerLeft, child: nextLink) else const _ListEnd(),
         ],
       );
     }
@@ -424,18 +422,48 @@ class _NothingFound extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 ?nextMonthLink,
-                TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => context.go('/bon-cadeau'),
-                  icon: const Icon(Icons.arrow_forward, size: 18),
-                  iconAlignment: IconAlignment.end,
-                  label: const Text('Offrir une balade en bon cadeau'),
-                ),
+                UnderlinedLink(label: 'Offrir une balade en bon cadeau', onTap: () => context.go('/bon-cadeau')),
               ],
             ),
           ),
           const SizedBox(width: 12),
           Image.asset('assets/illustrations/homme-jumelles.webp', height: 120, semanticLabel: 'Un homme aux jumelles'),
+        ],
+      ),
+    );
+  }
+}
+
+/// The honest end of the list when no later month has balades yet: the man with binoculars, and what to do meanwhile.
+class _ListEnd extends StatelessWidget {
+  const _ListEnd();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 20),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Charte.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const ExcludeSemantics(child: Image(image: AssetImage('assets/illustrations/homme-jumelles.webp'), height: 104)),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'C\'est tout pour l\'instant. Les dates suivantes arrivent bientôt : revenez, ou offrez une balade, ils choisiront la date.',
+                  style: text.bodyLarge?.copyWith(color: Charte.muted),
+                ),
+                UnderlinedLink(label: 'Offrir une balade en bon cadeau', onTap: () => context.go('/bon-cadeau')),
+              ],
+            ),
+          ),
         ],
       ),
     );
