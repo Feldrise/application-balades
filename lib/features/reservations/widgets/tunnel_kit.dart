@@ -512,7 +512,7 @@ class StepsTimeline extends StatelessWidget {
                           border: Border.all(color: step.done ? Charte.shadowGreen : (i == current ? Charte.ink : Charte.line), width: 2),
                         ),
                         child: step.done
-                            ? const Icon(Icons.check, size: 14, color: Colors.white)
+                            ? const Icon(Icons.check, size: 14, color: Charte.surface)
                             : Center(
                                 child: Text(
                                   '${i + 1}',

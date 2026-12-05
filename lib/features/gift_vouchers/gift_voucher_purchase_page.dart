@@ -343,7 +343,7 @@ class _AmountChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final foreground = selected ? Colors.white : Charte.ink;
+    final foreground = selected ? Charte.surface : Charte.ink;
     return Semantics(
       button: true,
       selected: selected,
@@ -378,7 +378,7 @@ class _AmountChip extends StatelessWidget {
                   Text(
                     who,
                     textAlign: TextAlign.center,
-                    style: text.bodySmall?.copyWith(fontSize: 13.5, color: selected ? Colors.white : Charte.muted),
+                    style: text.bodySmall?.copyWith(fontSize: 13.5, color: selected ? Charte.surface : Charte.muted),
                   ),
                 ],
               ),

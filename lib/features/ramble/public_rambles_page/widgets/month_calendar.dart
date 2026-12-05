@@ -53,7 +53,7 @@ class MonthCalendar extends StatelessWidget {
         softWrap: false,
         style: text.labelLarge?.copyWith(
           fontWeight: balades.isNotEmpty ? FontWeight.w900 : FontWeight.w500,
-          color: selected ? Colors.white : (past ? Charte.line : (balades.isNotEmpty ? Charte.shadowGreen : Charte.muted)),
+          color: selected ? Charte.surface : (past ? Charte.line : (balades.isNotEmpty ? Charte.shadowGreen : Charte.muted)),
         ),
       );
       final box = Container(
@@ -76,7 +76,7 @@ class MonthCalendar extends StatelessWidget {
                       width: 5,
                       height: 5,
                       margin: const EdgeInsets.only(top: 2, left: 1, right: 1),
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? Colors.white : (ramble.isFull ? Charte.darkRed : Charte.iconGreen)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? Charte.surface : (ramble.isFull ? Charte.darkRed : Charte.iconGreen)),
                     ),
                 ],
               ),

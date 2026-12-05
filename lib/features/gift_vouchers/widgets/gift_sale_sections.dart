@@ -176,7 +176,7 @@ class GiftHowItWorks extends StatelessWidget {
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       child: Text(
         '$n',
-        style: TextStyle(fontFamily: Charte.lato, fontSize: size * 0.5, fontWeight: FontWeight.w900, color: Colors.white),
+        style: TextStyle(fontFamily: Charte.lato, fontSize: size * 0.5, fontWeight: FontWeight.w900, color: Charte.surface),
       ),
     );
 

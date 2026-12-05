@@ -195,7 +195,7 @@ class _DatePickerState extends State<_DatePicker> {
     final text = Theme.of(context).textTheme;
     final selected = date.id == widget.ramble.id;
     final day = date.localDate!;
-    final foreground = selected ? Colors.white : Charte.ink;
+    final foreground = selected ? Charte.surface : Charte.ink;
     final label = [_tileDay(day), date.hourText, if (date.isFull) 'complet' else if (date.isFew) 'peu de places'].join(', ');
     return Semantics(
       label: label,
@@ -229,7 +229,7 @@ class _DatePickerState extends State<_DatePicker> {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Colors.white : Charte.muted)),
+                      Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Charte.surface : Charte.muted)),
                       const Spacer(),
                       if (date.isFull || date.isFew)
                         Container(
@@ -238,7 +238,7 @@ class _DatePickerState extends State<_DatePicker> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: date.isFull ? Charte.darkRed : Charte.yellow,
-                            border: Border.all(color: selected ? Colors.white : Colors.transparent),
+                            border: Border.all(color: selected ? Charte.surface : Colors.transparent),
                           ),
                         ),
                     ],

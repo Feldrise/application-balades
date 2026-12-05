@@ -95,7 +95,7 @@ class _Chip extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (leading != null) ...[leading!, const SizedBox(width: 7)],
-                      Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: selected ? Colors.white : Charte.ink)),
+                      Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: selected ? Charte.surface : Charte.ink)),
                     ],
                   ),
                 ),
