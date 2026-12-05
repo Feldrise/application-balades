@@ -539,6 +539,7 @@ class SignInInvite extends StatelessWidget {
   Widget build(BuildContext context) {
     return TunnelPage(
       maxWidth: 680,
+      title: title,
       children: [
         TunnelTitle(overline: 'Votre espace', title: title),
         const SizedBox(height: 24),
