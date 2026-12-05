@@ -44,7 +44,7 @@ Succès _(inféré)_ : une réservation menée au bout sans friction depuis un t
 ## Capabilities and Constraints
 
 - Statuts de réservation montrés au client : à confirmer maintenant, à confirmer, à payer, confirmée/payée, liste d'attente, annulée (`BookingStatusPill`, `tunnel_kit.dart`). Une réservation n'est jamais scindée ; elle passe en liste d'attente en entier.
-- Places : badge « Plus que N places » à 3 places ou moins, « Complet · liste d'attente » sinon (`places_badge.dart`).
+- Places (`places_badge.dart`, `ramble_facts.dart`) : « Complet · liste d'attente » à 0 place restante ou moins ; « Plus que N places » de 1 à 3 places ; au-delà, aucun badge dans le catalogue et le nombre exact (« 8 places restantes ») sur la page balade.
 - Bon cadeau accepté seulement sur les balades payées en ligne (`booking_panel.dart`).
 - Français uniquement (`flutter_localizations`, textes en dur dans le code) ; dates et montants au format français (« 12,50 € », « SAM 19 DÉC »).
 - Polices Lato et Lora embarquées et sous-ensemblées au latin (`pubspec.yaml`).

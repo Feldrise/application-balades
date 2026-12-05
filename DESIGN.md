@@ -216,11 +216,11 @@ Une forêt claire et sobre, réveillée par le jaune et le vert vif du ticket. T
 
 ## Layout
 
-- **Grille publique unique** (`PublicLayout`, `PublicGrid`, `lib/features/navigation/public/public_grid.dart`) : contenu centré, 1240 px max marges comprises ; marges 40 px desktop / 20 px téléphone ; écart entre sections 96 / 56 px. Bascule desktop à **900 px** (`PublicLayout.isWide`). Barre du haut, sections et footer partent du même bord.
+- **Grille publique unique** (`PublicLayout`, `PublicGrid`, `lib/features/navigation/public/public_grid.dart`) : contenu centré, 1240 px max marges comprises ; marges 40 px desktop / 20 px téléphone ; écart entre sections 96 / 56 px. Bascule desktop à **900 px** de large, à condition aussi que la largeur divisée par l'échelle du texte atteigne **640 px** (`PublicLayout.isWide`) : à 200 % de texte, la disposition téléphone s'applique jusqu'à environ 1280 px. Barre du haut, sections et footer partent du même bord.
 - **Page** (`PublicPage`) : fond lisière, contenu qui défile, footer poussé en bas d'écran si le contenu est court, réserve au-dessus du footer pour l'homme aux jumelles (150 / 112 px). `bottomBar` pour une barre fixe (barre de réservation téléphone, `BookingBar`).
 - **Parcours de réservation** (`tunnel_kit.dart`) : `TunnelPage` à largeur bornée, `TwoColumns` = contenu + aparté de 380 px sur desktop, une colonne sur téléphone (aparté avant si `asideFirst`).
 - **Héros d'accueil** : desktop, texte à gauche et photo qui déborde à droite (à partir de 52 % de la largeur), hauteur min 560 ; téléphone, photo 300 px puis carte blanche qui la chevauche.
-- **Responsive** : pas de navigation basse côté public ; burger + menu plein écran sous 900 px. Dates de la fiche balade : retour à la ligne sur desktop, défilement horizontal sur téléphone.
+- **Responsive** : pas de navigation basse côté public ; burger + menu plein écran sous le seuil de `PublicLayout.isWide` (900 px, ou largeur / échelle du texte < 640 px). Dates de la fiche balade : retour à la ligne sur desktop, défilement horizontal sur téléphone.
 - Héritage : `ScreenHelper` (`lib/themes/screen_helper.dart`, seuils 481/768, conteneur 984, marges 16/24/32) ne sert plus qu'aux formulaires et dialogues de `lib/core/`. L'Espace guide a ses propres seuils (600/1024, `ManagementBreakpoints`).
 
 ## Elevation & Depth
