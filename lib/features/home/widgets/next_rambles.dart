@@ -13,10 +13,13 @@ const _shown = 4;
 /// « Les prochaines balades », from the API: on desktop, the soonest featured and the next three in a list beside it;
 /// on a phone, a carousel of cards. « Tout le programme » leads to the catalogue.
 class NextRambles extends StatelessWidget {
-  const NextRambles({super.key, required this.upcoming});
+  const NextRambles({super.key, required this.upcoming, required this.onRetry});
 
   /// The balades to come, soonest first; loading or failed as told.
   final AsyncValue<List<Ramble>> upcoming;
+
+  /// Loads the programme again, after it failed.
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +34,16 @@ class NextRambles extends StatelessWidget {
           child: Center(child: CircularProgressIndicator()),
         ),
       ),
-      error: (_, _) => const PublicGrid(child: _Message('Le programme n\'a pas pu être chargé. Réessayez dans un instant.')),
+      error: (_, _) => PublicGrid(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _Message('Le programme n\'a pas pu être chargé.'),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+          ],
+        ),
+      ),
       data: (rambles) {
         final shown = rambles.take(_shown).toList();
         if (shown.isEmpty) return const PublicGrid(child: _Message('Les prochaines dates arrivent bientôt.'));
@@ -249,8 +261,21 @@ class _RambleTile extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     RambleCover(ramble: ramble),
-                    if (date != null) Positioned(left: 10, top: 10, child: DateStamp(date: date)),
-                    if (PlacesBadge.showsInCatalogue(ramble)) Positioned(right: 10, top: 10, child: PlacesBadge(ramble: ramble)),
+                    // The badge goes under the date when both do not fit side by side.
+                    Positioned(
+                      left: 10,
+                      top: 10,
+                      right: 10,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          if (date != null) DateStamp(date: date),
+                          if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -266,8 +291,11 @@ class _RambleTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    SizedBox(
-                      height: 46,
+                    // Two lines kept for the title, whatever the text size, so that the cards line up.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: 2 * MediaQuery.textScalerOf(context).scale(text.titleLarge?.fontSize ?? 18) * (text.titleLarge?.height ?? 1.25),
+                      ),
                       child: Text(ramble.title, style: text.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
                     ),
                     const SizedBox(height: 10),

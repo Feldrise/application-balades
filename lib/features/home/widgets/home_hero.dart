@@ -160,7 +160,14 @@ class HomeHero extends StatelessWidget {
 class _GoodToKnow extends StatelessWidget {
   const _GoodToKnow();
 
-  static const _facts = ['Dès 6 ans', '8 à 10 personnes', '1h30 à 2h', 'Rennes et Brocéliande', 'Guides naturalistes diplômés'];
+  /// Only the short units hold together with no-break spaces; the longer facts may wrap between their words.
+  static const _facts = [
+    'Dès\u00a06\u00a0ans',
+    '8\u00a0à\u00a010\u00a0personnes',
+    '1h30\u00a0à\u00a02h',
+    'Rennes et Brocéliande',
+    'Guides naturalistes diplômés',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -175,10 +182,11 @@ class _GoodToKnow extends StatelessWidget {
           for (final (i, fact) in _facts.indexed) ...[
             if (i > 0)
               TextSpan(
-                text: '  • ',
+                // No-break spaces before the bullet: a line never starts with it.
+                text: '\u00a0\u00a0• ',
                 style: style?.copyWith(color: Charte.iconGreen),
               ),
-            TextSpan(text: fact.replaceAll(' ', ' ')),
+            TextSpan(text: fact),
           ],
         ],
       ),

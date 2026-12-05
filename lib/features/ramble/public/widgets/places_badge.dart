@@ -3,9 +3,9 @@ import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
-/// The places left of a balade: « Plus que N places » in yellow at 3 places or less, « Complet · liste d'attente » in
-/// dark red. In the catalogue ([exact] false) there is no badge otherwise, so that the yellow keeps its urgency; on the
-/// balade page the exact count always shows.
+/// The places left of a balade: « Plus que N places » in cream at 3 places or less (the yellow of the call to action
+/// would read as a button), « Complet · liste d'attente » in dark red. In the catalogue ([exact] false) there is no
+/// badge otherwise, so that the badge keeps its urgency; on the balade page the exact count always shows.
 class PlacesBadge extends StatelessWidget {
   const PlacesBadge({super.key, required this.ramble, this.exact = false});
 
@@ -21,7 +21,7 @@ class PlacesBadge extends StatelessWidget {
     final (background, foreground) = ramble.isFull
         ? (Charte.palePink, Charte.darkRed)
         : ramble.isFew
-        ? (Charte.yellow, Charte.ink)
+        ? (Charte.cream, Charte.ink)
         : (Charte.paleGreen, Charte.shadowGreen);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

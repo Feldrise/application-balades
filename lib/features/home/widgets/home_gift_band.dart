@@ -72,7 +72,11 @@ class HomeGiftBand extends StatelessWidget {
                       width: 340,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [const PriceOval(amount: 40, width: 150), const SizedBox(height: 30), perks],
+                        children: [
+                          const PriceOval(amount: 40, caption: 'EX.', width: 150),
+                          const SizedBox(height: 30),
+                          perks,
+                        ],
                       ),
                     ),
                   ],
@@ -105,7 +109,7 @@ class HomeGiftBand extends StatelessWidget {
                 ],
               ),
             ),
-            const Positioned(right: 0, top: 30, child: PriceOval(amount: 40, width: 96)),
+            const Positioned(right: 0, top: 30, child: PriceOval(amount: 40, caption: 'EX.', width: 96)),
           ],
         ),
       ),
