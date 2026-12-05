@@ -12,7 +12,7 @@ import 'package:intl/intl.dart';
 /// How many days of balades the home page shows.
 const _shown = 4;
 
-/// The sessions of one balade held on one day: the same title, the same date, soonest first.
+/// The sessions of one balade held on one day: the same title, place and guides, the same date, soonest first.
 typedef RambleDay = List<Ramble>;
 
 /// [rambles] (soonest first) grouped by balade and by day: two sessions of the same balade on the same day make one
@@ -23,7 +23,12 @@ List<RambleDay> rambleDays(List<Ramble> rambles) {
     final date = ramble.localDate;
     final same = days.where((day) {
       final first = day.first;
-      return first.title == ramble.title && date != null && first.localDate != null && DateUtils.isSameDay(first.localDate, date);
+      return first.title == ramble.title &&
+          first.location == ramble.location &&
+          _guideIds(first) == _guideIds(ramble) &&
+          date != null &&
+          first.localDate != null &&
+          DateUtils.isSameDay(first.localDate, date);
     }).firstOrNull;
     if (same != null) {
       same.add(ramble);
@@ -33,6 +38,11 @@ List<RambleDay> rambleDays(List<Ramble> rambles) {
   }
   return days;
 }
+
+String _guideIds(Ramble ramble) => (ramble.guides.map((guide) => guide.id).toList()..sort()).join(',');
+
+/// The session a line of [sessions] opens: the first one with places left, else the first one.
+Ramble sessionToOpen(RambleDay sessions) => sessions.where((session) => !session.isFull).firstOrNull ?? sessions.first;
 
 /// « 10h, 10 places », « 14h, plus que 2 places », « 14h, complet »: a session and its places left.
 String sessionText(Ramble ramble) {
@@ -186,13 +196,16 @@ class _DayRow extends StatelessWidget {
       if (from != null) 'dès ${euros(from)}',
     ].join(', ');
 
+    void open() => context.go('/balades/${sessionToOpen(sessions).id}');
+
     return Semantics(
       button: true,
       label: label,
+      onTap: open,
       excludeSemantics: true,
       child: FocusRing(
         child: InkWell(
-          onTap: () => context.go('/balades/${ramble.id}'),
+          onTap: open,
           child: Container(
             padding: EdgeInsets.symmetric(vertical: wide ? 22 : 18),
             decoration: const BoxDecoration(
