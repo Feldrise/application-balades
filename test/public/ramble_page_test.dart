@@ -93,9 +93,9 @@ void main() {
             'Paimpont',
             '8 places restantes',
             'Adulte',
-            '12 €',
+            '12\u00a0€',
             'Enfant',
-            'Vous confirmez 3 jours avant, et payez à ce moment\u2011là.',
+            'Vous confirmez qui vient 3 jours avant la balade. Le paiement s\'ouvre à la confirmation et reste possible même après la balade.',
           ]) {
             expect(find.text(text), findsWidgets, reason: text);
           }
@@ -103,7 +103,7 @@ void main() {
           await _tap(tester, _reserve('Réserver').first);
           expect(currentLocation(tester), '/balades/7/reserver');
           expect(find.text('Sortie champignons'), findsWidgets);
-          expect(find.text('Combien êtes-vous ?'), findsOneWidget);
+          expect(find.text('Combien êtes-vous\u00a0?'), findsOneWidget);
         });
       });
 
@@ -128,6 +128,8 @@ void main() {
         await _onPage(tester, size, '/balades/7', () => _sortie(paymentEnabled: false), (api) async {
           expect(find.text('Bon cadeau non accepté sur cette balade'), findsOneWidget);
           expect(find.text('Offrir cette balade en bon cadeau'), findsNothing);
+          expect(find.text('Vous confirmez qui vient 3 jours avant la balade. Rien à payer en ligne.'), findsOneWidget);
+          expect(find.textContaining('Le paiement'), findsNothing, reason: 'no payment is promised without online payment');
         });
       });
 
@@ -149,7 +151,7 @@ void main() {
             expect(find.text(text), findsOneWidget, reason: text);
           }
           expect(find.textContaining('Société Mycologique de Rennes'), findsOneWidget, reason: 'the presentation written in the app');
-          expect(find.text('Pour offrir ?'), size == phone ? findsOneWidget : findsNothing);
+          expect(find.text('Pour offrir\u00a0?'), size == phone ? findsOneWidget : findsNothing);
         });
       });
 

@@ -101,7 +101,7 @@ void main() {
           expect(find.textContaining('DU 28 NOVEMBRE AU 30 NOVEMBRE'), findsOneWidget);
           expect(find.textContaining('Vous confirmez qui vient et payez'), findsNothing);
 
-          await _tap(tester, _call('Confirmer et payer 18,50 €'));
+          await _tap(tester, _call('Confirmer et payer 18,50\u00a0€'));
           expect(currentLocation(tester), '/mes-reservations/12/confirmer');
         },
       );
@@ -254,7 +254,7 @@ void main() {
       check: () async {
         expect(find.text('Confirmée · à payer'), findsOneWidget);
         expect(find.text('Reste à payer'), findsOneWidget);
-        await _tap(tester, _call('Payer 18,50 €'));
+        await _tap(tester, _call('Payer 18,50\u00a0€'));
         expect(currentLocation(tester), '/mes-reservations/12/paiement');
       },
     );
@@ -278,7 +278,7 @@ void main() {
       api: api,
       check: () async {
         expect(find.text('Claire Martin (vous)'), findsOneWidget);
-        expect(find.text('Adulte · 12,50 €'), findsOneWidget);
+        expect(find.text('Adulte · 12,50\u00a0€'), findsOneWidget);
         expect(find.text('Modifier'), findsNWidgets(2));
 
         await _tap(tester, find.text('Retirer').last);

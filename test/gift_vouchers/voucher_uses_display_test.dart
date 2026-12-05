@@ -6,8 +6,8 @@ import '../management/management_app.dart';
 import '../reservations/booker_app.dart';
 import 'voucher_payment_api.dart';
 
-/// The reservation 12, of 18,50 €: 10 € paid by a gift voucher, 5 € by an offered voucher (1 € of it recredited),
-/// and the rest, 4,50 €, left to pay.
+/// The reservation 12, of 18,50\u00a0€: 10\u00a0€ paid by a gift voucher, 5\u00a0€ by an offered voucher (1\u00a0€ of it recredited),
+/// and the rest, 4,50\u00a0€, left to pay.
 Map<String, Object?> _paidInPartByVouchers(Map<String, Object?> reservation) => {
   ...reservation,
   'amount_paid': 1400,
@@ -27,12 +27,12 @@ void main() {
         await pumpManagementApp(tester, api: api, location: '/mes-reservations/12', user: booker, size: phone);
 
         expect(find.text('Bon cadeau ****-****-****-PQRS'), findsOneWidget);
-        expect(find.text('10 €'), findsOneWidget);
-        expect(find.text('Bon offert ****-****-****-0001 · 1 € recrédité'), findsOneWidget);
-        expect(find.text('4 €'), findsOneWidget);
+        expect(find.text('10\u00a0€'), findsOneWidget);
+        expect(find.text('Bon offert ****-****-****-0001 · 1\u00a0€ recrédité'), findsOneWidget);
+        expect(find.text('4\u00a0€'), findsOneWidget);
         expect(find.text('Reste à payer'), findsOneWidget);
-        expect(find.text('4,50 €'), findsOneWidget);
-        expect(find.widgetWithText(CallToActionButton, 'Payer 4,50 €'), findsOneWidget);
+        expect(find.text('4,50\u00a0€'), findsOneWidget);
+        expect(find.widgetWithText(CallToActionButton, 'Payer 4,50\u00a0€'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'nothing overflows at 390 px');
       });
     });
@@ -74,11 +74,11 @@ void main() {
       expect(find.text('Carte bancaire'), findsOneWidget);
       expect(find.text('Bon cadeau'), findsOneWidget);
       expect(find.text('Bon offert'), findsOneWidget);
-      expect(find.text('10 €'), findsNWidgets(2), reason: 'by card, and by gift voucher');
-      expect(find.text('4 €'), findsOneWidget, reason: 'by offered voucher, net of what was recredited');
+      expect(find.text('10\u00a0€'), findsNWidgets(2), reason: 'by card, and by gift voucher');
+      expect(find.text('4\u00a0€'), findsOneWidget, reason: 'by offered voucher, net of what was recredited');
       expect(find.textContaining('****-****-****-PQRS'), findsOneWidget);
       expect(find.text('Bon offert ****-****-****-0001'), findsOneWidget);
-      expect(find.text('Payé 4 € : 5 € moins 1 € recrédité'), findsOneWidget, reason: 'the net amount is not read as the amount recredited');
+      expect(find.text('Payé 4\u00a0€ : 5\u00a0€ moins 1\u00a0€ recrédité'), findsOneWidget, reason: 'the net amount is not read as the amount recredited');
       expect(tester.takeException(), isNull, reason: 'nothing overflows at 390 px');
     });
   });

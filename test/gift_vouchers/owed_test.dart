@@ -8,8 +8,8 @@ import 'gift_voucher_api.dart';
 /// The code of a voucher as the API shows it to the guide owed: hidden but its last 4 characters.
 const _masked = '****-****-****-PQRS';
 
-/// Vera owes Val a use of 25 € and a recredit of a use paid out (-5 €), paid him 30 € on 1 December, and an offered
-/// voucher paid him 20 €.
+/// Vera owes Val a use of 25\u00a0€ and a recredit of a use paid out (-5\u00a0€), paid him 30\u00a0€ on 1 December, and an offered
+/// voucher paid him 20\u00a0€.
 Map<String, Object?> _owed() => {
   'due': [
     guideBalance(8, 'Val Morin', [debtLine(1, rambleTitle: 'Plantes sauvages', code: _masked), debtLine(2, kind: 'adjustment', amount: -500, code: _masked)]),
@@ -38,15 +38,15 @@ void main() {
 
         expect(currentLocation(tester), '/admin/mon-profil/bons-cadeaux');
         expect(find.text('Dû par Vera Lemoine'), findsOneWidget);
-        expect(find.text('20 €'), findsWidgets);
+        expect(find.text('20\u00a0€'), findsWidgets);
         expect(find.textContaining('Plantes sauvages'), findsOneWidget);
         expect(find.textContaining(_masked), findsWidgets, reason: 'the guide owed sees the codes hidden but their last 4 characters');
         expect(find.textContaining('ABCD'), findsNothing);
         expect(find.textContaining('Recrédit après reversement'), findsOneWidget);
-        expect(find.text('-5 €'), findsOneWidget);
+        expect(find.text('-5\u00a0€'), findsOneWidget);
         expect(find.text('REVERSEMENTS REÇUS'), findsOneWidget);
         expect(find.textContaining('Virement du 01/12/2026'), findsOneWidget);
-        expect(find.text('30 €'), findsOneWidget);
+        expect(find.text('30\u00a0€'), findsOneWidget);
         expect(find.text('PAYÉ PAR BONS OFFERTS'), findsOneWidget);
         expect(find.textContaining('Hors reversements'), findsOneWidget);
         expect(find.textContaining('Balade du jeu concours'), findsOneWidget);

@@ -42,18 +42,18 @@ void main() {
     final api = VoucherPaymentApi(balances: {'ABCD-EFGH-JKMN-PQRS': 1000});
     await _onPayment(tester, api, () async {
       expect(find.text('Vous avez un bon cadeau ?'), findsOneWidget);
-      expect(find.widgetWithText(CallToActionButton, 'Payer 18,50 €'), findsOneWidget);
+      expect(find.widgetWithText(CallToActionButton, 'Payer 18,50\u00a0€'), findsOneWidget);
 
       await _check(tester, 'abcd efgh jkmn pqrs');
 
-      expect(find.text('Ce bon paie 10 €. Il restera 0 € sur le bon et 8,50 € à payer.'), findsOneWidget);
+      expect(find.text('Ce bon paie 10\u00a0€. Il restera 0\u00a0€ sur le bon et 8,50\u00a0€ à payer.'), findsOneWidget);
       expect(api.used, isEmpty, reason: 'nothing is taken before the booker uses the voucher');
 
       await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
 
       expect(api.used, ['ABCDEFGHJKMNPQRS']);
-      expect(find.text('10 € pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0 €.'), findsOneWidget);
-      expect(find.widgetWithText(CallToActionButton, 'Payer 8,50 €'), findsOneWidget);
+      expect(find.text('10\u00a0€ pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
+      expect(find.widgetWithText(CallToActionButton, 'Payer 8,50\u00a0€'), findsOneWidget);
       expect(find.text('Le reste par carte'), findsOneWidget);
       expect(find.text('Vous avez un bon cadeau ?'), findsOneWidget, reason: 'another voucher can pay the rest');
     });
@@ -69,15 +69,15 @@ void main() {
         await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
 
         await _tap(tester, find.text('Carte de test complète'));
-        final pay = find.widgetWithText(CallToActionButton, 'Payer 8,50 €');
+        final pay = find.widgetWithText(CallToActionButton, 'Payer 8,50\u00a0€');
         await tester.ensureVisible(pay);
         await tester.tap(pay);
         await tester.pumpAndSettle();
 
-        expect(cards.paid, [('pk_test_vera', 'pi_test_42_secret')], reason: 'the payment of 8,50 €, not the one of 18,50 €');
+        expect(cards.paid, [('pk_test_vera', 'pi_test_42_secret')], reason: 'the payment of 8,50\u00a0€, not the one of 18,50\u00a0€');
         expect(currentLocation(tester), '/mes-reservations/12/payee');
-        expect(find.text('Merci, c\'est payé !'), findsOneWidget);
-        expect(find.text('10 € pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0 €.'), findsOneWidget);
+        expect(find.text('Merci, c\'est payé\u00a0!'), findsOneWidget);
+        expect(find.text('10\u00a0€ pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
       });
     });
   });
@@ -89,14 +89,14 @@ void main() {
       await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
       await _check(tester, 'EEEE-FFFF-GGGG-HHHH');
 
-      expect(find.text('Ce bon paie 8,50 €. Il restera 41,50 € sur le bon et votre réservation sera payée.'), findsOneWidget);
+      expect(find.text('Ce bon paie 8,50\u00a0€. Il restera 41,50\u00a0€ sur le bon et votre réservation sera payée.'), findsOneWidget);
       await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
 
       expect(api.used, ['AAAABBBBCCCCDDDD', 'EEEEFFFFGGGGHHHH']);
-      expect(find.text('10 € pris sur le bon AAAA-BBBB-CCCC-DDDD. Solde restant sur le bon : 0 €.'), findsOneWidget);
-      expect(find.text('8,50 € pris sur le bon EEEE-FFFF-GGGG-HHHH. Solde restant sur le bon : 41,50 €.'), findsOneWidget);
+      expect(find.text('10\u00a0€ pris sur le bon AAAA-BBBB-CCCC-DDDD. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
+      expect(find.text('8,50\u00a0€ pris sur le bon EEEE-FFFF-GGGG-HHHH. Solde restant sur le bon : 41,50\u00a0€.'), findsOneWidget);
       expect(currentLocation(tester), '/mes-reservations/12/payee', reason: 'paid without card');
-      expect(find.text('Merci, c\'est payé !'), findsOneWidget);
+      expect(find.text('Merci, c\'est payé\u00a0!'), findsOneWidget);
       expect(find.text('Carte de test complète'), findsNothing, reason: 'no card form once paid');
     });
   });
@@ -116,7 +116,7 @@ void main() {
 
         expect(find.text(message), findsOneWidget);
         expect(find.widgetWithText(FilledButton, 'Utiliser ce bon'), findsNothing);
-        expect(find.widgetWithText(CallToActionButton, 'Payer 18,50 €'), findsOneWidget, reason: 'the card still pays it all');
+        expect(find.widgetWithText(CallToActionButton, 'Payer 18,50\u00a0€'), findsOneWidget, reason: 'the card still pays it all');
       });
     });
   }

@@ -58,8 +58,9 @@ String dayStamp(DateTime date) => DateFormat('EEE d MMM', 'fr').format(date).rep
 /// « 19 déc ».
 String dayShort(DateTime date) => DateFormat('d MMM', 'fr').format(date).replaceAll('.', '');
 
-/// « 12 € », « 12,50 € ».
-String euros(double amount) => amount == amount.roundToDouble() ? '${amount.toStringAsFixed(0)} €' : '${amount.toStringAsFixed(2).replaceAll('.', ',')} €';
+/// « 12 € », « 12,50 € », with a no-break space that keeps « € » with its amount.
+String euros(double amount) =>
+    amount == amount.roundToDouble() ? '${amount.toStringAsFixed(0)}\u00a0€' : '${amount.toStringAsFixed(2).replaceAll('.', ',')}\u00a0€';
 
 String capitalized(String text) => text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 

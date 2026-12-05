@@ -175,7 +175,7 @@ class _GiftNudge extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Pour offrir ?', style: text.titleLarge?.copyWith(fontSize: 18)),
+                Text('Pour offrir\u00a0?', style: text.titleLarge?.copyWith(fontSize: 18)),
                 const SizedBox(height: 4),
                 Text('Un bon cadeau du montant de votre choix, valable 12 mois : ils choisiront la date.', style: text.bodySmall),
                 const SizedBox(height: 6),

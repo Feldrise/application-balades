@@ -4,6 +4,7 @@ import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
+import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -90,7 +91,11 @@ class BookingPanel extends StatelessWidget {
             const SizedBox(height: 16),
             CallToActionButton(label: reserveLabel(ramble), expand: true, onPressed: () => context.go(reserveLocation(ramble))),
             const SizedBox(height: 8),
-            Text('Vous confirmez 3 jours avant, et payez à ce moment\u2011là.', style: text.bodySmall, textAlign: TextAlign.center),
+            Text(
+              bookingTiming(pays: ramble.paymentEnabled),
+              style: text.bodySmall,
+              textAlign: TextAlign.center,
+            ),
             if (ramble.paymentEnabled && adult != null) ...[
               const SizedBox(height: 16),
               const Divider(height: 1),
@@ -221,7 +226,7 @@ class _DatePickerState extends State<_DatePicker> {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Colors.white70 : Charte.muted)),
+                    Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Colors.white : Charte.muted)),
                     const Spacer(),
                     if (date.isFull || date.isFew)
                       Container(

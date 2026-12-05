@@ -46,15 +46,15 @@ void main() {
         api: api,
         size: size,
         check: () async {
-          expect(find.textContaining('Qui vient le 1er décembre ?'), findsOneWidget);
+          expect(find.textContaining('Qui vient le 1er décembre\u00a0?'), findsOneWidget);
           expect(find.textContaining('Sans confirmation avant le 30 novembre'), findsOneWidget);
-          expect(_call('Confirmer et payer 18,50 €'), findsOneWidget);
+          expect(_call('Confirmer et payer 18,50\u00a0€'), findsOneWidget);
 
           await _tap(tester, _comes('Léo Martin'));
           expect(find.text('ne vient plus'), findsOneWidget);
-          expect(_call('Confirmer et payer 12,50 €'), findsOneWidget);
+          expect(_call('Confirmer et payer 12,50\u00a0€'), findsOneWidget);
 
-          await _tap(tester, _call('Confirmer et payer 12,50 €'));
+          await _tap(tester, _call('Confirmer et payer 12,50\u00a0€'));
           final calls = [for (final r in api.requests.where((r) => r.method != 'GET')) '${r.method} ${r.url.path.split('/api/v1').last}'];
           expect(calls, ['DELETE /reservations/12/participants/2', 'PUT /reservations/12/confirm']);
           expect(currentLocation(tester), '/mes-reservations/12/paiement');
@@ -72,7 +72,7 @@ void main() {
         await _tap(tester, _comes('Claire Martin (vous)'));
 
         expect(find.text('ne vient plus'), findsOneWidget);
-        expect(_call('Confirmer et payer 12,50 €'), findsOneWidget);
+        expect(_call('Confirmer et payer 12,50\u00a0€'), findsOneWidget);
       },
     );
   });

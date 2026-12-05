@@ -25,7 +25,7 @@ class ReservationBookedPage extends ConsumerWidget {
     final pays = ramble?.paymentEnabled ?? false;
     final confirmed = reservation.status == 'confirmed';
     final waiting = reservation.status == 'waiting_list';
-    final title = waiting ? 'Vous êtes en liste d\'attente' : (confirmed ? 'C\'est réservé et confirmé !' : 'C\'est réservé !');
+    final title = waiting ? 'Vous êtes en liste d\'attente' : (confirmed ? 'C\'est réservé et confirmé\u00a0!' : 'C\'est réservé\u00a0!');
     final date = (reservation.ramble?.date ?? ramble?.date)?.toLocal();
 
     return TunnelPage(
@@ -76,11 +76,7 @@ class ReservationBookedPage extends ConsumerWidget {
               const SizedBox(height: 12),
               AmountLine(label: 'Total estimé', amount: formatReservationAmount(reservation), strong: true),
               Text(
-                !pays
-                    ? 'Rien à payer en ligne.'
-                    : confirmed
-                    ? 'À payer depuis votre réservation, par carte ou bon cadeau, même après la balade.'
-                    : 'À payer en confirmant, par carte ou bon cadeau.',
+                paymentTiming(pays: pays, confirmed: confirmed),
                 style: text.bodySmall,
               ),
             ],

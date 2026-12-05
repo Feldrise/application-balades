@@ -64,11 +64,11 @@ void main() {
           }
 
           await _tap(tester, find.text('Carte de test complète'));
-          await _tap(tester, _call('Payer 18,50 €'));
+          await _tap(tester, _call('Payer 18,50\u00a0€'));
 
           expect(cards.paid, hasLength(1));
           expect(currentLocation(tester), '/mes-reservations/12/payee');
-          expect(find.text('Merci, c\'est payé !'), findsOneWidget);
+          expect(find.text('Merci, c\'est payé\u00a0!'), findsOneWidget);
           expect(find.text('Parking de l\'étang, Paimpont'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
 
@@ -85,7 +85,7 @@ void main() {
       cards: FakeCardPayments(),
       check: () async {
         await _tap(tester, find.text('Carte de test complète'));
-        await _tap(tester, _call('Payer 18,50 €'));
+        await _tap(tester, _call('Payer 18,50\u00a0€'));
         await _tap(tester, find.widgetWithText(FilledButton, 'Voir ma réservation'));
         expect(currentLocation(tester), '/mes-reservations/12');
       },
@@ -99,7 +99,7 @@ void main() {
       cards: cards,
       check: () async {
         await _tap(tester, find.text('Carte de test complète'));
-        await _tap(tester, _call('Payer 18,50 €'));
+        await _tap(tester, _call('Payer 18,50\u00a0€'));
 
         expect(currentLocation(tester), '/mes-reservations/12/paiement');
         expect(find.textContaining('Le paiement n\'a pas abouti'), findsOneWidget);

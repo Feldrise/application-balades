@@ -5,6 +5,7 @@ import 'package:balade/features/reservations/models/reservation/reservation.dart
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
 import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
+import 'package:flutter/material.dart' show DateUtils;
 
 /// Where a reservation stands for the person who booked it, at [now]: its status mixed with what is left to do, the
 /// next step in one sentence, and the dated steps from the reservation to the balade. [ramble] tells whether the
@@ -59,17 +60,16 @@ class BookingProgress {
     switch (_status) {
       case ReservationStatus.pending:
         if (deadline == null || opening == null) return 'Vous confirmerez qui vient 3 jours avant la balade, une fois sa date fixée.';
-        // Only the confirmation has a deadline: the payment can wait, even after the balade (ADR 0002 and 0003).
+        // Only the confirmation has a deadline: the payment can wait, even after the balade (ADR 0002 and 0003). The
+        // dated steps below tell it, once.
         if (canConfirmNow) {
-          return 'Confirmez qui vient avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, sinon la réservation est annulée.$_paymentAfter';
+          return 'Confirmez qui vient avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, sinon la réservation est annulée.';
         }
-        if (now.isBefore(opening)) {
-          return 'Vous confirmerez qui vient entre le ${dayAndMonth(opening)} et le ${dayAndMonth(deadline)} à ${hourOf(deadline)}.$_paymentAfter';
-        }
+        if (now.isBefore(opening)) return 'Vous confirmerez qui vient ${confirmationWindow(opening, deadline)}.';
         return 'Le délai de confirmation est dépassé : la réservation n\'a pas été confirmée à temps.';
       case ReservationStatus.confirmed:
         if (pays && reservation.hasMissingPrices) return 'Précisez le tarif de chaque participant pour payer ce qui reste.';
-        if (toPay) return 'Il reste ${formatMoney(amountDue)} à payer, même après la balade.';
+        if (toPay) return 'Il reste ${formatMoney(amountDue)} à payer. ${paymentTiming(pays: true, confirmed: true)}';
         if (isPast) return 'Merci d\'être venus !';
         final date = rambleDate;
         return date == null ? 'Tout est en ordre.' : 'Tout est en ordre. Rendez-vous le ${dayAndMonth(date)} à ${hourOf(date)}.';
@@ -79,9 +79,6 @@ class BookingProgress {
         return 'Cette réservation est annulée.';
     }
   }
-
-  /// When the payment comes, for a balade paid online: after the confirmation, without deadline.
-  String get _paymentAfter => pays ? ' Le paiement suit, sans date limite : même après la balade.' : '';
 
   /// The dated steps still say something: to confirm, or confirmed and the balade to come.
   bool get showsSteps => switch (_status) {
@@ -100,6 +97,9 @@ class BookingProgress {
       meetingPoint: meetingPointOf(ramble),
       guides: ramble?.guides ?? const [],
       now: now,
+      // The same window as the next step: the deadline of the API when it gives one.
+      confirmationOpening: confirmationOpening(reservation)?.toLocal(),
+      confirmationDeadline: confirmationDeadline(reservation)?.toLocal(),
       confirmed: confirmed,
       met: confirmed && isPast,
     );
@@ -137,21 +137,30 @@ String? meetingPointOf(Ramble? ramble) {
   return place.isEmpty ? null : place;
 }
 
-/// The three dated steps of a reservation: booked without paying ([bookedToday]: being booked now), confirmed from 3
-/// days before the balade until 12 hours before (the payment follows, without deadline), then the meeting with the guides. Booked within 3 days of
-/// the balade, the confirmation is immediate.
+/// When the confirmation is possible, e.g. « entre le 28 novembre et le 30 novembre à 22h », or « le 30 novembre,
+/// avant 22h » when it opens and closes the same day.
+String confirmationWindow(DateTime opening, DateTime deadline) => DateUtils.isSameDay(opening, deadline)
+    ? 'le ${dayAndMonth(deadline)}, avant ${hourOf(deadline)}'
+    : 'entre le ${dayAndMonth(opening)} et le ${dayAndMonth(deadline)} à ${hourOf(deadline)}';
+
+/// The three dated steps of a reservation: booked without paying ([bookedToday]: being booked now), confirmed from
+/// [confirmationOpening] until [confirmationDeadline] (by default 3 days and 12 hours before the balade; the confirmation
+/// opens the payment, without deadline), then the meeting with the guides. Booked within 3 days of the balade, the
+/// confirmation is immediate.
 List<TunnelStep> bookingSteps({
   required DateTime? rambleDate,
   required bool pays,
   required String? meetingPoint,
   required List<Guide> guides,
   required DateTime now,
+  DateTime? confirmationOpening,
+  DateTime? confirmationDeadline,
   bool bookedToday = false,
   bool confirmed = false,
   bool met = false,
 }) {
-  final opening = rambleDate?.subtract(kConfirmationPeriod);
-  final deadline = rambleDate?.subtract(kConfirmationDeadlineBeforeRamble);
+  final opening = confirmationOpening ?? rambleDate?.subtract(kConfirmationPeriod);
+  final deadline = confirmationDeadline ?? rambleDate?.subtract(kConfirmationDeadlineBeforeRamble);
   final immediate = bookedToday && opening != null && !now.isBefore(opening);
   final names = guides.map((g) => g.firstName).toList();
   final withGuides = names.isEmpty
@@ -164,25 +173,23 @@ List<TunnelStep> bookingSteps({
       done: true,
     ),
     if (confirmed && !bookedToday)
-      (
-        when: 'CONFIRMÉE',
-        what: 'Votre réservation est confirmée.${pays ? ' Vous payez depuis votre réservation, par carte ou bon cadeau, même après la balade.' : ''}',
-        done: true,
-      )
+      (when: 'CONFIRMÉE', what: 'Votre réservation est confirmée.${pays ? ' ${paymentTiming(pays: true, confirmed: true)}' : ''}', done: true)
     else if (immediate)
       (
         when: 'AUJOURD\'HUI',
         what:
-            'La balade a lieu dans moins de 3 jours : votre réservation est confirmée tout de suite.${pays ? ' Vous payez ensuite depuis votre réservation, par carte ou bon cadeau.' : ''}',
+            'La balade a lieu dans moins de 3 jours : votre réservation est confirmée tout de suite.${pays ? ' ${paymentTiming(pays: true, confirmed: true)}' : ''}',
         done: confirmed,
       )
     else
       (
         when: opening == null || deadline == null
             ? '3 JOURS AVANT LA BALADE'
+            : DateUtils.isSameDay(opening, deadline)
+            ? 'LE ${dayAndMonth(deadline).toUpperCase()}, AVANT ${hourOf(deadline).toUpperCase()}'
             : 'DU ${dayAndMonth(opening).toUpperCase()} AU ${dayAndMonth(deadline).toUpperCase()} À ${hourOf(deadline).toUpperCase()}',
         what: pays
-            ? 'Vous confirmez qui vient. Vous payez ensuite par carte ou bon cadeau, même après la balade. On vous prévient par email.'
+            ? 'Vous confirmez qui vient. ${paymentTiming(pays: true)} On vous prévient par email.'
             : 'Vous confirmez qui vient. On vous prévient par email.',
         done: confirmed,
       ),

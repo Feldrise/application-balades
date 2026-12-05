@@ -76,7 +76,7 @@ void main() {
           expect(_top(tester, 'Annulée'), greaterThan(past));
           expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
 
-          expect(_call('Payer 18,50 €'), findsOneWidget);
+          expect(_call('Payer 18,50\u00a0€'), findsOneWidget);
           await _tap(tester, _call('Confirmer et payer'));
           expect(currentLocation(tester), '/mes-reservations/12/confirmer');
         },
@@ -98,7 +98,7 @@ void main() {
         expect(_top(tester, 'Confirmée · à payer'), lessThan(_top(tester, 'PASSÉES ET ANNULÉES')));
         expect(_top(tester, 'Confirmée · payée'), greaterThan(_top(tester, 'PASSÉES ET ANNULÉES')));
 
-        await _tap(tester, _call('Payer 18,50 €'));
+        await _tap(tester, _call('Payer 18,50\u00a0€'));
         expect(currentLocation(tester), '/mes-reservations/16/paiement');
       },
     );
@@ -110,7 +110,7 @@ void main() {
       size: phone,
       bookings: [bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850)],
       check: () async {
-        expect(find.textContaining('2 participants · 18,50 €'), findsOneWidget);
+        expect(find.textContaining('2 participants · 18,50\u00a0€'), findsOneWidget);
         await _tap(tester, find.text('Sortie champignons'));
         expect(currentLocation(tester), '/mes-reservations/13');
       },

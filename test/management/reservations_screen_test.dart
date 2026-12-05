@@ -76,9 +76,9 @@ void main() {
         expect(find.text('Champignons de Paimpont'), findsNWidgets(3));
         expect(find.text('Plantes sauvages'), findsNWidgets(2));
         expect(find.textContaining('14 nov.'), findsNWidgets(3));
-        expect(find.text('Payé 24 €'), findsOneWidget, reason: 'paid in full');
+        expect(find.text('Payé 24\u00a0€'), findsOneWidget, reason: 'paid in full');
         expect(find.text('Tarif à préciser'), findsOneWidget);
-        expect(find.text('12 €'), findsNWidgets(3), reason: 'not paid: the amount');
+        expect(find.text('12\u00a0€'), findsNWidgets(3), reason: 'not paid: the amount');
 
         final badges = find.byType(ReservationStatusBadge);
         expect(badges, findsNWidgets(5), reason: 'the status is visible on every row');
@@ -186,8 +186,8 @@ void main() {
 
         expect(find.text('claire@example.com'), findsOneWidget);
         expect(find.text('Léo Martin'), findsOneWidget);
-        expect(find.text('Enfant · 6 €'), findsOneWidget);
-        expect(find.text('Payé 24 €'), findsNWidgets(2));
+        expect(find.text('Enfant · 6\u00a0€'), findsOneWidget);
+        expect(find.text('Payé 24\u00a0€'), findsNWidgets(2));
         expect(find.byTooltip('Appeler'), findsOneWidget);
         expect(find.byTooltip('Écrire'), findsOneWidget);
         expect(find.text('Changer le statut'), findsOneWidget);
@@ -259,7 +259,7 @@ void main() {
           expect(tester.getRect(heading).right, lessThanOrEqualTo(desktop.width));
         }
         expect(find.text('claire@example.com'), findsOneWidget);
-        expect(find.text('Payé 24 €'), findsOneWidget);
+        expect(find.text('Payé 24\u00a0€'), findsOneWidget);
         expect(find.textContaining('Scroll'), findsNothing);
       });
     });

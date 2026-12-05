@@ -34,8 +34,8 @@ void main() {
           await _lookUp(tester, 'ABCD-EFGH-JKMN-PQRS');
 
           expect(find.text(label), findsOneWidget);
-          expect(find.text(balance == 0 ? 'Solde 0 €' : 'Solde 30 €'), findsOneWidget);
-          expect(find.text('sur 50 € au départ'), findsOneWidget);
+          expect(find.text(balance == 0 ? 'Solde 0\u00a0€' : 'Solde 30\u00a0€'), findsOneWidget);
+          expect(find.text('sur 50\u00a0€ au départ'), findsOneWidget);
           expect(find.textContaining('30 novembre 2027'), findsOneWidget);
           expect(find.widgetWithText(FilledButton, 'Choisir une balade'), usable ? findsOneWidget : findsNothing);
           expectNoOverflow(tester);
@@ -106,7 +106,7 @@ void main() {
         expect(tester.getRect(find.text('Consultez son solde')).top, inInclusiveRange(0, size.height), reason: 'scrolled down to the balance');
 
         await _lookUp(tester, 'ABCD-EFGH-JKMN-PQRS');
-        expect(find.text('Solde 30 €'), findsOneWidget);
+        expect(find.text('Solde 30\u00a0€'), findsOneWidget);
         expectNoOverflow(tester);
       });
     });
