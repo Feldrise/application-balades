@@ -122,8 +122,6 @@ class _Detail extends ConsumerWidget {
       children: [
         BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
         if (!wide && cover != null) ...[cover, const SizedBox(height: 18)],
-        const Overline('Ma réservation'),
-        const SizedBox(height: 8),
         FocusRing(
           borderRadius: BorderRadius.circular(4),
           child: InkWell(
@@ -371,7 +369,7 @@ class _RefundNotice extends StatelessWidget {
           for (final guide in guides) ...[
             const SizedBox(height: 10),
             Text('${guide.firstName} ${guide.lastName}', style: text.titleSmall),
-            SelectableText([?formatStoredPhone(guide.phone), if (guide.email.isNotEmpty) guide.email].join(' · '), style: text.bodySmall),
+            SelectableText([?formatStoredPhone(guide.phone), if (guide.email.isNotEmpty) guide.email].join(', '), style: text.bodySmall),
           ],
         ],
       ),
@@ -424,7 +422,7 @@ class MeetingPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Overline('Rendez-vous'),
+          const GroupLabel('Rendez-vous'),
           const SizedBox(height: 6),
           if (date != null) Text(dateAndHour(date!), style: text.titleLarge),
           const SizedBox(height: 4),
@@ -433,13 +431,13 @@ class MeetingPanel extends StatelessWidget {
             ActionLink('Ouvrir dans Maps', onTap: () => openMeetingPoint(context, ramble)),
           if (ramble.guides.isNotEmpty) ...[
             const Filet(),
-            Overline(ramble.guides.length > 1 ? 'Vos guides' : 'Votre guide'),
+            GroupLabel(ramble.guides.length > 1 ? 'Vos guides' : 'Votre guide'),
             const SizedBox(height: 10),
             for (final guide in ramble.guides) _GuideContact(guide: guide),
           ],
           if (equipment.isNotEmpty || prerequisites.isNotEmpty) ...[
             const Filet(),
-            const Overline('À prévoir'),
+            const GroupLabel('À prévoir'),
             const SizedBox(height: 6),
             if (equipment.isNotEmpty) Text(equipment, style: text.bodyMedium),
             if (equipment.isNotEmpty && prerequisites.isNotEmpty) const SizedBox(height: 8),
@@ -479,7 +477,7 @@ class _GuideContact extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${guide.firstName} ${guide.lastName}', style: text.titleMedium),
-                Text([?phone, if (guide.email.isNotEmpty) guide.email].join(' · '), style: text.bodySmall),
+                Text([?phone, if (guide.email.isNotEmpty) guide.email].join(', '), style: text.bodySmall),
                 Wrap(
                   spacing: 14,
                   children: [

@@ -7,12 +7,64 @@ import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
-/// How many balades the home page shows: the soonest, then three more.
+/// How many days of balades the home page shows.
 const _shown = 4;
 
-/// « Les prochaines balades », from the API: on desktop, the soonest featured and the next three in a list beside it;
-/// on a phone, a carousel of cards. « Tout le programme » leads to the catalogue.
+/// The sessions of one balade held on one day: the same title, place and guides, the same date, soonest first.
+typedef RambleDay = List<Ramble>;
+
+/// [rambles] (soonest first) grouped by balade and by day: two sessions of the same balade on the same day make one
+/// line, « 10h, 10 places » and « 14h, plus que 2 places ».
+List<RambleDay> rambleDays(List<Ramble> rambles) {
+  final days = <RambleDay>[];
+  for (final ramble in rambles) {
+    final date = ramble.localDate;
+    final same = days.where((day) {
+      final first = day.first;
+      return first.title == ramble.title &&
+          first.location == ramble.location &&
+          _guideIds(first) == _guideIds(ramble) &&
+          date != null &&
+          first.localDate != null &&
+          DateUtils.isSameDay(first.localDate, date);
+    }).firstOrNull;
+    if (same != null) {
+      same.add(ramble);
+    } else {
+      days.add([ramble]);
+    }
+  }
+  return days;
+}
+
+String _guideIds(Ramble ramble) => (ramble.guides.map((guide) => guide.id).toList()..sort()).join(',');
+
+/// The session a line of [sessions] opens: the first one with places left, else the first one.
+Ramble sessionToOpen(RambleDay sessions) => sessions.where((session) => !session.isFull).firstOrNull ?? sessions.first;
+
+/// « 10h, 10 places », « 14h, plus que 2 places », « 14h, complet »: a session and its places left.
+String sessionText(Ramble ramble) {
+  final places = ramble.placesLeft == null
+      ? null
+      : ramble.isFull
+      ? 'complet'
+      : ramble.isFew
+      ? ramble.placesText.toLowerCase()
+      : '${ramble.placesLeft} places';
+  return [ramble.hourText, ?places].where((part) => part.isNotEmpty).join(', ');
+}
+
+/// « Forêt domaniale de Rennes, avec Vera »: the place and the first names of the guides.
+String placeAndGuides(Ramble ramble) {
+  final guides = ramble.guides.map((guide) => guide.firstName).join(' et ');
+  return [?ramble.location, if (guides.isNotEmpty) 'avec $guides'].where((part) => part.isNotEmpty).join(', ');
+}
+
+/// « Les prochaines balades », from the API: one line per day and balade, the date as the headline on the left, then
+/// the cover, the title, the place and the guides, the sessions with their places, and the price oval. « Tout le
+/// programme » leads to the catalogue.
 class NextRambles extends StatelessWidget {
   const NextRambles({super.key, required this.upcoming, required this.onRetry});
 
@@ -25,75 +77,47 @@ class NextRambles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
-    final all = ArrowLink(label: 'Tout le programme', onTap: () => context.go('/balades'));
-    final heading = SectionHeading(overline: 'Au programme', title: 'Les prochaines balades', trailing: all);
+    final all = UnderlinedLink(label: 'Tout le programme', onTap: () => context.go('/balades'));
+    final heading = SectionHeading(title: 'Les prochaines balades', trailing: all);
 
     final Widget content = upcoming.when(
-      loading: () => const PublicGrid(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Center(child: CircularProgressIndicator()),
-        ),
+      loading: () => const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(child: CircularProgressIndicator()),
       ),
-      error: (_, _) => PublicGrid(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const _Message('Le programme n\'a pas pu être chargé.'),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
-          ],
-        ),
+      error: (_, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Message('Le programme n\'a pas pu être chargé. Vérifiez votre connexion, puis réessayez.'),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+        ],
       ),
       data: (rambles) {
-        final shown = rambles.take(_shown).toList();
-        if (shown.isEmpty) return const PublicGrid(child: _Message('Les prochaines dates arrivent bientôt.'));
-        if (!wide) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            padding: EdgeInsets.symmetric(horizontal: PublicLayout.margin(context)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (i, ramble) in shown.indexed) ...[if (i > 0) const SizedBox(width: 14), SizedBox(width: 280, child: _RambleTile(ramble: ramble))],
-              ],
-            ),
-          );
-        }
-        return PublicGrid(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 7, child: _Featured(ramble: shown.first)),
-              const SizedBox(width: 56),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  children: [
-                    for (final (i, ramble) in shown.skip(1).indexed) ...[if (i > 0) const Divider(height: 1), _RambleRow(ramble: ramble)],
-                  ],
-                ),
-              ),
-            ],
+        final days = rambleDays(rambles).take(_shown).toList();
+        if (days.isEmpty) return const _Message('Les prochaines dates arrivent bientôt.');
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Charte.ink, width: 2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final day in days) _DayRow(sessions: day)],
           ),
         );
       },
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PublicGrid(child: heading),
-        SizedBox(height: wide ? 36 : 22),
-        content,
-        if (!wide) ...[
-          const SizedBox(height: 12),
-          PublicGrid(
-            child: Align(alignment: Alignment.centerLeft, child: all),
-          ),
+    return PublicGrid(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heading,
+          SizedBox(height: wide ? 28 : 18),
+          content,
+          if (!wide) ...[const SizedBox(height: 8), Align(alignment: Alignment.centerLeft, child: all)],
         ],
-      ],
+      ),
     );
   }
 }
@@ -107,219 +131,113 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) => Text(message, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Charte.muted));
 }
 
-/// « 10h · Paimpont », the hour and the place of a balade.
-String _when(Ramble ramble) => [ramble.hourText, ?ramble.location].where((part) => part.isNotEmpty).join(' · ');
+/// One line of the next balades: the date in large on the left, the cover, the title, the place and the guides, the
+/// sessions of the day, the price. On a phone, the cover, the date and the price on a first row, the rest under it.
+class _DayRow extends StatelessWidget {
+  const _DayRow({required this.sessions});
 
-/// The soonest balade, featured: a large cover with its date and price, then its title, hour, place and guides.
-class _Featured extends StatelessWidget {
-  const _Featured({required this.ramble});
-
-  final Ramble ramble;
+  final RambleDay sessions;
 
   @override
   Widget build(BuildContext context) {
+    final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
+    final ramble = sessions.first;
     final date = ramble.localDate;
     final from = ramble.fromPrice;
-    return FocusRing(
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: () => context.go('/balades/${ramble.id}'),
-        borderRadius: BorderRadius.circular(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AspectRatio(
-                  aspectRatio: 3 / 2,
-                  child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(20)),
-                ),
-                if (date != null) Positioned(left: 18, top: 18, child: DateStamp(date: date)),
-                if (from != null)
-                  Positioned(
-                    right: 22,
-                    bottom: -34,
-                    child: PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: 110),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Padding(
-              padding: const EdgeInsets.only(right: 140),
-              child: Text(ramble.title, style: text.headlineMedium?.copyWith(fontSize: 28)),
-            ),
-            const SizedBox(height: 10),
-            Text(_when(ramble), style: text.bodyLarge?.copyWith(color: Charte.muted)),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 14,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                GuidesLine(guides: ramble.guides, size: 32),
-                if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
-/// A balade in the list beside the featured one, without a frame.
-class _RambleRow extends StatelessWidget {
-  const _RambleRow({required this.ramble});
-
-  final Ramble ramble;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final date = ramble.localDate;
-    final from = ramble.fromPrice;
-    final guides = ramble.guides.map((guide) => guide.firstName).join(' et ');
-    return FocusRing(
-      child: InkWell(
-        onTap: () => context.go('/balades/${ramble.id}'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          child: Row(
+    final when = date == null
+        ? const SizedBox.shrink()
+        : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 128,
-                height: 96,
-                child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(14)),
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (date != null) Overline(dayStamp(date)),
-                    const SizedBox(height: 6),
-                    Text(ramble.title, style: text.titleLarge?.copyWith(fontSize: 19)),
-                    const SizedBox(height: 4),
-                    Text([?ramble.location, if (guides.isNotEmpty) 'avec $guides'].join(' · '), style: text.bodySmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (from != null)
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(text: 'dès ', style: text.bodySmall),
-                                TextSpan(
-                                  text: euros(from),
-                                  style: text.titleLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w900, color: Charte.shadowGreen),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              Text(DateFormat('EEEE', 'fr').format(date), style: text.labelLarge?.copyWith(fontSize: 15, color: Charte.muted)),
+              Text(dayShort(date), style: text.headlineLarge?.copyWith(fontSize: wide ? 30 : 24, height: 1.05)),
             ],
-          ),
-        ),
-      ),
+          );
+    final cover = SizedBox(
+      width: wide ? 136 : 96,
+      height: wide ? 102 : 80,
+      child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(8)),
     );
-  }
-}
-
-/// A card of the carousel of a phone: the cover with the date, the title, the hour and place, the guides, the price.
-class _RambleTile extends StatelessWidget {
-  const _RambleTile({required this.ramble});
-
-  final Ramble ramble;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final date = ramble.localDate;
-    final from = ramble.fromPrice;
-    return FocusRing(
-      borderRadius: BorderRadius.circular(16),
-      child: Material(
-        color: Charte.surface,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.go('/balades/${ramble.id}'),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Charte.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 170,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      RambleCover(ramble: ramble),
-                      // The badge goes under the date when both do not fit side by side.
-                      Positioned(
-                        left: 10,
-                        top: 10,
-                        right: 10,
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            if (date != null) DateStamp(date: date),
-                            if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    final price = from == null ? const SizedBox.shrink() : PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'dès' : null, width: 84);
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(ramble.title, style: text.titleLarge?.copyWith(fontSize: wide ? 23 : 20)),
+        const SizedBox(height: 4),
+        Text(placeAndGuides(ramble), style: text.bodyLarge?.copyWith(color: Charte.muted)),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 14,
+          runSpacing: 4,
+          children: [
+            for (final session in sessions)
+              Text(
+                sessionText(session),
+                style: text.labelLarge?.copyWith(
+                  fontSize: 15,
+                  color: session.isFull
+                      ? Charte.darkRed
+                      : session.isFew
+                      ? Charte.ochreText
+                      : Charte.ink,
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                  child: Column(
+              ),
+          ],
+        ),
+      ],
+    );
+
+    final label = [
+      ramble.title,
+      if (date != null) dayLong(date),
+      for (final session in sessions) sessionText(session),
+      if (from != null) 'dès ${euros(from)}',
+    ].join(', ');
+
+    void open() => context.go('/balades/${sessionToOpen(sessions).id}');
+
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: open,
+      excludeSemantics: true,
+      child: FocusRing(
+        child: InkWell(
+          onTap: open,
+          child: Container(
+            padding: EdgeInsets.symmetric(vertical: wide ? 22 : 18),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Charte.line)),
+            ),
+            child: wide
+                ? Row(
+                    children: [
+                      SizedBox(width: 150, child: when),
+                      const SizedBox(width: 28),
+                      cover,
+                      const SizedBox(width: 28),
+                      Expanded(child: body),
+                      const SizedBox(width: 28),
+                      price,
+                    ],
+                  )
+                : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        _when(ramble),
-                        style: text.labelMedium?.copyWith(color: Charte.muted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      // Two lines kept for the title, whatever the text size, so that the cards line up.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: 2 * MediaQuery.textScalerOf(context).scale(text.titleLarge?.fontSize ?? 18) * (text.titleLarge?.height ?? 1.25),
-                        ),
-                        child: Text(ramble.title, style: text.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ),
-                      const SizedBox(height: 10),
                       Row(
                         children: [
-                          Expanded(
-                            child: GuidesLine(guides: ramble.guides, size: 26, style: text.labelMedium),
-                          ),
-                          if (from != null) ...[const SizedBox(width: 8), PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: 72)],
+                          cover,
+                          const SizedBox(width: 14),
+                          Expanded(child: when),
+                          price,
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      body,
                     ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),

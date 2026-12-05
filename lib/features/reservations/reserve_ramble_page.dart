@@ -243,12 +243,12 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
               ? null
               : _BottomBar(
                   amount: formatCents(draft.estimatedAmountCents),
-                  caption: 'estimé · rien à payer aujourd\'hui',
+                  caption: 'estimé, rien à payer aujourd\'hui',
                   button: CallToActionButton(label: title, onPressed: onPressed),
                 ),
           children: [
             BackLink(label: wide ? _ramble.title : 'Retour à la balade', onTap: () => context.go('/balades/${_ramble.id}')),
-            const TunnelTitle(overline: 'Réservation', title: 'Qui vient\u00a0?'),
+            const TunnelTitle(title: 'Qui vient\u00a0?'),
             SizedBox(height: wide ? 32 : 20),
             if (wide)
               TwoColumns(
@@ -256,7 +256,7 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
                 aside: _Recap(
                   ramble: _ramble,
                   draft: draft,
-                  button: CallToActionButton(label: '$title · ${peopleCount(draft.total)}', expand: true, onPressed: onPressed),
+                  button: CallToActionButton(label: '$title pour ${peopleCount(draft.total)}', expand: true, onPressed: onPressed),
                 ),
               )
             else
@@ -286,7 +286,7 @@ List<Widget> _placesHint(BuildContext context, Ramble ramble, ReservationDraft d
   return [
     const SizedBox(height: 6),
     Text(
-      left == null ? most : (left <= 0 ? 'Complet : votre réservation passera en liste d\'attente. $most' : '${ramble.placesText} · $most'),
+      left == null ? most : (left <= 0 ? 'Complet : votre réservation passera en liste d\'attente. $most' : '${ramble.placesText}. $most'),
       style: Theme.of(context).textTheme.bodySmall,
     ),
   ];
@@ -317,7 +317,8 @@ class _RambleStrip extends StatelessWidget {
             children: [
               Text(ramble.title, style: text.titleMedium?.copyWith(fontSize: 17), maxLines: 2, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 4),
-              if (date != null) Text([dateAndHour(date), ?ramble.durationText].join(' · '), style: text.bodySmall),
+              if (date != null)
+                Text(ramble.durationText == null ? dateAndHour(date) : '${dateAndHour(date)}, pendant ${ramble.durationText}', style: text.bodySmall),
               if (ramble.location?.isNotEmpty == true) Text(ramble.location!, style: text.bodySmall),
             ],
           ),
@@ -357,7 +358,10 @@ class _Recap extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (date != null) ...[Overline(dateAndHour(date)), const SizedBox(height: 6)],
+                if (date != null) ...[
+                  Text(capitalized(dateAndHour(date)), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Charte.shadowGreen)),
+                  const SizedBox(height: 6),
+                ],
                 Text(ramble.title, style: text.headlineSmall),
                 const SizedBox(height: 10),
                 GuidesLine(guides: ramble.guides, size: 26),
@@ -410,7 +414,6 @@ class _BottomBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Charte.surface,
         border: Border(top: BorderSide(color: Charte.line)),
-        boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 16, offset: Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
@@ -491,7 +494,7 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
     final count = _reservation.participants.length;
     final canBeBooker = !_reservation.participants.any((p) => p.isBooker);
     final onPressed = addition.isSubmitting || addition.doesNotFit ? null : _submit;
-    final label = 'Ajouter · ${participantsCount(draft.total)}';
+    final label = 'Ajouter ${participantsCount(draft.total)}';
     // Added to a confirmed reservation paid online, the participants' tariffs are paid right away.
     final paysNow = _reservation.status == 'confirmed' && widget.ramble.paymentEnabled;
 
@@ -508,11 +511,7 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
         )
       else ...[
         const BlockTitle('Combien êtes-vous en plus\u00a0?'),
-        DraftCounters(
-          draft: draft,
-          onIncrement: notifier.increment,
-          onDecrement: notifier.decrement,
-        ),
+        DraftCounters(draft: draft, onIncrement: notifier.increment, onDecrement: notifier.decrement),
         const SizedBox(height: 32),
         const BlockTitle('Les participants'),
         ParticipantsFields(
@@ -549,12 +548,12 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
             ? null
             : _BottomBar(
                 amount: formatCents(draft.estimatedAmountCents),
-                caption: paysNow ? 'à payer tout de suite' : 'estimé · rien à payer aujourd\'hui',
+                caption: paysNow ? 'à payer tout de suite' : 'estimé, rien à payer aujourd\'hui',
                 button: CallToActionButton(label: label, onPressed: onPressed),
               ),
         children: [
           BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
-          const TunnelTitle(overline: 'Ma réservation', title: 'Qui s\'ajoute\u00a0?'),
+          const TunnelTitle(title: 'Qui s\'ajoute\u00a0?'),
           SizedBox(height: wide ? 32 : 20),
           if (wide)
             TwoColumns(

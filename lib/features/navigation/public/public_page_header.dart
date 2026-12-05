@@ -2,14 +2,12 @@ import 'package:balade/features/navigation/public/public_grid.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
-/// The plain title of a public page, on the grid: an optional [overline], the title in Lato 800, an optional
-/// [subtitle]. [leading] (e.g. a back button) sits before the title, [actions] (icon buttons) after it, [bottom]
+/// The plain title of a public page, on the grid: the title in Zilla Slab, an optional [subtitle]. [leading] (e.g. a back button) sits before the title, [actions] (icon buttons) after it, [bottom]
 /// (e.g. a search field) under it.
 class PublicPageHeader extends StatelessWidget {
-  const PublicPageHeader({super.key, required this.title, this.overline, this.subtitle, this.leading, this.actions = const [], this.bottom});
+  const PublicPageHeader({super.key, required this.title, this.subtitle, this.leading, this.actions = const [], this.bottom});
 
   final String title;
-  final String? overline;
   final String? subtitle;
   final Widget? leading;
   final List<Widget> actions;
@@ -36,7 +34,6 @@ class PublicPageHeader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (overline != null) ...[Overline(overline!), const SizedBox(height: 8)],
                         Semantics(
                           header: true,
                           headingLevel: 1,

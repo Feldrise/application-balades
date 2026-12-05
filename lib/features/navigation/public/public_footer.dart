@@ -21,7 +21,7 @@ class PublicFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
-    final soft = Colors.white.withValues(alpha: 0.8);
+    final soft = Charte.surface.withValues(alpha: 0.8);
     final body = text.bodyMedium?.copyWith(color: soft);
     final small = text.labelMedium?.copyWith(fontWeight: FontWeight.w400, color: soft);
 
@@ -30,7 +30,7 @@ class PublicFooter extends ConsumerWidget {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: Charte.surface, borderRadius: BorderRadius.circular(14)),
           child: const AppLogo(height: 34),
         ),
         const SizedBox(height: 16),
@@ -40,7 +40,7 @@ class PublicFooter extends ConsumerWidget {
     final groups = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Pour les groupes', color: Charte.yellow),
+        const GroupLabel('Pour les groupes', color: Charte.yellow),
         const SizedBox(height: 10),
         Text('École, entreprise, centre de loisirs : balades, ateliers et conférences sur devis.', style: body),
         const SizedBox(height: 6),
@@ -50,7 +50,7 @@ class PublicFooter extends ConsumerWidget {
     final links = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Balade EcoLogique', color: Charte.yellow),
+        const GroupLabel('Balade EcoLogique', color: Charte.yellow),
         const SizedBox(height: 6),
         _FooterLink(label: 'Les balades', onTap: () => context.go('/balades')),
         _FooterLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),
@@ -89,7 +89,7 @@ class PublicFooter extends ConsumerWidget {
                   links,
                 ],
                 const SizedBox(height: 40),
-                Divider(color: Colors.white.withValues(alpha: 0.2)),
+                Divider(color: Charte.surface.withValues(alpha: 0.2)),
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 20,
@@ -130,7 +130,7 @@ class _FooterLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final color = small ? Colors.white.withValues(alpha: 0.8) : Colors.white;
+    final color = small ? Charte.surface.withValues(alpha: 0.8) : Charte.surface;
     final style = (small ? text.labelMedium?.copyWith(fontWeight: FontWeight.w400) : text.labelLarge?.copyWith(fontSize: 15))?.copyWith(
       color: color,
       decoration: underline ? TextDecoration.underline : null,

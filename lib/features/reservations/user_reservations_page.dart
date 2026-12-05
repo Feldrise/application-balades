@@ -37,7 +37,7 @@ class UserReservationsPage extends ConsumerWidget {
       title: 'Mes réservations',
       maxWidth: 860,
       children: [
-        TunnelTitle(overline: 'Votre espace', title: 'Mes réservations', intro: 'Connecté avec ${authed.user.email}'),
+        TunnelTitle(title: 'Mes réservations', intro: 'Connecté avec ${authed.user.email}'),
         SizedBox(height: wide ? 36 : 28),
         reservations.when(
           loading: () => const Padding(
@@ -64,7 +64,7 @@ class UserReservationsPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (todo.isNotEmpty) ...[
-                  const Overline('À faire maintenant'),
+                  const GroupLabel('À faire maintenant'),
                   const SizedBox(height: 12),
                   for (final item in todo) ...[
                     TicketBox(
@@ -86,13 +86,13 @@ class UserReservationsPage extends ConsumerWidget {
                   const SizedBox(height: 24),
                 ],
                 if (upcoming.isNotEmpty) ...[
-                  const Overline('À venir'),
+                  const GroupLabel('À venir'),
                   const SizedBox(height: 8),
                   for (final (i, item) in upcoming.indexed) ...[if (i > 0) const Filet() else const SizedBox(height: 8), _ReservationRow(progress: item)],
                   const SizedBox(height: 40),
                 ],
                 if (past.isNotEmpty) ...[
-                  const Overline('Passées et annulées', color: Charte.muted),
+                  const GroupLabel('Passées et annulées', color: Charte.muted),
                   const SizedBox(height: 8),
                   for (final (i, item) in past.indexed) ...[
                     if (i > 0) const Filet() else const SizedBox(height: 8),
@@ -140,10 +140,7 @@ class _ReservationRow extends StatelessWidget {
     final Ramble? ramble = progress.ramble;
     final date = progress.rambleDate;
     final place = reservation.ramble?.location ?? ramble?.location ?? '';
-    final when = [
-      if (date != null) ...[capitalized(dayShort(date)), hourOf(date)],
-      if (place.isNotEmpty) place,
-    ].join(' · ');
+    final when = [if (date != null) '${capitalized(dayShort(date))} à ${hourOf(date)}', if (place.isNotEmpty) place].join(', ');
 
     return FocusRing(
       borderRadius: BorderRadius.circular(12),
@@ -174,7 +171,7 @@ class _ReservationRow extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         BookingStatusPill(status: progress.status),
-                        Text('${participantsCount(reservation.participants.length)} · ${formatReservationAmount(reservation)}', style: text.bodySmall),
+                        Text('${participantsCount(reservation.participants.length)}, ${formatReservationAmount(reservation)}', style: text.bodySmall),
                       ],
                     ),
                     if (!dim) ...[const SizedBox(height: 6), Text(progress.nextStep, style: text.bodyMedium?.copyWith(fontSize: 14))],

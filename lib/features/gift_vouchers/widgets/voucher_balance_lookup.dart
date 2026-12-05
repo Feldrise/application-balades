@@ -120,9 +120,8 @@ class VoucherBalanceCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Charte.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Charte.line),
-        boxShadow: [BoxShadow(color: Charte.panelShadow.withAlpha(0x1a), blurRadius: 18, offset: const Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +178,7 @@ class GiftBalanceBand extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading(overline: 'Vous avez reçu un bon ?', title: 'Consultez son solde'),
+        const SectionHeading(title: 'Consultez son solde'),
         const SizedBox(height: 10),
         Text(
           'Le code est inscrit sur le bon. Le solde se garde d\'une balade à l\'autre, jusqu\'à la fin de validité.',

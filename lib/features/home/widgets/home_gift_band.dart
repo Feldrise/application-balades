@@ -17,15 +17,7 @@ class HomeGiftBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
     final style = Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: wide ? 40 : 28);
-    final title = Text.rich(
-      TextSpan(
-        children: [
-          const TextSpan(text: 'Offrez une balade, ils choisiront '),
-          highlighted('la date', style),
-        ],
-      ),
-      style: style,
-    );
+    final title = Semantics(header: true, headingLevel: 2, child: Text('Offrez une balade, ils choisiront la date', style: style));
     final perks = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,7 +65,7 @@ class HomeGiftBand extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const PriceOval(amount: 40, caption: 'EX.', width: 150),
+                          const PriceOval(amount: 40, caption: 'ex.', width: 150),
                           const SizedBox(height: 30),
                           perks,
                         ],
@@ -109,7 +101,7 @@ class HomeGiftBand extends StatelessWidget {
                 ],
               ),
             ),
-            const Positioned(right: 0, top: 30, child: PriceOval(amount: 40, caption: 'EX.', width: 96)),
+            const Positioned(right: 0, top: 30, child: PriceOval(amount: 40, caption: 'ex.', width: 96)),
           ],
         ),
       ),

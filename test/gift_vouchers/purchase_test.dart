@@ -50,7 +50,7 @@ Future<void> _onPage(
 });
 
 /// The suggested amount whose accessible label starts with [amount], e.g. « 40 € » or « Autre ».
-Finder _amount(String amount) => find.bySemanticsLabel(RegExp('^${RegExp.escape(amount)} · '));
+Finder _amount(String amount) => find.bySemanticsLabel(RegExp('^${RegExp.escape(amount)}, '));
 
 Finder _cta(String label) => find.widgetWithText(CallToActionButton, label);
 
@@ -100,11 +100,11 @@ void main() {
       testWidgets('sells the voucher, 40 € chosen beforehand, with what it offers on the programme', (tester) async {
         await _onPage(size: size, tester, (api) async {
           expect(find.text('Offrez une balade nature, ils choisiront la date'), findsOneWidget);
-          for (final amount in ['20\u00a0€ · une personne', '40\u00a0€ · un duo', '70\u00a0€ · une famille', 'Autre · de 10\u00a0€ à 300\u00a0€']) {
+          for (final amount in ['20\u00a0€, une personne', '40\u00a0€, un duo', '70\u00a0€, une famille', 'Autre, de 10\u00a0€ à 300\u00a0€']) {
             expect(find.bySemanticsLabel(amount), findsOneWidget, reason: amount);
           }
-          expect(tester.getSemantics(_amount('40\u00a0€')), isSemantics(label: '40\u00a0€ · un duo', isSelected: true));
-          expect(_cta('Passer au paiement · 40\u00a0€'), findsOneWidget);
+          expect(tester.getSemantics(_amount('40\u00a0€')), isSemantics(label: '40\u00a0€, un duo', isSelected: true));
+          expect(_cta('Payer 40\u00a0€'), findsOneWidget);
           expect(
             find.text(
               'Avec 40\u00a0€, de quoi offrir un duo (2 adultes) sur 2 des 3 balades au programme. Les tarifs vont de 12\u00a0€ à 25\u00a0€ par adulte selon la balade : $_rule',
@@ -141,7 +141,7 @@ void main() {
           await _enter(tester, 'Pour qui ?', 'Léa');
           await _enter(tester, 'Votre message', 'Joyeux anniversaire !');
           await _fillBuyer(tester);
-          await _tap(tester, _cta('Passer au paiement · 70\u00a0€'));
+          await _tap(tester, _cta('Payer 70\u00a0€'));
 
           expect(api.purchases, [
             {'buyer_name': 'Alice Martin', 'buyer_email': 'alice@example.com', 'amount': 7000, 'beneficiary_name': 'Léa', 'message': 'Joyeux anniversaire !'},
@@ -156,13 +156,13 @@ void main() {
           await _tap(tester, _cta('Payer 70\u00a0€'));
 
           expect(cards.paid, [('pk_test_vera', 'pi_test_31_secret')]);
-          expect(find.text('Merci, votre bon est en route !'), findsOneWidget);
+          expect(find.text('Merci, votre bon est en route'), findsOneWidget);
           expect(find.textContaining('alice@example.com'), findsOneWidget);
           expect(find.textContaining('courriers indésirables'), findsOneWidget);
           expectNoOverflow(tester);
 
           await _tap(tester, find.text('Offrir un autre bon'));
-          expect(_cta('Passer au paiement · 40\u00a0€'), findsOneWidget);
+          expect(_cta('Payer 40\u00a0€'), findsOneWidget);
           expect(find.widgetWithText(TextFormField, 'Léa'), findsNothing, reason: 'another voucher starts blank');
         });
       });
@@ -217,7 +217,7 @@ void main() {
         await _onPage(size: size, location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
           await _enter(tester, 'Pour qui ?', 'Léa');
           await _fillBuyer(tester);
-          await _tap(tester, _cta('Passer au paiement · 25\u00a0€'));
+          await _tap(tester, _cta('Payer 25\u00a0€'));
           expect(currentLocation(tester), '/bon-cadeau/paiement');
           expect(find.text('Plus qu\'à payer'), findsOneWidget);
 
@@ -229,15 +229,15 @@ void main() {
           }
           expect(find.textContaining('Avec 25\u00a0€, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);
 
-          await _tap(tester, _cta('Passer au paiement · 25\u00a0€'));
+          await _tap(tester, _cta('Payer 25\u00a0€'));
           await _completeCard(tester);
           await _tap(tester, _cta('Payer 25\u00a0€'));
           expect(currentLocation(tester), '/bon-cadeau/merci');
-          expect(find.text('Merci, votre bon est en route !'), findsOneWidget);
+          expect(find.text('Merci, votre bon est en route'), findsOneWidget);
 
           await _back(tester);
           expect(currentLocation(tester), startsWith('/bon-cadeau'));
-          expect(find.text('Merci, votre bon est en route !'), findsNothing);
+          expect(find.text('Merci, votre bon est en route'), findsNothing);
           expect(find.widgetWithText(TextFormField, 'Léa'), findsNothing, reason: 'the voucher paid, another one starts blank');
         });
       });
@@ -274,7 +274,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(_cta('Passer au paiement · 20\u00a0€'), findsOneWidget);
+        expect(_cta('Payer 20\u00a0€'), findsOneWidget);
 
         await _tap(tester, _amount('70\u00a0€'));
         expect(
@@ -292,30 +292,30 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(_cta('Passer au paiement · 35\u00a0€'), findsOneWidget);
+        expect(_cta('Payer 35\u00a0€'), findsOneWidget);
       });
     });
 
     testWidgets('coming from a balade, names it with its adult tariff as the free amount', (tester) async {
       await _onPage(location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
-        expect(tester.getSemantics(_amount('Autre')), isSemantics(label: 'Autre · de 10\u00a0€ à 300\u00a0€', isSelected: true));
+        expect(tester.getSemantics(_amount('Autre')), isSemantics(label: 'Autre, de 10\u00a0€ à 300\u00a0€', isSelected: true));
         expect(find.widgetWithText(TextFormField, '25'), findsOneWidget);
         expect(find.textContaining('Avec 25\u00a0€, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);
-        expect(_cta('Passer au paiement · 25\u00a0€'), findsOneWidget);
+        expect(_cta('Payer 25\u00a0€'), findsOneWidget);
       });
     });
 
     testWidgets('a tariff in cents coming from a balade is rounded up to whole euros', (tester) async {
       await _onPage(location: '/bon-cadeau?montant=12.5', tester, (api) async {
         expect(find.widgetWithText(TextFormField, '13'), findsOneWidget);
-        expect(_cta('Passer au paiement · 13\u00a0€'), findsOneWidget);
+        expect(_cta('Payer 13\u00a0€'), findsOneWidget);
       });
     });
 
     testWidgets('says the tariffs change from one balade to another when the programme fails to load', (tester) async {
       await _onPage(makeApi: (rambles) => GiftVoucherApi(rambles: rambles, ramblesFail: true), tester, (api) async {
         expect(find.text('Les tarifs changent d\'une balade à l\'autre.'), findsOneWidget);
-        expect(_cta('Passer au paiement · 40\u00a0€'), findsOneWidget);
+        expect(_cta('Payer 40\u00a0€'), findsOneWidget);
       });
     });
   });
@@ -334,11 +334,11 @@ void main() {
   testWidgets('« Modifier le bon » goes back to the form as it was filled', (tester) async {
     await _onPage(tester, (api) async {
       await _fillBuyer(tester);
-      await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+      await _tap(tester, _cta('Payer 40\u00a0€'));
       await _tap(tester, find.text('Modifier le bon'));
 
       expect(find.widgetWithText(TextFormField, 'Alice Martin'), findsOneWidget);
-      expect(_cta('Passer au paiement · 40\u00a0€'), findsOneWidget);
+      expect(_cta('Payer 40\u00a0€'), findsOneWidget);
     });
   });
 
@@ -355,7 +355,7 @@ void main() {
       expect(api.purchases, isEmpty);
 
       await _enter(tester, 'Montant en euros', '120');
-      await _tap(tester, _cta('Passer au paiement · 120\u00a0€'));
+      await _tap(tester, _cta('Payer 120\u00a0€'));
       expect(api.purchases.single['amount'], 12000);
       expect(_cta('Payer 120\u00a0€'), findsOneWidget);
     });
@@ -364,7 +364,7 @@ void main() {
   testWidgets('the name and a valid email are required', (tester) async {
     await _onPage(tester, (api) async {
       await _enter(tester, 'Votre email *', 'alice');
-      await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+      await _tap(tester, _cta('Payer 40\u00a0€'));
 
       expect(find.text('Indiquez votre nom'), findsOneWidget);
       expect(find.text('Indiquez un email valide.'), findsOneWidget);
@@ -377,7 +377,7 @@ void main() {
       await _onPage(tester, (api) async {
         await _enter(tester, 'Votre nom *', 'Alice Martin');
         await _enter(tester, 'Votre email *', email);
-        await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+        await _tap(tester, _cta('Payer 40\u00a0€'));
 
         expect(api.purchases.single['buyer_email'], email);
       });
@@ -389,16 +389,16 @@ void main() {
     await _onPage(cards: cards, tester, (api) async {
       await _fillBuyer(tester);
       await _tap(tester, _amount('20\u00a0€'));
-      await _tap(tester, _cta('Passer au paiement · 20\u00a0€'));
+      await _tap(tester, _cta('Payer 20\u00a0€'));
       await _completeCard(tester);
 
       await _tap(tester, _cta('Payer 20\u00a0€'));
       expect(find.textContaining('Le paiement n\'a pas abouti'), findsOneWidget);
-      expect(find.text('Merci, votre bon est en route !'), findsNothing);
+      expect(find.text('Merci, votre bon est en route'), findsNothing);
 
       cards.outcome = CardPaymentOutcome.succeeded;
       await _tap(tester, _cta('Payer 20\u00a0€'));
-      expect(find.text('Merci, votre bon est en route !'), findsOneWidget);
+      expect(find.text('Merci, votre bon est en route'), findsOneWidget);
       expect(cards.paid, hasLength(2));
     });
   });
@@ -407,20 +407,20 @@ void main() {
     final cards = FakeCardPayments()..failure = Exception('card_declined');
     await _onPage(cards: cards, tester, (api) async {
       await _fillBuyer(tester);
-      await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+      await _tap(tester, _cta('Payer 40\u00a0€'));
       await _completeCard(tester);
 
       await _tap(tester, _cta('Payer 40\u00a0€'));
 
       expect(find.textContaining('Le paiement a échoué'), findsOneWidget);
-      expect(find.text('Merci, votre bon est en route !'), findsNothing);
+      expect(find.text('Merci, votre bon est en route'), findsNothing);
     });
   });
 
   testWidgets('the purchase refused as unavailable when sent is told', (tester) async {
     await _onPage(makeApi: (rambles) => GiftVoucherApi(rambles: rambles, purchaseRefusal: refusal(409, 'gift_vouchers_unavailable')), tester, (api) async {
       await _fillBuyer(tester);
-      await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+      await _tap(tester, _cta('Payer 40\u00a0€'));
 
       expect(find.textContaining('momentanément indisponible'), findsOneWidget);
       expect(find.text('Plus qu\'à payer'), findsNothing);
@@ -430,7 +430,7 @@ void main() {
   testWidgets('too many purchases started from the connection tell to wait, not to check a code', (tester) async {
     await _onPage(makeApi: (rambles) => GiftVoucherApi(rambles: rambles, purchaseRefusal: refusal(429, 'too_many_attempts')), tester, (api) async {
       await _fillBuyer(tester);
-      await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+      await _tap(tester, _cta('Payer 40\u00a0€'));
 
       expect(find.textContaining('Trop d\'achats ont été commencés depuis votre connexion'), findsOneWidget);
       expect(find.textContaining('codes'), findsNothing);
@@ -446,7 +446,7 @@ void main() {
       await _enter(tester, 'Pour qui ?', 'b' * 70);
       await _enter(tester, 'Votre message', 'm' * 350);
       expect(find.text('300/300'), findsOneWidget);
-      await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+      await _tap(tester, _cta('Payer 40\u00a0€'));
 
       expect(api.purchases.single, {
         'buyer_name': 'n' * 60,
@@ -468,7 +468,7 @@ void main() {
         tester,
         (api) async {
           await _fillBuyer(tester);
-          await _tap(tester, _cta('Passer au paiement · 40\u00a0€'));
+          await _tap(tester, _cta('Payer 40\u00a0€'));
 
           expect(find.descendant(of: find.widgetWithText(TextFormField, label), matching: find.text('$limit caractères au plus.')), findsOneWidget);
           expect(find.textContaining('Une erreur est survenue'), findsNothing);

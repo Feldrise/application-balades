@@ -108,15 +108,9 @@ class GiftSticker extends StatelessWidget {
   }
 }
 
-/// « la date », highlighted in yellow in a title.
-TextSpan highlighted(String text, TextStyle? style) => TextSpan(
-  text: text,
-  style: style?.copyWith(background: Paint()..color = Charte.yellow),
-);
-
-/// An underlined shadow green link followed by an arrow: « Tout le programme → ».
-class ArrowLink extends StatelessWidget {
-  const ArrowLink({super.key, required this.label, required this.onTap});
+/// An underlined shadow green link, with no arrow glued to it: « Tout le programme ».
+class UnderlinedLink extends StatelessWidget {
+  const UnderlinedLink({super.key, required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
@@ -131,24 +125,19 @@ class ArrowLink extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontSize: 15,
-                    color: Charte.shadowGreen,
-                    decoration: TextDecoration.underline,
-                    decorationColor: Charte.shadowGreen,
-                    decorationThickness: 1.5,
-                  ),
-                ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontSize: 15,
+                color: Charte.shadowGreen,
+                decoration: TextDecoration.underline,
+                decorationColor: Charte.shadowGreen,
+                decorationThickness: 1.5,
               ),
-              const SizedBox(width: 6),
-              const Icon(Icons.arrow_forward, size: 18, color: Charte.shadowGreen),
-            ],
+            ),
           ),
         ),
       ),

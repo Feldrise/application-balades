@@ -17,9 +17,9 @@ String formatMoney(int cents) => cents == 0 ? '0\u00a0€' : (cents < 0 ? '-${fo
 /// « Bon cadeau » for a purchased gift voucher, « Bon offert » for an offered one.
 String giftVoucherKindLabel(String kind) => kind == 'offered' ? 'Bon offert' : 'Bon cadeau';
 
-/// A use of a gift voucher on a reservation, e.g. « Bon cadeau ****-****-****-PQRS · 2 € recrédité ».
+/// A use of a gift voucher on a reservation, e.g. « Bon cadeau ****-****-****-PQRS, 2 € recrédité ».
 String giftVoucherUseLabel(ReservationGiftVoucherUse use) {
-  final recredited = use.recreditedAmount > 0 ? ' · ${formatMoney(use.recreditedAmount)} recrédité' : '';
+  final recredited = use.recreditedAmount > 0 ? ', ${formatMoney(use.recreditedAmount)} recrédité' : '';
   return '${giftVoucherKindLabel(use.kind)} ${use.code}$recredited';
 }
 
@@ -51,11 +51,11 @@ bool isReservationPaid(Reservation reservation) => reservation.amountPaid > 0 &&
 String formatReservationPayment(Reservation reservation) =>
     isReservationPaid(reservation) ? 'Payé ${formatCents(reservation.amountPaid)}' : formatReservationAmount(reservation);
 
-/// The tariff of a participant, e.g. « Adulte · 12 € », or « tarif à préciser » when it is unknown (migrated data).
+/// The tariff of a participant, e.g. « Adulte, 12 € », or « tarif à préciser » when it is unknown (migrated data).
 String formatParticipantTariff(Participant participant) {
   if (participant.priceMissing) return 'tarif à préciser';
   if (participant.priceLabel.isEmpty) return '';
-  return '${participant.priceLabel} · ${formatEuros(participant.priceAmount)}';
+  return '${participant.priceLabel}, ${formatEuros(participant.priceAmount)}';
 }
 
 /// What the card paid on [reservation], in cents: as the API gives it, else what was paid less the gift vouchers used.

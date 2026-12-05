@@ -58,19 +58,19 @@ void main() {
         ],
         check: () async {
           expect(find.text('À confirmer maintenant'), findsOneWidget);
-          expect(find.text('Confirmée · à payer'), findsOneWidget);
-          expect(find.text('Confirmée · payée'), findsOneWidget);
+          expect(find.text('Confirmée, à payer'), findsOneWidget);
+          expect(find.text('Confirmée et payée'), findsOneWidget);
           expect(find.text('Liste d\'attente'), findsOneWidget);
           expect(find.text('Annulée'), findsOneWidget);
 
-          final todo = _top(tester, 'À FAIRE MAINTENANT');
-          final upcoming = _top(tester, 'À VENIR');
-          final past = _top(tester, 'PASSÉES ET ANNULÉES');
+          final todo = _top(tester, 'À faire maintenant');
+          final upcoming = _top(tester, 'À venir');
+          final past = _top(tester, 'Passées et annulées');
           expect([todo, upcoming, past], orderedEquals([todo, upcoming, past]..sort()));
-          for (final status in ['À confirmer maintenant', 'Confirmée · à payer']) {
+          for (final status in ['À confirmer maintenant', 'Confirmée, à payer']) {
             expect(_top(tester, status), inExclusiveRange(todo, upcoming), reason: '$status is to do now');
           }
-          for (final status in ['Confirmée · payée', 'Liste d\'attente']) {
+          for (final status in ['Confirmée et payée', 'Liste d\'attente']) {
             expect(_top(tester, status), inExclusiveRange(upcoming, past), reason: '$status is to come');
           }
           expect(_top(tester, 'Annulée'), greaterThan(past));
@@ -94,9 +94,9 @@ void main() {
         bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850),
       ],
       check: () async {
-        expect(find.text('À VENIR'), findsNothing);
-        expect(_top(tester, 'Confirmée · à payer'), lessThan(_top(tester, 'PASSÉES ET ANNULÉES')));
-        expect(_top(tester, 'Confirmée · payée'), greaterThan(_top(tester, 'PASSÉES ET ANNULÉES')));
+        expect(find.text('À venir'), findsNothing);
+        expect(_top(tester, 'Confirmée, à payer'), lessThan(_top(tester, 'Passées et annulées')));
+        expect(_top(tester, 'Confirmée et payée'), greaterThan(_top(tester, 'Passées et annulées')));
 
         await _tap(tester, _call('Payer 18,50\u00a0€'));
         expect(currentLocation(tester), '/mes-reservations/16/paiement');
@@ -110,7 +110,7 @@ void main() {
       size: phone,
       bookings: [bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850)],
       check: () async {
-        expect(find.textContaining('2 participants · 18,50\u00a0€'), findsOneWidget);
+        expect(find.textContaining('2 participants, 18,50\u00a0€'), findsOneWidget);
         await _tap(tester, find.text('Sortie champignons'));
         expect(currentLocation(tester), '/mes-reservations/13');
       },

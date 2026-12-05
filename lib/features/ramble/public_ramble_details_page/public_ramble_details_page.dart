@@ -69,7 +69,8 @@ class PublicRambleDetailsPage extends ConsumerWidget {
   }
 }
 
-/// The title of the page: theme · zone · duration, the title, the guides with their portraits and full names.
+/// The title of the page, then when and where in one green line, « Dimanche 20 décembre à 14h30, Concoret », then
+/// the guides with their portraits and full names.
 class _Head extends StatelessWidget {
   const _Head({required this.ramble, required this.wide});
 
@@ -79,21 +80,26 @@ class _Head extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final date = ramble.localDate;
+    final place = ramble.location?.trim() ?? '';
+    final lead = [if (date != null) '${dayLong(date)} à ${ramble.hourText}', if (place.isNotEmpty) place].join(', ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (ramble.overline.isNotEmpty) ...[Overline(ramble.overline), const SizedBox(height: 10)],
-        Text(
-          ramble.title,
-          style: text.displaySmall?.copyWith(fontSize: wide ? 42 : 27, fontWeight: FontWeight.w900),
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text(ramble.title, style: text.displaySmall?.copyWith(fontSize: wide ? 44 : 30)),
         ),
-        const SizedBox(height: 14),
-        GuidesLine(
-          guides: ramble.guides,
-          fullNames: true,
-          size: wide ? 40 : 34,
-          style: text.labelLarge?.copyWith(fontSize: wide ? 16 : 15),
-        ),
+        if (lead.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            capitalized(lead),
+            style: text.headlineSmall?.copyWith(fontSize: wide ? 22 : 19, color: Charte.shadowGreen),
+          ),
+        ],
+        const SizedBox(height: 16),
+        GuidesLine(guides: ramble.guides, fullNames: true, size: wide ? 36 : 32, style: text.labelLarge?.copyWith(fontSize: 15)),
       ],
     );
   }
@@ -287,7 +293,7 @@ class _WidePageState extends State<_WidePage> {
                         const SizedBox(height: 28),
                         AspectRatio(
                           aspectRatio: 16 / 10,
-                          child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(24)),
+                          child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(14)),
                         ),
                         const SizedBox(height: 48),
                         RambleStory(ramble: ramble, wide: true),

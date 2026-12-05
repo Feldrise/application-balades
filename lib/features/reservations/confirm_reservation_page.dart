@@ -125,7 +125,11 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
 
     final main = <Widget>[
       for (final participant in _reservation.participants)
-        _ParticipantCheck(participant: participant, comes: !confirmation.away.contains(participant.id), onTap: () => notifier.toggle(_reservation, participant)),
+        _ParticipantCheck(
+          participant: participant,
+          comes: !confirmation.away.contains(participant.id),
+          onTap: () => notifier.toggle(_reservation, participant),
+        ),
       const Filet(),
       AmountLine(label: pays ? 'À payer' : 'Total', amount: formatMoney(total), strong: true),
       if (missingPrices) ...[
@@ -151,7 +155,6 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
       children: [
         BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
         TunnelTitle(
-          overline: 'Confirmation',
           title: date == null ? 'Qui vient\u00a0?' : 'Qui vient le ${_dayOfMonth(date)}\u00a0?',
           intro: 'Décochez ceux qui ne viennent plus${pays ? ' : vous ne payez que pour les présents' : ''}.',
         ),

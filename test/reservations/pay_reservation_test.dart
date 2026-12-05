@@ -68,7 +68,7 @@ void main() {
 
           expect(cards.paid, hasLength(1));
           expect(currentLocation(tester), '/mes-reservations/12/payee');
-          expect(find.text('Merci, c\'est payé\u00a0!'), findsOneWidget);
+          expect(find.text('Merci, c\'est payé'), findsOneWidget);
           expect(find.text('Parking de l\'étang, Paimpont'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
 

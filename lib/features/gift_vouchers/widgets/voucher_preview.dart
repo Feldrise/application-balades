@@ -57,7 +57,6 @@ class VoucherPreview extends StatelessWidget {
               color: Charte.surface,
               borderRadius: BorderRadius.circular(size(22, 14)),
               border: Border.all(color: Charte.accentTop, width: size(4, 3)),
-              boxShadow: const [BoxShadow(color: Charte.panelShadow, blurRadius: 24, offset: Offset(0, 10))],
             ),
             child: IntrinsicHeight(
               child: Row(

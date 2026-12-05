@@ -28,7 +28,7 @@ void main() {
 
         expect(find.text('Bon cadeau ****-****-****-PQRS'), findsOneWidget);
         expect(find.text('10\u00a0€'), findsOneWidget);
-        expect(find.text('Bon offert ****-****-****-0001 · 1\u00a0€ recrédité'), findsOneWidget);
+        expect(find.text('Bon offert ****-****-****-0001, 1\u00a0€ recrédité'), findsOneWidget);
         expect(find.text('4\u00a0€'), findsOneWidget);
         expect(find.text('Reste à payer'), findsOneWidget);
         expect(find.text('4,50\u00a0€'), findsOneWidget);

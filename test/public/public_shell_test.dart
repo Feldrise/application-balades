@@ -217,7 +217,7 @@ void main() {
         await tester.scrollUntilVisible(find.text('Solde d\'un bon cadeau'), 300, scrollable: find.byType(Scrollable).first);
         await tester.pumpAndSettle();
         for (final text in [
-          'POUR LES GROUPES',
+          'Pour les groupes',
           'contact@baladeecologique.com',
           'Les balades',
           'Mes réservations',
