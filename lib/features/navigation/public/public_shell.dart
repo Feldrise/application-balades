@@ -1,5 +1,6 @@
 import 'package:balade/features/navigation/public/public_top_bar.dart';
 import 'package:balade/themes/charte.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 /// The shell of every public page: the [PublicTopBar] over the page. The page brings its own scroll and footer,
@@ -21,7 +22,11 @@ class PublicShell extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+            // Horizontal strips (dates, chips, cards) also drag with a mouse or a trackpad, e.g. a narrow browser window
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+              child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+            ),
           ),
           SafeArea(bottom: false, child: PublicTopBar(path: path)),
         ],
