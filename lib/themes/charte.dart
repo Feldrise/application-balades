@@ -56,9 +56,6 @@ abstract final class Charte {
   /// Light grey of what can no longer be used, e.g. a gift voucher spent.
   static const spentBackground = Color(0xffeef1ee);
 
-  /// The leaf shadow of the floating panels: green-black at 12 % (8 to 10 % through `withAlpha` for lighter panels).
-  static const panelShadow = Color(0x1f0b2a10);
-
   /// Families of the embedded fonts: Zilla Slab for titles, Lato for the interface (buttons, labels, figures), Lora for
   /// running text.
   static const zillaSlab = 'Zilla Slab';

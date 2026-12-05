@@ -29,17 +29,7 @@ class GiftHero extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Bon cadeau'),
-        const SizedBox(height: 12),
-        Text.rich(
-          TextSpan(
-            children: [
-              const TextSpan(text: 'Offrez une balade nature, ils choisiront '),
-              highlighted('la date', style),
-            ],
-          ),
-          style: style,
-        ),
+        Semantics(header: true, headingLevel: 1, child: Text('Offrez une balade nature, ils choisiront la date', style: style)),
         const SizedBox(height: 14),
         Text(
           'Un bon du montant de votre choix, valable 12 mois sur toutes les balades avec paiement en ligne, quel que soit le guide.',
@@ -52,7 +42,7 @@ class GiftHero extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             CallToActionButton(label: 'Composer mon bon', icon: Icons.card_giftcard, onPressed: onCompose),
-            ArrowLink(label: 'J\'ai reçu un bon', onTap: onBalance),
+            UnderlinedLink(label: 'J\'ai reçu un bon', onTap: onBalance),
           ],
         ),
       ],
@@ -251,7 +241,7 @@ class GiftHowItWorks extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading(overline: 'Mode d\'emploi, par nos guides', title: 'Comment ça marche ?'),
+          const SectionHeading(title: 'Comment ça marche ?'),
           SizedBox(height: wide ? 36 : 24),
           steps,
         ],
@@ -270,13 +260,13 @@ class GiftProgramme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
-    final all = ArrowLink(label: 'Tout le programme', onTap: () => context.go('/balades'));
+    final all = UnderlinedLink(label: 'Tout le programme', onTap: () => context.go('/balades'));
     final shown = (payable ?? const <Ramble>[]).take(3).toList();
     return PublicGrid(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeading(overline: 'Ce qu\'ils pourront vivre', title: 'Quelques balades au programme', trailing: all),
+          SectionHeading(title: 'Quelques balades au programme', trailing: all),
           const SizedBox(height: 24),
           if (wide)
             Row(
@@ -314,7 +304,7 @@ class _ProgrammeItem extends StatelessWidget {
         children: [
           TextSpan(text: ramble.zoneLabel ?? ramble.location ?? ''),
           if (from != null) ...[
-            const TextSpan(text: '  ·  dès '),
+            const TextSpan(text: ', dès '),
             TextSpan(
               text: euros(from),
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: Charte.shadowGreen),
@@ -401,7 +391,7 @@ class _GiftFaqState extends State<GiftFaq> {
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
-    const heading = SectionHeading(overline: 'Bon à savoir', title: 'Questions fréquentes');
+    const heading = SectionHeading(title: 'Questions fréquentes');
     final list = Column(
       children: [
         for (final (i, (question, answer)) in GiftFaq._questions.indexed)

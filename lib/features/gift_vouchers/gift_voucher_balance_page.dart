@@ -18,8 +18,6 @@ class GiftVoucherBalancePage extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Bon cadeau'),
-        const SizedBox(height: 8),
         Text('Le solde de votre bon', style: text.headlineLarge?.copyWith(fontSize: wide ? 34 : 25)),
         const SizedBox(height: 10),
         Text('Saisissez le code inscrit sur le bon pour connaître son solde et sa date de validité.', style: text.bodyLarge?.copyWith(color: Charte.muted)),
@@ -45,7 +43,7 @@ class GiftVoucherBalancePage extends StatelessWidget {
                   const SizedBox(height: 24),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: ArrowLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),
+                    child: UnderlinedLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),
                   ),
                 ],
               ),

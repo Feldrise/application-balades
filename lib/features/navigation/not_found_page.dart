@@ -17,8 +17,6 @@ class NotFoundPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Overline('Page introuvable'),
-              const SizedBox(height: 8),
               Semantics(header: true, headingLevel: 1, child: Text('Cette page n\'existe pas', style: text.headlineLarge)),
               const SizedBox(height: 12),
               Text('Le lien est peut-être ancien. Le programme des balades vous attend.', style: text.bodyLarge),

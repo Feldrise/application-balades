@@ -29,7 +29,7 @@ class RambleCover extends StatelessWidget {
   }
 }
 
-/// The date of a balade in a white pill on its cover: « SAM 19 DÉC ».
+/// The date of a balade in a white pill on its cover: « Sam 19 déc ».
 class DateStamp extends StatelessWidget {
   const DateStamp({super.key, required this.date});
 
@@ -42,7 +42,7 @@ class DateStamp extends StatelessWidget {
       decoration: BoxDecoration(color: Charte.surface, borderRadius: BorderRadius.circular(8)),
       child: Text(
         dayStamp(date),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 11, fontWeight: FontWeight.w900, color: Charte.shadowGreen, letterSpacing: 0.4),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, color: Charte.shadowGreen),
       ),
     );
   }

@@ -45,7 +45,7 @@ class ParticipantsFields extends StatelessWidget {
               participant: participant,
               title: i == 0 && bookerComes ? 'Vous' : 'Participant ${firstNumber + i}',
               isBooker: i == 0 && bookerComes,
-              tariff: draft.hasTariffChoice ? '${participant.priceLabel} · ${formatEuros(_amountOf(participant.priceLabel))}' : null,
+              tariff: draft.hasTariffChoice ? '${participant.priceLabel}, ${formatEuros(_amountOf(participant.priceLabel))}' : null,
               gap: wide ? 14 : 10,
               onChanged: ({firstName, lastName}) => onChanged(i, firstName: firstName, lastName: lastName),
             ),

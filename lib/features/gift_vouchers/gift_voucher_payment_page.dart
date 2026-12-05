@@ -46,8 +46,6 @@ class _GiftVoucherPaymentPageState extends ConsumerState<GiftVoucherPaymentPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Overline('Bon cadeau · paiement'),
-          const SizedBox(height: 8),
           Text('Plus qu\'à payer', style: text.headlineLarge?.copyWith(fontSize: wide ? 34 : 25)),
           const SizedBox(height: 20),
           VoucherPreview(amount: amount, fromLine: purchase.fromLine, message: purchase.message),

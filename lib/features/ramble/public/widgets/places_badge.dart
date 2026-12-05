@@ -4,7 +4,7 @@ import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// The places left of a balade: « Plus que N places » in cream at 3 places or less (the yellow of the call to action
-/// would read as a button), « Complet · liste d'attente » in dark red. In the catalogue ([exact] false) there is no
+/// would read as a button), « Complet, liste d'attente » in dark red. In the catalogue ([exact] false) there is no
 /// badge otherwise, so that the badge keeps its urgency; on the balade page the exact count always shows.
 class PlacesBadge extends StatelessWidget {
   const PlacesBadge({super.key, required this.ramble, this.exact = false});

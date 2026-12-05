@@ -82,11 +82,10 @@ class BackLink extends StatelessWidget {
   }
 }
 
-/// The title of a page of the journey: an overline, the title, an optional intro.
+/// The title of a page of the journey and an optional intro.
 class TunnelTitle extends StatelessWidget {
-  const TunnelTitle({super.key, required this.overline, required this.title, this.intro});
+  const TunnelTitle({super.key, required this.title, this.intro});
 
-  final String overline;
   final String title;
   final String? intro;
 
@@ -97,8 +96,6 @@ class TunnelTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Overline(overline),
-        const SizedBox(height: 8),
         Semantics(
           header: true,
           headingLevel: 1,
@@ -153,7 +150,8 @@ class TwoColumns extends StatelessWidget {
   }
 }
 
-/// A white panel with rounded corners and a soft shadow, or a flat [color] panel (pale green for the meeting point).
+/// A white panel edged with a hairline, or a flat [color] panel (pale green for the meeting point). Never a blurred
+/// shadow: the border alone sets it on the page.
 class TunnelPanel extends StatelessWidget {
   const TunnelPanel({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.color = Charte.surface});
 
@@ -168,8 +166,8 @@ class TunnelPanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: color == Charte.surface ? [BoxShadow(color: Charte.panelShadow.withAlpha(0x14), blurRadius: 24, offset: const Offset(0, 8))] : null,
+        borderRadius: BorderRadius.circular(16),
+        border: color == Charte.surface ? Border.all(color: Charte.line) : null,
       ),
       child: child,
     );
@@ -418,10 +416,7 @@ class StepsTimeline extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          step.when,
-                          style: text.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.6, color: i == current ? Charte.ink : Charte.muted),
-                        ),
+                        Text(step.when, style: text.titleSmall?.copyWith(color: i == current ? Charte.ink : Charte.muted)),
                         const SizedBox(height: 2),
                         Text(step.what, style: text.bodyMedium?.copyWith(color: step.done ? Charte.muted : Charte.ink)),
                       ],
@@ -541,7 +536,7 @@ class SignInInvite extends StatelessWidget {
       maxWidth: 680,
       title: title,
       children: [
-        TunnelTitle(overline: 'Votre espace', title: title),
+        TunnelTitle(title: title),
         const SizedBox(height: 24),
         TunnelPanel(
           child: Column(

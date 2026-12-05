@@ -54,7 +54,7 @@ class RambleWideCard extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (from != null) PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: wide ? 84 : 72),
+            if (from != null) PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'dès' : null, width: wide ? 84 : 72),
             if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
           ],
         ),

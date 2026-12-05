@@ -114,7 +114,7 @@ class _Paid extends ConsumerWidget {
                         Text(reservation.ramble?.title ?? ramble?.title ?? 'Votre balade', style: text.titleLarge),
                         const SizedBox(height: 4),
                         Text(
-                          '${participantsCount(reservation.participants.length)} · ${reservation.participants.map((p) => p.firstName).join(', ')}',
+                          '${participantsCount(reservation.participants.length)} : ${reservation.participants.map((p) => p.firstName).join(', ')}',
                           style: text.bodyMedium?.copyWith(color: Charte.muted),
                         ),
                       ],

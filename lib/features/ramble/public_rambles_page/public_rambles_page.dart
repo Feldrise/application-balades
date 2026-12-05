@@ -158,7 +158,7 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
           const SizedBox(height: 12),
           PublicGrid(
             child: _FoldedCalendar(
-              label: 'Choisir une date · ${capitalized(DateFormat('MMMM yyyy', 'fr').format(month))}',
+              label: 'Choisir une date, ${DateFormat('MMMM yyyy', 'fr').format(month)}',
               open: _calendarOpen,
               onToggle: () => setState(() => _calendarOpen = !_calendarOpen),
               calendar: calendar,
@@ -177,7 +177,7 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
 /// The number of cards [rambles] make: one per title.
 int _cardCount(Iterable<Ramble> rambles) => rambles.map((ramble) => ramble.title).toSet().length;
 
-/// On a phone, the calendar folded behind one line, « Choisir une date · Décembre 2026 », that opens it.
+/// On a phone, the calendar folded behind one line, « Choisir une date, décembre 2026 », that opens it.
 class _FoldedCalendar extends StatelessWidget {
   const _FoldedCalendar({required this.label, required this.open, required this.onToggle, required this.calendar});
 
@@ -275,8 +275,6 @@ class _Intro extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Rennes et Brocéliande · toute l\'année'),
-        const SizedBox(height: 10),
         Text('Le programme des balades', style: (wide ? text.displayLarge : text.displaySmall)?.copyWith(fontSize: wide ? 44 : 30)),
         const SizedBox(height: 10),
         ConstrainedBox(

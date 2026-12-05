@@ -40,7 +40,7 @@ class PublicFooter extends ConsumerWidget {
     final groups = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Pour les groupes', color: Charte.yellow),
+        const GroupLabel('Pour les groupes', color: Charte.yellow),
         const SizedBox(height: 10),
         Text('École, entreprise, centre de loisirs : balades, ateliers et conférences sur devis.', style: body),
         const SizedBox(height: 6),
@@ -50,7 +50,7 @@ class PublicFooter extends ConsumerWidget {
     final links = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Overline('Balade EcoLogique', color: Charte.yellow),
+        const GroupLabel('Balade EcoLogique', color: Charte.yellow),
         const SizedBox(height: 6),
         _FooterLink(label: 'Les balades', onTap: () => context.go('/balades')),
         _FooterLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),

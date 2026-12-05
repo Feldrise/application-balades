@@ -42,7 +42,7 @@ class BookingProgress {
 
   bool get isPaid => isReservationPaid(reservation);
 
-  /// « À confirmer maintenant », « Confirmée · à payer »…
+  /// « À confirmer maintenant », « Confirmée, à payer »…
   BookingStatus get status {
     return switch (_status) {
       ReservationStatus.pending => canConfirmNow ? BookingStatus.toConfirmNow : BookingStatus.toConfirm,
@@ -116,10 +116,10 @@ class BookingProgress {
 /// The statuses of a reservation as its booker sees them, each with what is left to do.
 enum BookingStatus {
   toConfirmNow('À confirmer maintenant'),
-  toConfirm('Réservée · à confirmer'),
-  toPay('Confirmée · à payer'),
+  toConfirm('Réservée, à confirmer'),
+  toPay('Confirmée, à payer'),
   confirmed('Confirmée'),
-  paid('Confirmée · payée'),
+  paid('Confirmée et payée'),
   waitingList('Liste d\'attente'),
   cancelled('Annulée');
 
@@ -168,15 +168,15 @@ List<TunnelStep> bookingSteps({
       : 'avec ${names.length == 1 ? names.single : '${names.sublist(0, names.length - 1).join(', ')} et ${names.last}'}';
   return [
     (
-      when: bookedToday ? 'AUJOURD\'HUI' : 'RÉSERVÉE',
+      when: bookedToday ? 'Aujourd\'hui' : 'Réservée',
       what: bookedToday ? 'Vous réservez, sans rien payer.' : 'Vous avez réservé, sans rien payer.',
       done: true,
     ),
     if (confirmed && !bookedToday)
-      (when: 'CONFIRMÉE', what: 'Votre réservation est confirmée.${pays ? ' ${paymentTiming(pays: true, confirmed: true)}' : ''}', done: true)
+      (when: 'Confirmée', what: 'Votre réservation est confirmée.${pays ? ' ${paymentTiming(pays: true, confirmed: true)}' : ''}', done: true)
     else if (immediate)
       (
-        when: 'AUJOURD\'HUI',
+        when: 'Aujourd\'hui',
         what:
             'La balade a lieu dans moins de 3 jours : votre réservation est confirmée tout de suite.${pays ? ' ${paymentTiming(pays: true, confirmed: true)}' : ''}',
         done: confirmed,
@@ -184,17 +184,17 @@ List<TunnelStep> bookingSteps({
     else
       (
         when: opening == null || deadline == null
-            ? '3 JOURS AVANT LA BALADE'
+            ? '3 jours avant la balade'
             : DateUtils.isSameDay(opening, deadline)
-            ? 'LE ${dayAndMonth(deadline).toUpperCase()}, AVANT ${hourOf(deadline).toUpperCase()}'
-            : 'DU ${dayAndMonth(opening).toUpperCase()} AU ${dayAndMonth(deadline).toUpperCase()} À ${hourOf(deadline).toUpperCase()}',
+            ? 'Le ${dayAndMonth(deadline)}, avant ${hourOf(deadline)}'
+            : 'Du ${dayAndMonth(opening)} au ${dayAndMonth(deadline)} à ${hourOf(deadline)}',
         what: pays
             ? 'Vous confirmez qui vient. ${paymentTiming(pays: true)} On vous prévient par email.'
             : 'Vous confirmez qui vient. On vous prévient par email.',
         done: confirmed,
       ),
     (
-      when: rambleDate == null ? 'LE JOUR DE LA BALADE' : dateAndHour(rambleDate).toUpperCase(),
+      when: rambleDate == null ? 'Le jour de la balade' : capitalized(dateAndHour(rambleDate)),
       what: meetingPoint == null ? 'Rendez-vous $withGuides.' : 'Rendez-vous : $meetingPoint, $withGuides.',
       done: met,
     ),

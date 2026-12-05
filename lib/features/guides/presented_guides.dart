@@ -29,23 +29,29 @@ const Map<int, PresentedGuide> presentedGuides = {
     name: 'Vera Lorenzetti',
     photo: 'assets/images/guide-vera.webp',
     pitch: 'Écologue, secrétaire de la Société Mycologique de Rennes. Balades, ateliers et conférences sur les champignons, les plantes et l\'écologie.',
-    topics: ['Champignons', 'Plantes', 'Écologie'],
+    topics: ['champignons', 'plantes', 'écologie'],
   ),
   // Valentin Legendre
   5: PresentedGuide(
     name: 'Valentin Legendre',
     photo: 'assets/images/guide-valentin.webp',
     pitch: 'Guide nature, ornithologue de cœur. Balades et animations pour petits et grands sur les oiseaux, les insectes, les amphibiens et les reptiles.',
-    topics: ['Oiseaux', 'Insectes', 'Amphibiens'],
+    topics: ['oiseaux', 'insectes', 'amphibiens'],
   ),
   // Val Fortina
   6: PresentedGuide(
     name: 'Val Fortina',
     photo: 'assets/images/guide-val.webp',
     pitch: 'Installée au cœur de Brocéliande. Balades en français et en anglais sur l\'usage traditionnel des plantes, la botanique et les écosystèmes.',
-    topics: ['Usages des plantes', 'Botanique', 'Brocéliande'],
+    topics: ['usages des plantes', 'botanique', 'Brocéliande'],
   ),
 };
+
+/// « Champignons, plantes, écologie »: [topics] joined in one sentence-case line, without middle dots.
+String topicsLine(List<String> topics) {
+  final line = topics.join(', ');
+  return line.isEmpty ? line : line[0].toUpperCase() + line.substring(1);
+}
 
 extension GuidePresentation on Guide {
   PresentedGuide? get presentation => presentedGuides[id];
@@ -55,6 +61,6 @@ extension GuidePresentation on Guide {
   /// The presentation written in the app, else the biography or the specialities given to the API.
   String get pitch => presentation?.pitch ?? (bio?.trim().isNotEmpty == true ? bio!.trim() : (specialties ?? '').trim());
 
-  /// « Champignons · Plantes · Écologie », or the specialities given to the API.
-  String get topics => presentation?.topics.join(' · ') ?? (specialties ?? '').trim();
+  /// « Champignons, plantes, écologie », or the specialities given to the API.
+  String get topics => presentation == null ? (specialties ?? '').trim() : topicsLine(presentation!.topics);
 }

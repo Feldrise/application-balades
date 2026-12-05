@@ -5,7 +5,7 @@ import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
 /// « dès 12 € » in the green oval of the logo, the amount in yellow, slightly tilted, as on the gift voucher.
-/// [caption] is the small word above the amount, in ink: « DÈS » when the balade has several tariffs, « EX. » for an
+/// [caption] is the small word above the amount, in ink and lower case: « dès » when the balade has several tariffs, « ex. » for an
 /// example amount.
 class PriceOval extends StatelessWidget {
   const PriceOval({super.key, required this.amount, this.caption, this.width = 92});
@@ -27,7 +27,7 @@ class PriceOval extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = euros(amount);
     return Semantics(
-      label: [?caption?.toLowerCase(), label].join(' '),
+      label: [?caption, label].join(' '),
       excludeSemantics: true,
       child: Transform.rotate(
         angle: 0.07,
@@ -46,14 +46,7 @@ class PriceOval extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   textScaler: TextScaler.noScaling,
-                  style: TextStyle(
-                    fontFamily: Charte.lato,
-                    fontSize: math.max(11, width * 0.12),
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.4,
-                    color: Charte.ink,
-                    height: 1.1,
-                  ),
+                  style: TextStyle(fontFamily: Charte.lato, fontSize: math.max(11, width * 0.12), fontWeight: FontWeight.w900, color: Charte.ink, height: 1.1),
                 ),
               Flexible(
                 child: FittedBox(

@@ -131,7 +131,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionHeading(overline: 'Votre bon', title: 'Composez votre bon cadeau'),
+                const SectionHeading(title: 'Composez votre bon cadeau'),
                 const SizedBox(height: 28),
                 availability.when(
                   loading: () => const Padding(
@@ -298,7 +298,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         Align(
           alignment: Alignment.centerLeft,
           child: CallToActionButton(
-            label: amount == null ? 'Passer au paiement' : 'Passer au paiement · $amount\u00a0€',
+            label: amount == null ? 'Passer au paiement' : 'Payer $amount\u00a0€',
             icon: Icons.lock_outline,
             expand: !wide,
             onPressed: purchase.isSending ? null : _continueToPayment,
@@ -347,7 +347,7 @@ class _AmountChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$amount · $who',
+      label: '$amount, $who',
       excludeSemantics: true,
       onTap: onTap,
       child: FocusRing(
