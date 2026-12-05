@@ -42,6 +42,7 @@ class _GiftVoucherPaymentPageState extends ConsumerState<GiftVoucherPaymentPage>
     final text = Theme.of(context).textTheme;
     final amount = payment.amount ~/ 100;
     return NarrowPurchasePage(
+      title: 'Plus qu\'à payer',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -63,7 +64,7 @@ class _GiftVoucherPaymentPageState extends ConsumerState<GiftVoucherPaymentPage>
             runSpacing: 14,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              CallToActionButton(label: 'Payer $amount €', icon: Icons.lock_outline, onPressed: _cardComplete && !purchase.isPaying ? _pay : null),
+              CallToActionButton(label: 'Payer $amount\u00a0€', icon: Icons.lock_outline, onPressed: _cardComplete && !purchase.isPaying ? _pay : null),
               OutlinedButton(onPressed: purchase.isPaying ? null : () => context.go('/bon-cadeau'), child: const Text('Modifier le bon')),
             ],
           ),
@@ -84,6 +85,7 @@ class GiftVoucherThanksPage extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final sentTo = ref.watch(giftVoucherPurchaseProvider.select((purchase) => purchase.sentTo)) ?? '';
     return NarrowPurchasePage(
+      title: 'Merci, votre bon est en route !',
       child: Column(
         children: [
           ExcludeSemantics(child: Image.asset('assets/illustrations/creatrice.webp', height: 200)),

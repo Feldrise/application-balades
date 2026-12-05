@@ -524,7 +524,7 @@ String giftVoucherPurchaseErrorMessage(GiftVoucherException e) => switch (e.reas
 /// The message told to the user when the API refuses a request on gift vouchers.
 String giftVoucherErrorMessage(GiftVoucherException e) => switch (e.reason) {
   'gift_vouchers_unavailable' => 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.',
-  'invalid_gift_voucher_amount' => 'Le montant doit être un nombre entier d\'euros, de 10 € à 300 €.',
+  'invalid_gift_voucher_amount' => 'Le montant doit être un nombre entier d\'euros, de 10\u00a0€ à 300\u00a0€.',
   'gift_voucher_unknown' => 'Aucun bon cadeau ne correspond à ce code. Vérifiez votre saisie.',
   'too_many_attempts' => 'Trop de codes erronés ont été saisis depuis votre connexion. Réessayez dans une heure.',
   'no_collector' => 'Aucun guide encaisseur n\'est désigné : un administrateur doit en désigner un dans les paramètres.',

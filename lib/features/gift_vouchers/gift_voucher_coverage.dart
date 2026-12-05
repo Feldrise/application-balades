@@ -54,7 +54,7 @@ String coverageText(List<Ramble>? payable, int amount, {String? balade}) {
       ? 'Le tarif est de ${euros(adults.first)} par adulte'
       : 'Les tarifs vont de ${euros(adults.first)} à ${euros(adults.last)} par adulte selon la balade';
   const rule = 'si elle coûte plus, le reste se paie par carte ; si elle coûte moins, le solde reste sur le bon.';
-  final start = 'Avec $amount €, de quoi offrir';
+  final start = 'Avec $amount\u00a0€, de quoi offrir';
 
   if (balade != null) return '$start une place adulte sur $balade. $range : $rule';
 
