@@ -76,12 +76,22 @@ String paymentTiming({required bool pays, bool confirmed = false}) {
 }
 
 /// What happens after booking, before the reservation is made: the confirmation 3 days before, then the payment. Within
-/// those 3 days of the balade on [rambleDate], the reservation is confirmed right away, as the booking steps tell.
-String bookingTiming({required bool pays, DateTime? rambleDate}) {
-  final immediate = rambleDate != null && !clock.now().isBefore(rambleDate.subtract(kConfirmationPeriod));
-  if (immediate) return 'La balade a lieu dans moins de 3\u00a0jours\u00a0: la réservation est confirmée tout de suite. ${paymentTiming(pays: pays, confirmed: true)}';
+/// those 3 days of a balade still to come on [rambleDate], the reservation is confirmed right away if its participants
+/// fit in the places left, as the booking steps tell; otherwise it goes to the waiting list. A [full] balade promises
+/// no confirmation.
+String bookingTiming({required bool pays, DateTime? rambleDate, bool full = false}) {
+  final now = clock.now();
+  final immediate = !full && rambleDate != null && rambleDate.isAfter(now) && !now.isBefore(rambleDate.subtract(kConfirmationPeriod));
+  if (immediate) {
+    return 'La balade a lieu dans moins de 3\u00a0jours\u00a0: s\'il reste assez de places, la réservation est confirmée tout de suite. ${paymentTiming(pays: pays)}';
+  }
   return 'Vous confirmez qui vient 3 jours avant la balade. ${paymentTiming(pays: pays)}';
 }
 
 /// Under the estimated total of a reservation being made.
-String nothingToPayToday({required bool pays, DateTime? rambleDate}) => 'Rien à payer aujourd\'hui. ${bookingTiming(pays: pays, rambleDate: rambleDate)}';
+String nothingToPayToday({required bool pays, DateTime? rambleDate, bool full = false}) =>
+    'Rien à payer aujourd\'hui. ${bookingTiming(pays: pays, rambleDate: rambleDate, full: full)}';
+
+/// Under the estimated total of participants added to a reservation that does not pay them right away: adding
+/// participants does not confirm it.
+String nothingToPayForAddition({required bool pays}) => 'Rien à payer aujourd\'hui. ${paymentTiming(pays: pays)}';

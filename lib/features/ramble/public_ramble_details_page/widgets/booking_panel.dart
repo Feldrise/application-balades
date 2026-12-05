@@ -93,7 +93,7 @@ class BookingPanel extends StatelessWidget {
             CallToActionButton(label: reserveLabel(ramble), expand: true, onPressed: () => context.go(reserveLocation(ramble))),
             const SizedBox(height: 8),
             Text(
-              bookingTiming(pays: ramble.paymentEnabled, rambleDate: ramble.date),
+              bookingTiming(pays: ramble.paymentEnabled, rambleDate: ramble.date, full: ramble.isFull),
               style: text.bodySmall,
               textAlign: TextAlign.center,
             ),

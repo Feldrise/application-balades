@@ -136,10 +136,20 @@ void main() {
       testWidgets('within 3 days of the balade, says the reservation is confirmed right away', (tester) async {
         await _onPage(tester, size, '/balades/11', () => [_champignons(11, inDays: 2, paymentEnabled: true)], (api) async {
           expect(
-            find.text('La balade a lieu dans moins de 3\u00a0jours\u00a0: la réservation est confirmée tout de suite. Le paiement est ouvert, par carte ou bon cadeau, même après la balade.'),
+            find.text(
+              'La balade a lieu dans moins de 3\u00a0jours\u00a0: s\'il reste assez de places, la réservation est confirmée tout de suite. '
+              'Le paiement s\'ouvre à la confirmation et reste possible même après la balade.',
+            ),
             findsOneWidget,
           );
           expect(find.textContaining('3 jours avant'), findsNothing);
+        });
+      });
+
+      testWidgets('within 3 days of a full balade, promises no confirmation', (tester) async {
+        await _onPage(tester, size, '/balades/12', () => [_champignons(12, inDays: 2, placesLeft: 0)], (api) async {
+          expect(find.textContaining('confirmée tout de suite'), findsNothing);
+          expect(find.text('Complet · liste d\'attente'), findsOneWidget);
         });
       });
 

@@ -393,7 +393,7 @@ List<Widget> _tariffLines(ReservationDraft draft) {
   ];
 }
 
-String _nothingToPayToday(Ramble ramble) => nothingToPayToday(pays: ramble.paymentEnabled, rambleDate: ramble.date);
+String _nothingToPayToday(Ramble ramble) => nothingToPayToday(pays: ramble.paymentEnabled, rambleDate: ramble.date, full: ramble.isFull);
 
 /// The bar fixed at the bottom of a phone: the amount, what it means, and the call.
 class _BottomBar extends StatelessWidget {
@@ -562,7 +562,7 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
               aside: _Recap(
                 ramble: widget.ramble,
                 draft: draft,
-                caption: paysNow ? 'À payer tout de suite, par carte ou bon cadeau.' : _nothingToPayToday(widget.ramble),
+                caption: paysNow ? 'À payer tout de suite, par carte ou bon cadeau.' : nothingToPayForAddition(pays: widget.ramble.paymentEnabled),
                 button: CallToActionButton(label: label, expand: true, onPressed: addition.full ? null : onPressed),
               ),
             )
