@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/themes/charte.dart';
@@ -95,7 +96,11 @@ class MonthCalendar extends StatelessWidget {
         button: true,
         selected: selected,
         excludeSemantics: true,
-        child: InkWell(borderRadius: BorderRadius.circular(10), onTap: () => onDaySelected(selected ? null : date), child: box),
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(12),
+          gap: 0,
+          child: InkWell(borderRadius: BorderRadius.circular(10), onTap: () => onDaySelected(selected ? null : date), child: box),
+        ),
       );
     }
 

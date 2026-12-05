@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -120,46 +121,49 @@ class _Featured extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final date = ramble.localDate;
     final from = ramble.fromPrice;
-    return InkWell(
-      onTap: () => context.go('/balades/${ramble.id}'),
+    return FocusRing(
       borderRadius: BorderRadius.circular(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              AspectRatio(
-                aspectRatio: 3 / 2,
-                child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(20)),
-              ),
-              if (date != null) Positioned(left: 18, top: 18, child: DateStamp(date: date)),
-              if (from != null)
-                Positioned(
-                  right: 22,
-                  bottom: -34,
-                  child: PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: 110),
+      child: InkWell(
+        onTap: () => context.go('/balades/${ramble.id}'),
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AspectRatio(
+                  aspectRatio: 3 / 2,
+                  child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(20)),
                 ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Padding(
-            padding: const EdgeInsets.only(right: 140),
-            child: Text(ramble.title, style: text.headlineMedium?.copyWith(fontSize: 28)),
-          ),
-          const SizedBox(height: 10),
-          Text(_when(ramble), style: text.bodyLarge?.copyWith(color: Charte.muted)),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 14,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              GuidesLine(guides: ramble.guides, size: 32),
-              if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
-            ],
-          ),
-        ],
+                if (date != null) Positioned(left: 18, top: 18, child: DateStamp(date: date)),
+                if (from != null)
+                  Positioned(
+                    right: 22,
+                    bottom: -34,
+                    child: PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: 110),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Padding(
+              padding: const EdgeInsets.only(right: 140),
+              child: Text(ramble.title, style: text.headlineMedium?.copyWith(fontSize: 28)),
+            ),
+            const SizedBox(height: 10),
+            Text(_when(ramble), style: text.bodyLarge?.copyWith(color: Charte.muted)),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 14,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                GuidesLine(guides: ramble.guides, size: 32),
+                if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -177,53 +181,55 @@ class _RambleRow extends StatelessWidget {
     final date = ramble.localDate;
     final from = ramble.fromPrice;
     final guides = ramble.guides.map((guide) => guide.firstName).join(' et ');
-    return InkWell(
-      onTap: () => context.go('/balades/${ramble.id}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 128,
-              height: 96,
-              child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(14)),
-            ),
-            const SizedBox(width: 18),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (date != null) Overline(dayStamp(date)),
-                  const SizedBox(height: 6),
-                  Text(ramble.title, style: text.titleLarge?.copyWith(fontSize: 19)),
-                  const SizedBox(height: 4),
-                  Text([?ramble.location, if (guides.isNotEmpty) 'avec $guides'].join(' · '), style: text.bodySmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (from != null)
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: 'dès ', style: text.bodySmall),
-                              TextSpan(
-                                text: euros(from),
-                                style: text.titleLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w900, color: Charte.shadowGreen),
-                              ),
-                            ],
-                          ),
-                        ),
-                      if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
-                    ],
-                  ),
-                ],
+    return FocusRing(
+      child: InkWell(
+        onTap: () => context.go('/balades/${ramble.id}'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 128,
+                height: 96,
+                child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(14)),
               ),
-            ),
-          ],
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (date != null) Overline(dayStamp(date)),
+                    const SizedBox(height: 6),
+                    Text(ramble.title, style: text.titleLarge?.copyWith(fontSize: 19)),
+                    const SizedBox(height: 4),
+                    Text([?ramble.location, if (guides.isNotEmpty) 'avec $guides'].join(' · '), style: text.bodySmall),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (from != null)
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: 'dès ', style: text.bodySmall),
+                                TextSpan(
+                                  text: euros(from),
+                                  style: text.titleLarge?.copyWith(fontSize: 17, fontWeight: FontWeight.w900, color: Charte.shadowGreen),
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -241,76 +247,79 @@ class _RambleTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final date = ramble.localDate;
     final from = ramble.fromPrice;
-    return Material(
-      color: Charte.surface,
+    return FocusRing(
       borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.go('/balades/${ramble.id}'),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Charte.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 170,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    RambleCover(ramble: ramble),
-                    // The badge goes under the date when both do not fit side by side.
-                    Positioned(
-                      left: 10,
-                      top: 10,
-                      right: 10,
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: 8,
-                        runSpacing: 6,
+      child: Material(
+        color: Charte.surface,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.go('/balades/${ramble.id}'),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Charte.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 170,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      RambleCover(ramble: ramble),
+                      // The badge goes under the date when both do not fit side by side.
+                      Positioned(
+                        left: 10,
+                        top: 10,
+                        right: 10,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            if (date != null) DateStamp(date: date),
+                            if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _when(ramble),
+                        style: text.labelMedium?.copyWith(color: Charte.muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      // Two lines kept for the title, whatever the text size, so that the cards line up.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: 2 * MediaQuery.textScalerOf(context).scale(text.titleLarge?.fontSize ?? 18) * (text.titleLarge?.height ?? 1.25),
+                        ),
+                        child: Text(ramble.title, style: text.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
                         children: [
-                          if (date != null) DateStamp(date: date),
-                          if (PlacesBadge.showsInCatalogue(ramble)) PlacesBadge(ramble: ramble),
+                          Expanded(
+                            child: GuidesLine(guides: ramble.guides, size: 26, style: text.labelMedium),
+                          ),
+                          if (from != null) ...[const SizedBox(width: 8), PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: 72)],
                         ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _when(ramble),
-                      style: text.labelMedium?.copyWith(color: Charte.muted),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    // Two lines kept for the title, whatever the text size, so that the cards line up.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: 2 * MediaQuery.textScalerOf(context).scale(text.titleLarge?.fontSize ?? 18) * (text.titleLarge?.height ?? 1.25),
-                      ),
-                      child: Text(ramble.title, style: text.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GuidesLine(guides: ramble.guides, size: 26, style: text.labelMedium),
-                        ),
-                        if (from != null) ...[const SizedBox(width: 8), PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: 72)],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

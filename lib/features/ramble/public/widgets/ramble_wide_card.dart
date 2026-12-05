@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/navigation/public/public_grid.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
@@ -60,39 +61,42 @@ class RambleWideCard extends StatelessWidget {
       ],
     );
 
-    return Material(
-      color: Charte.surface,
+    return FocusRing(
       borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      child: InkWell(
-        onTap: () => context.go('/balades/${ramble.id}'),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Charte.line),
-          ),
-          child: IntrinsicHeight(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: wide ? 190 : 168),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: wide ? 260 : 112,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        RambleCover(ramble: ramble),
-                        if (date != null) Positioned(left: 8, top: 8, child: DateStamp(date: date)),
-                      ],
+      child: Material(
+        color: Charte.surface,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        child: InkWell(
+          onTap: () => context.go('/balades/${ramble.id}'),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Charte.line),
+            ),
+            child: IntrinsicHeight(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: wide ? 190 : 168),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: wide ? 260 : 112,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          RambleCover(ramble: ramble),
+                          if (date != null) Positioned(left: 8, top: 8, child: DateStamp(date: date)),
+                        ],
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Padding(padding: EdgeInsets.fromLTRB(wide ? 24 : 14, wide ? 18 : 12, wide ? 20 : 12, wide ? 16 : 12), child: details),
-                  ),
-                ],
+                    Expanded(
+                      child: Padding(padding: EdgeInsets.fromLTRB(wide ? 24 : 14, wide ? 18 : 12, wide ? 20 : 12, wide ? 16 : 12), child: details),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -132,11 +136,14 @@ class _OtherDates extends StatelessWidget {
         ),
         for (final (i, date) in dates.take(shown).indexed) ...[
           if (i > 0) Text('·', style: style?.copyWith(color: Charte.muted)),
-          InkWell(
-            onTap: () => context.go('/balades/${date.id}'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text('${label(date)}${date.isFull ? ' (complet)' : ''}', style: link),
+          FocusRing(
+            borderRadius: BorderRadius.circular(4),
+            child: InkWell(
+              onTap: () => context.go('/balades/${date.id}'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text('${label(date)}${date.isFull ? ' (complet)' : ''}', style: link),
+              ),
             ),
           ),
         ],

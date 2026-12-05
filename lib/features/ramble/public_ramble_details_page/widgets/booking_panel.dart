@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'dart:math' as math;
 
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
@@ -48,7 +49,7 @@ class BookingPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: Charte.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 24, offset: Offset(0, 8))],
+        boxShadow: const [BoxShadow(color: Charte.panelShadow, blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,46 +202,49 @@ class _DatePickerState extends State<_DatePicker> {
       button: true,
       selected: selected,
       excludeSemantics: true,
-      child: Material(
-        color: selected ? Charte.shadowGreen : Charte.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: selected ? null : () => context.go('/balades/${date.id}'),
-          child: Container(
-            width: _tileWidth,
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _tileDay(day),
-                  style: text.labelLarge?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, color: foreground),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.fade,
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Colors.white : Charte.muted)),
-                    const Spacer(),
-                    if (date.isFull || date.isFew)
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: date.isFull ? Charte.darkRed : Charte.yellow,
-                          border: Border.all(color: selected ? Colors.white : Colors.transparent),
+      child: FocusRing(
+        borderRadius: BorderRadius.circular(12),
+        child: Material(
+          color: selected ? Charte.shadowGreen : Charte.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: selected ? null : () => context.go('/balades/${date.id}'),
+            child: Container(
+              width: _tileWidth,
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _tileDay(day),
+                    style: text.labelLarge?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, color: foreground),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Colors.white : Charte.muted)),
+                      const Spacer(),
+                      if (date.isFull || date.isFew)
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: date.isFull ? Charte.darkRed : Charte.yellow,
+                            border: Border.all(color: selected ? Colors.white : Colors.transparent),
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -347,7 +351,7 @@ class BookingBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Charte.surface,
         border: Border(top: BorderSide(color: Charte.line)),
-        boxShadow: [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 16, offset: Offset(0, -4))],
+        boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 16, offset: Offset(0, -4))],
       ),
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
       child: SafeArea(

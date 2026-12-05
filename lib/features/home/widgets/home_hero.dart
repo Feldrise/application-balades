@@ -61,7 +61,7 @@ class HomeHero extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Charte.surface,
                   borderRadius: BorderRadius.only(topRight: Radius.circular(28), bottomRight: Radius.circular(28)),
-                  boxShadow: [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 24, offset: Offset(0, 8))],
+                  boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 24, offset: Offset(0, 8))],
                 ),
                 child: Stack(
                   clipBehavior: Clip.none,
