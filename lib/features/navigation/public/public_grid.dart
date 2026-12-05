@@ -9,7 +9,14 @@ abstract final class PublicLayout {
   /// The single grid of the public pages: content at most this wide, margins included.
   static const double maxWidth = 1240;
 
-  static bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= wideBreakpoint;
+  /// The width the desktop layout needs once divided by the text scale: with a large text (200 % on a small laptop),
+  /// the links of the top bar and the side-by-side columns would not fit, and the phone layout takes over.
+  static const double wideScaledBreakpoint = 640;
+
+  static bool isWide(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return width >= wideBreakpoint && width / MediaQuery.textScalerOf(context).scale(1) >= wideScaledBreakpoint;
+  }
 
   /// The side margin of the grid: 40 px on desktop, 20 px on a phone.
   static double margin(BuildContext context) => isWide(context) ? 40 : 20;
@@ -89,7 +96,11 @@ class SectionHeading extends StatelessWidget {
       children: [
         Overline(overline),
         const SizedBox(height: 8),
-        Text(title, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: wide ? 34 : 25)),
+        Semantics(
+          header: true,
+          headingLevel: 2,
+          child: Text(title, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: wide ? 34 : 25)),
+        ),
       ],
     );
     if (trailing == null || !wide) return heading;

@@ -1,4 +1,5 @@
 import 'package:balade/core/widgets/app_logo.dart';
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public_grid.dart';
 import 'package:balade/features/navigation/public/public_links.dart';
@@ -135,11 +136,22 @@ class _FooterLink extends StatelessWidget {
       decoration: underline ? TextDecoration.underline : null,
       decorationColor: color,
     );
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: small ? 8 : 6),
-        child: Text(label, style: style),
+    // A 48 px target, the text centred in it; the focus ring in yellow on the shadow green
+    return FocusRing(
+      color: Charte.yellow,
+      borderRadius: BorderRadius.circular(4),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(label, style: style)],
+          ),
+        ),
       ),
     );
   }

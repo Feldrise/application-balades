@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
@@ -122,29 +123,33 @@ class ArrowLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    // A 48 px target, the link centred in it
+    return FocusRing(
       borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontSize: 15,
-                  color: Charte.shadowGreen,
-                  decoration: TextDecoration.underline,
-                  decorationColor: Charte.shadowGreen,
-                  decorationThickness: 1.5,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 15,
+                    color: Charte.shadowGreen,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Charte.shadowGreen,
+                    decorationThickness: 1.5,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
-            const Icon(Icons.arrow_forward, size: 18, color: Charte.shadowGreen),
-          ],
+              const SizedBox(width: 6),
+              const Icon(Icons.arrow_forward, size: 18, color: Charte.shadowGreen),
+            ],
+          ),
         ),
       ),
     );
