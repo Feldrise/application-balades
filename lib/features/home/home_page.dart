@@ -22,7 +22,7 @@ class HomePage extends ConsumerWidget {
       children: [
         const HomeHero(),
         SizedBox(height: wide ? 96 : 56),
-        NextRambles(upcoming: upcoming),
+        NextRambles(upcoming: upcoming, onRetry: () => ref.invalidate(upcomingRamblesProvider(null))),
         SizedBox(height: wide ? 120 : 72),
         const HomeGiftBand(),
         SizedBox(height: wide ? 110 : 64),

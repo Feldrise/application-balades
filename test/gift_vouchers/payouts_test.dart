@@ -10,8 +10,8 @@ const _collecting = {'manage': true, 'offer': true};
 
 final _today = Clock.fixed(DateTime(2026, 12, 5, 10));
 
-/// Vera owes Val two uses (25 € and 15 €), and Tom gave back more than he is owed (-10 €); an offered voucher paid
-/// 20 € to Val.
+/// Vera owes Val two uses (25\u00a0€ and 15\u00a0€), and Tom gave back more than he is owed (-10\u00a0€); an offered voucher paid
+/// 20\u00a0€ to Val.
 Map<String, Object?> _debts() => {
   'debts': [
     guideBalance(9, 'Tom Durand', [debtLine(3, kind: 'adjustment', amount: -1000, rambleTitle: 'Oiseaux du lac')]),
@@ -44,17 +44,17 @@ void main() {
         expect(currentLocation(tester), '/admin/bons-cadeaux/reversements');
         expect(find.text('À REVERSER'), findsOneWidget);
         expect(find.text('Val Morin'), findsWidgets);
-        expect(find.text('40 €'), findsOneWidget);
+        expect(find.text('40\u00a0€'), findsOneWidget);
         expect(find.textContaining('Plantes sauvages'), findsOneWidget);
         expect(find.text('Tom Durand'), findsWidgets);
-        expect(find.text('-10 €'), findsWidgets);
+        expect(find.text('-10\u00a0€'), findsWidgets);
         expect(find.textContaining('Recrédit après reversement'), findsOneWidget);
         expect(find.textContaining('BONS OFFERTS'), findsOneWidget);
         expect(find.textContaining('Hors total'), findsOneWidget);
         expect(find.textContaining('Balade du jeu concours'), findsOneWidget);
         expect(find.text('HISTORIQUE DES REVERSEMENTS'), findsOneWidget);
         expect(find.textContaining('01/12/2026'), findsOneWidget);
-        expect(find.text('30 €'), findsOneWidget);
+        expect(find.text('30\u00a0€'), findsOneWidget);
         expect(find.text('Annulé'), findsOneWidget);
         expectNoOverflow(tester);
       });
@@ -72,16 +72,16 @@ void main() {
           expect(find.text('Reversement à Val Morin'), findsOneWidget);
           expect(find.text('05/12/2026'), findsOneWidget);
           expect(tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile)).map((c) => c.value), [true, true]);
-          expect(find.text('Montant du reversement : 40 €'), findsOneWidget);
+          expect(find.text('Montant du reversement : 40\u00a0€'), findsOneWidget);
           expectNoOverflow(tester);
 
           await _tap(tester, find.widgetWithText(CheckboxListTile, 'Plantes sauvages', skipOffstage: false).first);
-          expect(find.text('Montant du reversement : 25 €'), findsOneWidget);
+          expect(find.text('Montant du reversement : 25\u00a0€'), findsOneWidget);
 
           await _tap(tester, find.widgetWithText(FilledButton, 'Enregistrer le reversement'));
 
           expect(api.payoutsSent.single, {'collector_guide_id': 7, 'guide_id': 8, 'paid_on': '2026-12-05', 'use_ids': [1], 'adjustment_ids': []});
-          expect(find.text('Reversement de 25 € enregistré'), findsOneWidget);
+          expect(find.text('Reversement de 25\u00a0€ enregistré'), findsOneWidget);
           expect(currentLocation(tester), '/admin/bons-cadeaux/reversements');
           expectNoOverflow(tester);
         });
@@ -95,7 +95,7 @@ void main() {
       await pumpManagementApp(tester, api: api, location: '/admin/bons-cadeaux/reversements/nouveau?collecteur=7&guide=9', user: guide, size: phone);
 
       expect(find.text('Reversement à Tom Durand'), findsOneWidget);
-      expect(find.text('Montant du reversement : -10 €'), findsOneWidget);
+      expect(find.text('Montant du reversement : -10\u00a0€'), findsOneWidget);
       expect(find.textContaining('doit être positif'), findsOneWidget);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Enregistrer le reversement')).onPressed, isNull);
       expectNoOverflow(tester);

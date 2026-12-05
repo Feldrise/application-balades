@@ -35,27 +35,32 @@ import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/reserve_ramble_page.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-CustomTransitionPage<dynamic> _buildPageWithDefaultTransition<T>({required BuildContext context, required GoRouterState state, required Widget child}) {
+/// Between the pages of the public site, a fade on the web; on Android and iOS, the platform's own transition, which keeps the edge swipe back
+/// of iOS and the predictive back of Android.
+Page<dynamic> _buildPageWithDefaultTransition<T>({required BuildContext context, required GoRouterState state, required Widget child}) {
+  if (!kIsWeb) return MaterialPage<T>(key: state.pageKey, child: child);
   return CustomTransitionPage<T>(
     key: state.pageKey,
     child: child,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      // return ScaleTransition(
-      //   scale: CurveTween(curve: Curves.easeInOutCirc).animate(animation),
-      //   child: child,
-      // );
-
-      return FadeTransition(
-        opacity: CurveTween(curve: Curves.easeInOutCirc).animate(animation),
-        child: child,
-      );
-    },
+    transitionsBuilder: _fade,
   );
 }
+
+/// The pages of the management area keep the fade on every platform: the change of transitions is limited to the
+/// public site.
+Page<dynamic> _buildManagementPage<T>({required BuildContext context, required GoRouterState state, required Widget child}) => CustomTransitionPage<T>(
+  key: state.pageKey,
+  child: child,
+  transitionsBuilder: _fade,
+);
+
+Widget _fade(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
+    FadeTransition(opacity: CurveTween(curve: Curves.easeInOutCirc).animate(animation), child: child);
 
 /// The management area, opened signed out, goes through the single login screen and comes back to the page asked.
 String? _loginBeforeManagementArea(BuildContext context, GoRouterState state) {
@@ -221,15 +226,15 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
       routes: [
         GoRoute(
           path: "/admin",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const AdminRamblesPage()),
+          pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const AdminRamblesPage()),
           routes: [
             GoRoute(
               path: "nouvelle-balade",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const AddRamblePage()),
+              pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const AddRamblePage()),
             ),
             GoRoute(
               path: "modifier-balade/:id",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(
+              pageBuilder: (context, state) => _buildManagementPage(
                 context: context,
                 state: state,
                 child: EditRamblePage(id: state.pathParameters['id'] ?? ''),
@@ -240,40 +245,40 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
               pageBuilder: (context, state) {
                 final id = int.tryParse(state.pathParameters['id'] ?? '');
                 final child = id == null ? const Scaffold(body: Center(child: Text('ID de balade invalide'))) : AdminRambleDetailsPage(rambleId: id);
-                return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                return _buildManagementPage(context: context, state: state, child: child);
               },
             ),
           ],
         ),
         GoRoute(
           path: "/admin/guides",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const AdminGuidesPage()),
+          pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const AdminGuidesPage()),
         ),
         GoRoute(
           path: "/admin/reservations",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const AdminReservationsPage()),
+          pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const AdminReservationsPage()),
         ),
         GoRoute(
           path: "/admin/mon-profil",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GuideProfilePage()),
+          pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const GuideProfilePage()),
           routes: [
             GoRoute(
               path: "bons-cadeaux",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const OwedGiftVouchersPage()),
+              pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const OwedGiftVouchersPage()),
             ),
           ],
         ),
         GoRoute(
           path: "/admin/bons-cadeaux",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const ManagedGiftVouchersPage()),
+          pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const ManagedGiftVouchersPage()),
           routes: [
             GoRoute(
               path: "offrir",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const OfferGiftVoucherPage()),
+              pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const OfferGiftVoucherPage()),
             ),
             GoRoute(
               path: "reversements",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const PayoutsPage()),
+              pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const PayoutsPage()),
               routes: [
                 GoRoute(
                   path: "nouveau",
@@ -283,7 +288,7 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
                     final child = collectorId == null || guideId == null
                         ? const Scaffold(body: Center(child: Text('Reversement introuvable')))
                         : NewPayoutPage(collectorId: collectorId, guideId: guideId);
-                    return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                    return _buildManagementPage(context: context, state: state, child: child);
                   },
                 ),
               ],
@@ -293,14 +298,14 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
               pageBuilder: (context, state) {
                 final id = int.tryParse(state.pathParameters['id'] ?? '');
                 final child = id == null ? const Scaffold(body: Center(child: Text('Bon cadeau introuvable'))) : ManagedGiftVoucherPage(id: id);
-                return _buildPageWithDefaultTransition(context: context, state: state, child: child);
+                return _buildManagementPage(context: context, state: state, child: child);
               },
             ),
           ],
         ),
         GoRoute(
           path: "/admin/parametres",
-          pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const AdminSettingsPage()),
+          pageBuilder: (context, state) => _buildManagementPage(context: context, state: state, child: const AdminSettingsPage()),
         ),
       ],
     ),

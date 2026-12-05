@@ -1,4 +1,5 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
+import 'package:balade/features/navigation/public/public_page.dart';
 import 'package:balade/features/navigation/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -44,7 +45,7 @@ class _RoutedAppState extends ConsumerState<RoutedApp> {
   Widget build(BuildContext context) {
     ref.listen(authenticationProvider, (previous, next) => _authenticationChanges.value = next);
     return MaterialApp.router(
-      title: 'Balade',
+      title: PublicPage.siteName,
       theme: widget.theme,
       locale: widget.locale,
       debugShowCheckedModeBanner: false,

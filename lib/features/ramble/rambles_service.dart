@@ -4,6 +4,21 @@ import 'package:balade/core/constants.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:http/http.dart' as http;
 
+/// The balade asked for does not exist, or is not published: the API answered 404. Any other failure, such as an
+/// unreachable server, is another exception.
+class RambleNotFound implements Exception {
+  const RambleNotFound(this.id);
+
+  final int id;
+
+  @override
+  String toString() => 'RambleNotFound($id)';
+}
+
+/// What to tell when a balade could not be loaded: missing only when the API said so, else the server is unreachable.
+String rambleLoadErrorMessage(Object error) =>
+    error is RambleNotFound ? 'Cette balade est introuvable.' : 'Impossible de joindre le serveur. Réessayez dans un instant.';
+
 class RamblesService {
   RamblesService._();
 
@@ -77,6 +92,7 @@ class RamblesService {
     final Uri uri = Uri.parse('$serviceBaseUrl/$id').replace(queryParameters: queryParameters);
     final http.Response response = await http.get(uri, headers: {'Content-Type': 'application/json', if (authorization != null) 'Authorization': "Bearer $authorization"});
 
+    if (response.statusCode == 404) throw RambleNotFound(id);
     if (response.statusCode != 200) {
       throw Exception('Failed to load ramble: ${response.body}');
     }

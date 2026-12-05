@@ -44,6 +44,7 @@ class ParticipantsFields extends StatelessWidget {
               key: ValueKey(participant.key),
               participant: participant,
               title: i == 0 && bookerComes ? 'Vous' : 'Participant ${firstNumber + i}',
+              isBooker: i == 0 && bookerComes,
               tariff: draft.hasTariffChoice ? '${participant.priceLabel} · ${formatEuros(_amountOf(participant.priceLabel))}' : null,
               gap: wide ? 14 : 10,
               onChanged: ({firstName, lastName}) => onChanged(i, firstName: firstName, lastName: lastName),
@@ -57,10 +58,21 @@ class ParticipantsFields extends StatelessWidget {
 }
 
 class _NameLine extends StatefulWidget {
-  const _NameLine({super.key, required this.participant, required this.title, required this.tariff, required this.gap, required this.onChanged});
+  const _NameLine({
+    super.key,
+    required this.participant,
+    required this.title,
+    required this.isBooker,
+    required this.tariff,
+    required this.gap,
+    required this.onChanged,
+  });
 
   final DraftParticipant participant;
   final String title;
+
+  /// The line of the booker: the browser or the phone may fill in their own name.
+  final bool isBooker;
   final String? tariff;
   final double gap;
   final void Function({String? firstName, String? lastName}) onChanged;
@@ -117,6 +129,8 @@ class _NameLineState extends State<_NameLine> {
                 controller: _firstName,
                 decoration: const InputDecoration(labelText: 'Prénom'),
                 textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: widget.isBooker ? const [AutofillHints.givenName] : null,
                 onChanged: (value) => widget.onChanged(firstName: value),
                 validator: (value) => (value?.trim().isEmpty ?? true) ? 'Prénom requis' : null,
               ),
@@ -127,6 +141,8 @@ class _NameLineState extends State<_NameLine> {
                 controller: _lastName,
                 decoration: const InputDecoration(labelText: 'Nom'),
                 textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: widget.isBooker ? const [AutofillHints.familyName] : null,
                 onChanged: (value) => widget.onChanged(lastName: value),
                 validator: (value) => (value?.trim().isEmpty ?? true) ? 'Nom requis' : null,
               ),

@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -33,6 +34,7 @@ class UserReservationsPage extends ConsumerWidget {
     final reservations = ref.watch(bookerReservationsProvider);
 
     return TunnelPage(
+      title: 'Mes réservations',
       maxWidth: 860,
       children: [
         TunnelTitle(overline: 'Votre espace', title: 'Mes réservations', intro: 'Connecté avec ${authed.user.email}'),
@@ -143,46 +145,49 @@ class _ReservationRow extends StatelessWidget {
       if (place.isNotEmpty) place,
     ].join(' · ');
 
-    return InkWell(
-      onTap: () => context.go('/mes-reservations/${reservation.id}'),
+    return FocusRing(
       borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            RambleThumb(ramble: ramble, width: wide ? 132 : 100, height: wide ? 96 : 76, grey: dim),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    reservation.ramble?.title ?? ramble?.title ?? 'Balade',
-                    style: text.titleLarge?.copyWith(fontSize: wide ? 19 : 17, color: dim ? Charte.muted : Charte.ink),
-                  ),
-                  const SizedBox(height: 3),
-                  if (when.isNotEmpty) Text(when, style: text.bodySmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      BookingStatusPill(status: progress.status),
-                      Text('${participantsCount(reservation.participants.length)} · ${formatReservationAmount(reservation)}', style: text.bodySmall),
-                    ],
-                  ),
-                  if (!dim) ...[const SizedBox(height: 6), Text(progress.nextStep, style: text.bodyMedium?.copyWith(fontSize: 14))],
-                ],
+      child: InkWell(
+        onTap: () => context.go('/mes-reservations/${reservation.id}'),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RambleThumb(ramble: ramble, width: wide ? 132 : 100, height: wide ? 96 : 76, grey: dim),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reservation.ramble?.title ?? ramble?.title ?? 'Balade',
+                      style: text.titleLarge?.copyWith(fontSize: wide ? 19 : 17, color: dim ? Charte.muted : Charte.ink),
+                    ),
+                    const SizedBox(height: 3),
+                    if (when.isNotEmpty) Text(when, style: text.bodySmall),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        BookingStatusPill(status: progress.status),
+                        Text('${participantsCount(reservation.participants.length)} · ${formatReservationAmount(reservation)}', style: text.bodySmall),
+                      ],
+                    ),
+                    if (!dim) ...[const SizedBox(height: 6), Text(progress.nextStep, style: text.bodyMedium?.copyWith(fontSize: 14))],
+                  ],
+                ),
               ),
-            ),
-            if (wide)
-              const Padding(
-                padding: EdgeInsets.only(top: 30, left: 8),
-                child: Icon(Icons.chevron_right, color: Charte.muted),
+              // The row opens the reservation: the chevron tells so, on a phone too.
+              Padding(
+                padding: EdgeInsets.only(top: wide ? 30 : 24, left: wide ? 8 : 4),
+                child: const Icon(Icons.chevron_right, color: Charte.muted),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

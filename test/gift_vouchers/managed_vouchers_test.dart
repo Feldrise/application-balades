@@ -31,7 +31,7 @@ void main() {
         expect(currentLocation(tester), '/admin/bons-cadeaux');
         expect(find.text('ABCD-EFGH-JKMN-PQRS'), findsOneWidget);
         expect(find.text('alice@example.com'), findsOneWidget);
-        expect(find.textContaining('26 € sur 50 €'), findsOneWidget);
+        expect(find.textContaining('26\u00a0€ sur 50\u00a0€'), findsOneWidget);
         expect(find.text('OFRT-WXYZ-2345-6789'), findsOneWidget);
         expect(find.text('winner@example.com'), findsOneWidget);
         expect(find.text('Bon offert'), findsWidgets);
@@ -77,7 +77,7 @@ void main() {
       expect(find.text('UTILISATIONS'), findsOneWidget);
       expect(find.text('Champignons de Paimpont'), findsOneWidget);
       expect(find.textContaining('Val Morin'), findsOneWidget);
-      expect(find.text('24 €'), findsOneWidget);
+      expect(find.text('24\u00a0€'), findsOneWidget);
       expectNoOverflow(tester);
     });
   });

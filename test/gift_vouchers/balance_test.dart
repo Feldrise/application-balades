@@ -1,5 +1,4 @@
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
-import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,10 +34,10 @@ void main() {
           await _lookUp(tester, 'ABCD-EFGH-JKMN-PQRS');
 
           expect(find.text(label), findsOneWidget);
-          expect(find.text(balance == 0 ? 'Solde 0 €' : 'Solde 30 €'), findsOneWidget);
-          expect(find.text('sur 50 € au départ'), findsOneWidget);
+          expect(find.text(balance == 0 ? 'Solde 0\u00a0€' : 'Solde 30\u00a0€'), findsOneWidget);
+          expect(find.text('sur 50\u00a0€ au départ'), findsOneWidget);
           expect(find.textContaining('30 novembre 2027'), findsOneWidget);
-          expect(find.widgetWithText(CallToActionButton, 'Choisir une balade'), usable ? findsOneWidget : findsNothing);
+          expect(find.widgetWithText(FilledButton, 'Choisir une balade'), usable ? findsOneWidget : findsNothing);
           expectNoOverflow(tester);
         });
       });
@@ -51,7 +50,7 @@ void main() {
       await pumpPublicApp(tester, api: api, location: '/bon-cadeau/solde', size: phone);
       await _lookUp(tester, 'ABCD-EFGH-JKMN-PQRS');
 
-      final choose = find.widgetWithText(CallToActionButton, 'Choisir une balade');
+      final choose = find.widgetWithText(FilledButton, 'Choisir une balade');
       await tester.ensureVisible(choose);
       await tester.pumpAndSettle();
       await tester.tap(choose);
@@ -107,7 +106,7 @@ void main() {
         expect(tester.getRect(find.text('Consultez son solde')).top, inInclusiveRange(0, size.height), reason: 'scrolled down to the balance');
 
         await _lookUp(tester, 'ABCD-EFGH-JKMN-PQRS');
-        expect(find.text('Solde 30 €'), findsOneWidget);
+        expect(find.text('Solde 30\u00a0€'), findsOneWidget);
         expectNoOverflow(tester);
       });
     });

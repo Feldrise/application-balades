@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 
@@ -47,25 +48,28 @@ class CallToActionButton extends StatelessWidget {
         padding: EdgeInsets.only(right: offset, bottom: offset),
         child: Opacity(
           opacity: enabled ? 1 : 0.45,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              boxShadow: enabled ? [BoxShadow(color: Charte.shadowGreen, offset: Offset(offset, offset))] : null,
-            ),
-            child: Material(
-              color: Charte.yellow,
-              shape: RoundedRectangleBorder(
+          child: FocusRing(
+            borderRadius: radius,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
                 borderRadius: radius,
-                side: const BorderSide(color: Charte.ink, width: 2),
+                boxShadow: enabled ? [BoxShadow(color: Charte.shadowGreen, offset: Offset(offset, offset))] : null,
               ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onPressed,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: compact ? 44 : 52),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 22, vertical: 8),
-                    child: Center(widthFactor: expand ? null : 1, heightFactor: 1, child: content),
+              child: Material(
+                color: Charte.yellow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: radius,
+                  side: const BorderSide(color: Charte.ink, width: 2),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onPressed,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: compact ? 44 : 52),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 22, vertical: 8),
+                      child: Center(widthFactor: expand ? null : 1, heightFactor: 1, child: content),
+                    ),
                   ),
                 ),
               ),

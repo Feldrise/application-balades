@@ -147,11 +147,12 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
     ];
 
     return TunnelPage(
+      title: date == null ? 'Qui vient\u00a0?' : 'Qui vient le ${_dayOfMonth(date)}\u00a0?',
       children: [
         BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
         TunnelTitle(
           overline: 'Confirmation',
-          title: date == null ? 'Qui vient ?' : 'Qui vient le ${_dayOfMonth(date)} ?',
+          title: date == null ? 'Qui vient\u00a0?' : 'Qui vient le ${_dayOfMonth(date)}\u00a0?',
           intro: 'Décochez ceux qui ne viennent plus${pays ? ' : vous ne payez que pour les présents' : ''}.',
         ),
         SizedBox(height: wide ? 32 : 20),

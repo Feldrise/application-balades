@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/navigation/public/public.dart';
@@ -113,7 +114,7 @@ class GiftPerks extends StatelessWidget {
   const GiftPerks({super.key});
 
   static const _perks = [
-    (Icons.euro, 'Le montant de votre choix', 'De 10 € à 300 €.'),
+    (Icons.euro, 'Le montant de votre choix', 'De 10\u00a0€ à 300\u00a0€.'),
     (Icons.event_available, 'Valable 12 mois', 'Sur toutes les balades avec paiement en ligne, quel que soit le guide.'),
     (Icons.picture_as_pdf_outlined, 'Reçu tout de suite', 'Par email, avec le code et un PDF à imprimer.'),
   ];
@@ -323,49 +324,52 @@ class _ProgrammeItem extends StatelessWidget {
       ),
       style: text.bodySmall,
     );
-    return InkWell(
-      onTap: () => context.go('/balades/${ramble.id}'),
+    return FocusRing(
       borderRadius: BorderRadius.circular(16),
-      child: wide
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(16)),
-                ),
-                const SizedBox(height: 12),
-                Text(ramble.title, style: text.titleLarge?.copyWith(fontSize: 19)),
-                const SizedBox(height: 4),
-                facts,
-              ],
-            )
-          : Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Charte.line)),
-              ),
-              child: Row(
+      child: InkWell(
+        onTap: () => context.go('/balades/${ramble.id}'),
+        borderRadius: BorderRadius.circular(16),
+        child: wide
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 104,
-                    height: 72,
-                    child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(12)),
+                  AspectRatio(
+                    aspectRatio: 16 / 10,
+                    child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(16)),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(ramble.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleLarge?.copyWith(fontSize: 16.5)),
-                        const SizedBox(height: 4),
-                        facts,
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: 12),
+                  Text(ramble.title, style: text.titleLarge?.copyWith(fontSize: 19)),
+                  const SizedBox(height: 4),
+                  facts,
                 ],
+              )
+            : Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Charte.line)),
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 104,
+                      height: 72,
+                      child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(12)),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(ramble.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleLarge?.copyWith(fontSize: 16.5)),
+                          const SizedBox(height: 4),
+                          facts,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }
@@ -410,18 +414,20 @@ class _GiftFaqState extends State<GiftFaq> {
               children: [
                 Semantics(
                   expanded: _open.contains(i),
-                  child: InkWell(
-                    onTap: () => setState(() => _open.contains(i) ? _open.remove(i) : _open.add(i)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(question, style: text.titleMedium?.copyWith(fontSize: 16.5, fontWeight: FontWeight.w800)),
-                          ),
-                          const SizedBox(width: 12),
-                          Icon(_open.contains(i) ? Icons.remove : Icons.add, color: Charte.shadowGreen),
-                        ],
+                  child: FocusRing(
+                    child: InkWell(
+                      onTap: () => setState(() => _open.contains(i) ? _open.remove(i) : _open.add(i)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(question, style: text.titleMedium?.copyWith(fontSize: 16.5, fontWeight: FontWeight.w800)),
+                            ),
+                            const SizedBox(width: 12),
+                            Icon(_open.contains(i) ? Icons.remove : Icons.add, color: Charte.shadowGreen),
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -79,7 +79,7 @@ class _VoucherBalanceLookupState extends ConsumerState<VoucherBalanceLookup> {
                 children: [
                   Expanded(child: field),
                   const SizedBox(width: 12),
-                  Padding(padding: const EdgeInsets.only(top: 2), child: button),
+                  button,
                 ],
               ),
             if (_error != null) ...[const SizedBox(height: 16), ReservationNotice(icon: Icons.info_outline, color: Charte.darkRed, message: _error!)],
@@ -105,7 +105,7 @@ class VoucherBalanceCard extends StatelessWidget {
     final active = voucher.status == 'active';
     final (label, foreground, background, explanation) = switch (voucher.status) {
       'expired' => ('Expiré', Charte.darkRed, Charte.palePink, 'Ce bon a expiré : il ne peut plus être utilisé.'),
-      'exhausted' => ('Épuisé', Charte.muted, const Color(0xffeef1ee), 'Ce bon a été entièrement utilisé.'),
+      'exhausted' => ('Épuisé', Charte.muted, Charte.spentBackground, 'Ce bon a été entièrement utilisé.'),
       'cancelled' => ('Annulé', Charte.darkRed, Charte.palePink, 'Ce bon a été annulé : il ne peut plus être utilisé.'),
       _ => (
         'Actif',
@@ -122,7 +122,7 @@ class VoucherBalanceCard extends StatelessWidget {
         color: Charte.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Charte.line),
-        boxShadow: const [BoxShadow(color: Color(0x1a0b2a10), blurRadius: 18, offset: Offset(0, 6))],
+        boxShadow: [BoxShadow(color: Charte.panelShadow.withAlpha(0x1a), blurRadius: 18, offset: const Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +159,8 @@ class VoucherBalanceCard extends StatelessWidget {
           Text(voucher.code, style: text.labelMedium?.copyWith(color: Charte.muted, letterSpacing: 1)),
           const SizedBox(height: 4),
           Text(explanation, style: text.bodyMedium?.copyWith(color: Charte.muted)),
-          if (active) ...[const SizedBox(height: 16), CallToActionButton(label: 'Choisir une balade', onPressed: () => context.go('/balades'))],
+          // Shadow green: the yellow is kept to book, offer and pay
+          if (active) ...[const SizedBox(height: 16), FilledButton(onPressed: () => context.go('/balades'), child: const Text('Choisir une balade'))],
         ],
       ),
     );
@@ -196,10 +197,7 @@ class GiftBalanceBand extends StatelessWidget {
                 const SizedBox(width: 480, child: VoucherBalanceLookup()),
               ],
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [words, const SizedBox(height: 18), const VoucherBalanceLookup()],
-            ),
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [words, const SizedBox(height: 18), const VoucherBalanceLookup()]),
     );
   }
 }

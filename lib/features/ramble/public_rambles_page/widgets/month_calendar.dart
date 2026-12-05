@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/themes/charte.dart';
@@ -33,6 +34,8 @@ class MonthCalendar extends StatelessWidget {
     final days = DateUtils.getDaysInMonth(month.year, month.month);
     final offset = DateTime(month.year, month.month).weekday - 1;
     final today = DateUtils.dateOnly(clock.now());
+    // No month before the current one: its days are all past, without balades.
+    final canGoBack = DateTime(month.year, month.month).isAfter(DateTime(today.year, today.month));
     final byDay = <int, List<Ramble>>{};
     for (final ramble in rambles) {
       final date = ramble.localDate;
@@ -46,13 +49,15 @@ class MonthCalendar extends StatelessWidget {
       final selected = selectedDay != null && DateUtils.isSameDay(selectedDay, date);
       final number = Text(
         '$day',
+        maxLines: 1,
+        softWrap: false,
         style: text.labelLarge?.copyWith(
           fontWeight: balades.isNotEmpty ? FontWeight.w900 : FontWeight.w500,
           color: selected ? Colors.white : (past ? Charte.line : (balades.isNotEmpty ? Charte.shadowGreen : Charte.muted)),
         ),
       );
       final box = Container(
-        height: 44,
+        constraints: const BoxConstraints(minHeight: 44),
         margin: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: selected ? Charte.shadowGreen : (balades.isNotEmpty ? Charte.paleGreen : null),
@@ -91,7 +96,11 @@ class MonthCalendar extends StatelessWidget {
         button: true,
         selected: selected,
         excludeSemantics: true,
-        child: InkWell(borderRadius: BorderRadius.circular(10), onTap: () => onDaySelected(selected ? null : date), child: box),
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(12),
+          gap: 0,
+          child: InkWell(borderRadius: BorderRadius.circular(10), onTap: () => onDaySelected(selected ? null : date), child: box),
+        ),
       );
     }
 
@@ -109,14 +118,20 @@ class MonthCalendar extends StatelessWidget {
               IconButton(
                 tooltip: 'Mois précédent',
                 color: Charte.shadowGreen,
-                onPressed: () => onMonthChanged(DateTime(month.year, month.month - 1)),
+                onPressed: canGoBack ? () => onMonthChanged(DateTime(month.year, month.month - 1)) : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               Expanded(
-                child: Text(
-                  capitalized(DateFormat('MMMM yyyy', 'fr').format(month)),
-                  textAlign: TextAlign.center,
-                  style: text.titleMedium?.copyWith(fontSize: 18),
+                // Shrinks rather than breaking « Novembre » in the middle with a large text.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    capitalized(DateFormat('MMMM yyyy', 'fr').format(month)),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: text.titleMedium?.copyWith(fontSize: 18),
+                  ),
                 ),
               ),
               IconButton(
@@ -128,33 +143,42 @@ class MonthCalendar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          ExcludeSemantics(
-            child: Row(
+          // The figures of a day fit a cell of about 40 px: they grow with the text up to 150 %, the label of each day
+          // telling the whole date anyway.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.5,
+            child: Column(
               children: [
-                for (final letter in const ['L', 'M', 'M', 'J', 'V', 'S', 'D'])
-                  Expanded(
-                    child: Text(
-                      letter,
-                      textAlign: TextAlign.center,
-                      style: text.labelSmall?.copyWith(color: Charte.muted),
-                    ),
+                ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      for (final letter in const ['L', 'M', 'M', 'J', 'V', 'S', 'D'])
+                        Expanded(
+                          child: Text(
+                            letter,
+                            textAlign: TextAlign.center,
+                            style: text.labelSmall?.copyWith(color: Charte.muted),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                for (var week = 0; week * 7 < offset + days; week++)
+                  Row(
+                    children: [
+                      for (var weekday = 0; weekday < 7; weekday++)
+                        Expanded(
+                          child: switch (week * 7 + weekday - offset + 1) {
+                            final day when day >= 1 && day <= days => cell(day),
+                            _ => const SizedBox(height: 48),
+                          },
+                        ),
+                    ],
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 4),
-          for (var week = 0; week * 7 < offset + days; week++)
-            Row(
-              children: [
-                for (var weekday = 0; weekday < 7; weekday++)
-                  Expanded(
-                    child: switch (week * 7 + weekday - offset + 1) {
-                      final day when day >= 1 && day <= days => cell(day),
-                      _ => const SizedBox(height: 48),
-                    },
-                  ),
-              ],
-            ),
         ],
       ),
     );

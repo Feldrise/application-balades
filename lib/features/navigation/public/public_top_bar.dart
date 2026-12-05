@@ -1,4 +1,5 @@
 import 'package:balade/core/widgets/app_logo.dart';
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/call_to_action_button.dart';
 import 'package:balade/features/navigation/public/public_grid.dart';
@@ -95,9 +96,12 @@ class _HomeLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: 'Accueil',
-      child: InkWell(
-        onTap: () => context.go('/'),
-        child: AppLogo(height: height),
+      child: FocusRing(
+        borderRadius: BorderRadius.circular(4),
+        child: InkWell(
+          onTap: () => context.go('/'),
+          child: AppLogo(height: height),
+        ),
       ),
     );
   }
@@ -120,18 +124,22 @@ class _BarLink extends StatelessWidget {
     return Semantics(
       container: true,
       selected: current,
-      child: InkWell(
-        onTap: () => context.go(route),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 7),
-              Text(label, style: style),
-              const SizedBox(height: 4),
-              current ? const AccentRule(width: 20, height: 3) : const SizedBox(height: 3),
-            ],
+      child: FocusRing(
+        borderRadius: BorderRadius.circular(6),
+        gap: -6,
+        child: InkWell(
+          onTap: () => context.go(route),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 7),
+                Text(label, style: style),
+                const SizedBox(height: 4),
+                current ? const AccentRule(width: 20, height: 3) : const SizedBox(height: 3),
+              ],
+            ),
           ),
         ),
       ),
@@ -177,35 +185,45 @@ class PublicMenu extends ConsumerWidget {
       return Semantics(
         container: true,
         selected: current,
-        child: InkWell(
-          onTap: () => go(route),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(label, style: text.displaySmall?.copyWith(color: current ? Charte.shadowGreen : Charte.ink)),
-                ),
-                if (current) ...[
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: const BoxDecoration(gradient: Charte.accentGradient, shape: BoxShape.circle),
+        child: FocusRing(
+          child: InkWell(
+            onTap: () => go(route),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(label, style: text.displaySmall?.copyWith(color: current ? Charte.shadowGreen : Charte.ink)),
                   ),
+                  if (current) ...[
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(gradient: Charte.accentGradient, shape: BoxShape.circle),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    Widget smallLink(String label, VoidCallback onTap, {Color color = Charte.muted}) => InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(label, style: small?.copyWith(color: color)),
+    // A 48 px target, the text centred in it
+    Widget smallLink(String label, VoidCallback onTap, {Color color = Charte.muted}) => FocusRing(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(label, style: small?.copyWith(color: color))],
+          ),
+        ),
       ),
     );
 

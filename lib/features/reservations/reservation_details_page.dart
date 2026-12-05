@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/core/phone_utils.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -88,52 +89,69 @@ class _Detail extends ConsumerWidget {
           )
         : const SizedBox.shrink();
 
+    final status = <Widget>[
+      _WhereItStands(progress: progress),
+      if (refundToAskTheGuide(reservation)) ...[const SizedBox(height: 16), _RefundNotice(reservation: reservation, ramble: ramble)],
+    ];
+    final details = <Widget>[
+      const SizedBox(height: 36),
+      BlockTitle(
+        'Qui vient',
+        trailing: active && canAddParticipants(reservation)
+            ? ActionLink('+ Ajouter des participants', onTap: () => context.go('/balades/${reservation.rambleId}/reserver'))
+            : null,
+      ),
+      for (final (i, participant) in reservation.participants.indexed) ...[
+        if (i > 0) const Divider(height: 1, color: Charte.line),
+        _ParticipantRow(reservation: reservation, participant: participant),
+      ],
+      if (reservation.estimatedAmount > 0 || reservation.hasMissingPrices || reservation.amountPaid > 0) ...[
+        const SizedBox(height: 32),
+        _Payment(reservation: reservation),
+      ],
+    ];
+    final cancel = <Widget>[
+      if (!progress.isCancelled) ...[
+        const SizedBox(height: 36),
+        ActionLink('Annuler la réservation', color: Charte.darkRed, onTap: () => cancelReservation(context, ref, reservation)),
+      ],
+    ];
+
     return TunnelPage(
+      title: 'Ma réservation · ${reservation.ramble?.title ?? ramble?.title ?? 'Balade'}',
       children: [
         BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
         if (!wide && cover != null) ...[cover, const SizedBox(height: 18)],
         const Overline('Ma réservation'),
         const SizedBox(height: 8),
-        InkWell(
-          onTap: () => context.go('/balades/${reservation.rambleId}'),
-          child: Text(
-            reservation.ramble?.title ?? ramble?.title ?? 'Balade',
-            style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 27, color: Charte.ink),
+        FocusRing(
+          borderRadius: BorderRadius.circular(4),
+          child: InkWell(
+            onTap: () => context.go('/balades/${reservation.rambleId}'),
+            child: Text(
+              reservation.ramble?.title ?? ramble?.title ?? 'Balade',
+              style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 27, color: Charte.ink),
+            ),
           ),
         ),
         if (ramble != null && ramble.guides.isNotEmpty) ...[const SizedBox(height: 10), GuidesLine(guides: ramble.guides, fullNames: true)],
         SizedBox(height: wide ? 32 : 22),
-        TwoColumns(
-          main: [
-            _WhereItStands(progress: progress),
-            if (refundToAskTheGuide(reservation)) ...[const SizedBox(height: 16), _RefundNotice(reservation: reservation, ramble: ramble)],
-            const SizedBox(height: 36),
-            BlockTitle(
-              'Qui vient',
-              trailing: active && canAddParticipants(reservation)
-                  ? ActionLink('+ Ajouter des participants', onTap: () => context.go('/balades/${reservation.rambleId}/reserver'))
-                  : null,
+        if (wide)
+          TwoColumns(
+            main: [...status, ...details, ...cancel],
+            aside: Column(
+              children: [
+                if (cover != null) ...[cover, const SizedBox(height: 16)],
+                aside,
+              ],
             ),
-            for (final (i, participant) in reservation.participants.indexed) ...[
-              if (i > 0) const Divider(height: 1, color: Charte.line),
-              _ParticipantRow(reservation: reservation, participant: participant),
-            ],
-            if (reservation.estimatedAmount > 0 || reservation.hasMissingPrices || reservation.amountPaid > 0) ...[
-              const SizedBox(height: 32),
-              _Payment(reservation: reservation),
-            ],
-            if (!progress.isCancelled) ...[
-              const SizedBox(height: 36),
-              ActionLink('Annuler la réservation', color: Charte.darkRed, onTap: () => cancelReservation(context, ref, reservation)),
-            ],
-          ],
-          aside: Column(
-            children: [
-              if (wide && cover != null) ...[cover, const SizedBox(height: 16)],
-              aside,
-            ],
+          )
+        else
+          // On a phone, the meeting comes right after the status, and cancelling at the very bottom.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [...status, const SizedBox(height: 28), aside, ...details, ...cancel],
           ),
-        ),
       ],
     );
   }
@@ -214,7 +232,7 @@ class _ParticipantRowState extends ConsumerState<_ParticipantRow> {
             ),
           if (reservation.status != 'cancelled')
             Wrap(
-              spacing: 16,
+              spacing: 24,
               children: [
                 if (canEdit || specify) ActionLink(specify ? 'Préciser le tarif' : 'Modifier', color: Charte.muted, onTap: () => setState(() => _editing = true)),
                 ActionLink('Retirer', color: Charte.muted, onTap: () => removeParticipant(context, ref, reservation, participant)),

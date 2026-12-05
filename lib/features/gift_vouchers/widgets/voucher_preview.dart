@@ -10,8 +10,6 @@ import 'package:intl/intl.dart';
 const pdfCyan = Color(0xff37dbff);
 const pdfPink = Color(0xffffbab6);
 
-/// The dark green of « BON CADEAU » on the PDF.
-const _pdfDarkGreen = Color(0xff0e8c19);
 const _pdfGrey = Color(0xff6e6e6e);
 
 /// « Pour Léa, de la part de Victor », « Pour Léa », « De la part de Victor », or nothing.
@@ -59,7 +57,7 @@ class VoucherPreview extends StatelessWidget {
               color: Charte.surface,
               borderRadius: BorderRadius.circular(size(22, 14)),
               border: Border.all(color: Charte.accentTop, width: size(4, 3)),
-              boxShadow: const [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 24, offset: Offset(0, 10))],
+              boxShadow: const [BoxShadow(color: Charte.panelShadow, blurRadius: 24, offset: Offset(0, 10))],
             ),
             child: IntrinsicHeight(
               child: Row(
@@ -81,7 +79,7 @@ class VoucherPreview extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               'BON CADEAU',
-                              style: ink.copyWith(fontSize: size(30, 19), fontWeight: FontWeight.w900, color: _pdfDarkGreen),
+                              style: ink.copyWith(fontSize: size(30, 19), fontWeight: FontWeight.w900, color: Charte.iconGreen),
                             ),
                           ),
                           if (fromLine.isNotEmpty) ...[
@@ -156,7 +154,7 @@ class VoucherPreview extends StatelessWidget {
                         Positioned(
                           left: stub * 0.1,
                           bottom: size(46, 22),
-                          child: GiftSticker(fontSize: size(19, 11), angle: 0.16),
+                          child: GiftSticker(fontSize: size(19, 14), angle: 0.16),
                         ),
                       ],
                     ),

@@ -197,6 +197,7 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
     ];
 
     return TunnelPage(
+      title: 'Plus qu\'à payer',
       children: [
         BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${widget.reservationId}')),
         const TunnelTitle(overline: 'Paiement', title: 'Plus qu\'à payer'),

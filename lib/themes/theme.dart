@@ -94,6 +94,8 @@ ThemeData a2Theme() {
     fontFamily: Charte.lora,
     textTheme: text,
     scaffoldBackgroundColor: Charte.background,
+    // The tint of a focused Material control; the custom controls draw a FocusRing instead
+    focusColor: Charte.shadowGreen.withValues(alpha: 0.16),
     canvasColor: Charte.surface,
     dividerColor: Charte.line,
     dividerTheme: const DividerThemeData(color: Charte.line, thickness: 1, space: 1),
@@ -156,8 +158,9 @@ ThemeData a2Theme() {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       labelStyle: text.bodyLarge?.copyWith(color: Charte.muted),
       floatingLabelStyle: text.bodyLarge?.copyWith(color: Charte.shadowGreen),
-      border: field(Charte.line),
-      enabledBorder: field(Charte.line),
+      // The edge of a field reads at 3:1 at least (scheme.outline, the muted grey); the hairlines stay Charte.line
+      border: field(scheme.outline),
+      enabledBorder: field(scheme.outline),
       focusedBorder: field(Charte.shadowGreen, width: 2),
       errorBorder: field(Charte.darkRed, width: 2),
       focusedErrorBorder: field(Charte.darkRed, width: 2),

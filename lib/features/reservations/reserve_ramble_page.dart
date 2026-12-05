@@ -3,6 +3,7 @@ import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/booking_panel.dart';
+import 'package:balade/features/ramble/rambles_service.dart';
 import 'package:balade/features/reservations/booking_progress.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/add_participants_provider.dart';
@@ -42,7 +43,11 @@ class ReserveRamblePage extends ConsumerWidget {
 
     return ramble.when(
       loading: () => const _Loading(),
-      error: (_, _) => _Closed(rambleId: rambleId, message: 'Cette balade est introuvable.'),
+      error: (error, _) => _Closed(
+        rambleId: rambleId,
+        message: rambleLoadErrorMessage(error),
+        onRetry: error is RambleNotFound ? null : () => ref.invalidate(reservationRambleProvider(rambleId)),
+      ),
       data: (ramble) {
         if (!canReserve(ramble)) return _Closed(rambleId: rambleId, message: 'Cette balade n\'est plus ouverte à la réservation.');
         if (authed == null) return _BookingForm(ramble: ramble);
@@ -66,16 +71,26 @@ class _Loading extends StatelessWidget {
 }
 
 class _Closed extends StatelessWidget {
-  const _Closed({required this.rambleId, required this.message});
+  const _Closed({required this.rambleId, required this.message, this.onRetry});
 
   final int rambleId;
   final String message;
+
+  /// Loading the balade again, when it failed for another reason than a missing balade.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => TunnelPage(
     children: [
       BackLink(label: 'Retour au programme', onTap: () => context.go('/balades')),
       Text(message, style: Theme.of(context).textTheme.titleLarge),
+      if (onRetry != null) ...[
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+        ),
+      ],
     ],
   );
 }
@@ -92,6 +107,7 @@ class _BookingForm extends ConsumerStatefulWidget {
 
 class _BookingFormState extends ConsumerState<_BookingForm> {
   final _formKey = GlobalKey<FormState>();
+  final _errorKey = GlobalKey();
   final _email = TextEditingController();
   final _phone = TextEditingController();
 
@@ -132,7 +148,8 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
     final form = ref.read(reservationFormProvider(_ramble));
     if (form.existingReservationId != null) return _goToExistingReservation(form.existingReservationId!);
     final created = form.created;
-    if (created != null) context.go(bookedLocation(_ramble.id), extra: created);
+    if (created != null) return context.go(bookedLocation(_ramble.id), extra: created);
+    if (form.error != null) _showError(_errorKey);
   }
 
   /// The booker already has a reservation of this balade: they add their participants to it, once signed in.
@@ -163,7 +180,7 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
 
     final main = <Widget>[
       if (!wide) ...[_RambleStrip(ramble: _ramble), const SizedBox(height: 28)],
-      const BlockTitle('Combien êtes-vous ?'),
+      const BlockTitle('Combien êtes-vous\u00a0?'),
       DraftCounters(draft: draft, onIncrement: notifier.increment, onDecrement: notifier.decrement),
       ..._placesHint(context, _ramble, draft),
       const SizedBox(height: 32),
@@ -177,6 +194,8 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
       TextFormField(
         controller: _email,
         keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        textInputAction: TextInputAction.next,
         decoration: const InputDecoration(
           labelText: 'Votre email',
           helperText: 'Pour la confirmation et le rappel. Les participants n\'ont pas besoin d\'email.',
@@ -193,6 +212,8 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
       TextFormField(
         controller: _phone,
         keyboardType: TextInputType.phone,
+        autofillHints: const [AutofillHints.telephoneNumber],
+        textInputAction: TextInputAction.done,
         decoration: const InputDecoration(labelText: 'Téléphone (facultatif)', helperText: 'Le guide vous appelle en cas d\'imprévu.', helperMaxLines: 3),
       ),
       const SizedBox(height: 32),
@@ -209,39 +230,53 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
         ),
         current: 0,
       ),
-      if (form.error != null) ...[const SizedBox(height: 24), TunnelNotice(form.error!, kind: NoticeKind.error)],
+      if (form.error != null) ...[const SizedBox(height: 24), TunnelNotice(form.error!, key: _errorKey, kind: NoticeKind.error)],
     ];
 
     final title = waiting ? 'Liste d\'attente' : 'Réserver';
     return Form(
       key: _formKey,
-      child: TunnelPage(
-        bottomBar: wide
-            ? null
-            : _BottomBar(
-                amount: formatCents(draft.estimatedAmountCents),
-                caption: 'estimé · rien à payer aujourd\'hui',
-                button: CallToActionButton(label: title, onPressed: onPressed),
-              ),
-        children: [
-          BackLink(label: wide ? _ramble.title : 'Retour à la balade', onTap: () => context.go('/balades/${_ramble.id}')),
-          const TunnelTitle(overline: 'Réservation', title: 'Qui vient ?'),
-          SizedBox(height: wide ? 32 : 20),
-          if (wide)
-            TwoColumns(
-              main: main,
-              aside: _Recap(
-                ramble: _ramble,
-                draft: draft,
-                button: CallToActionButton(label: '$title · ${peopleCount(draft.total)}', expand: true, onPressed: onPressed),
-              ),
-            )
-          else
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: main),
-        ],
+      child: AutofillGroup(
+        child: TunnelPage(
+          title: 'Qui vient\u00a0?',
+          bottomBar: wide
+              ? null
+              : _BottomBar(
+                  amount: formatCents(draft.estimatedAmountCents),
+                  caption: 'estimé · rien à payer aujourd\'hui',
+                  button: CallToActionButton(label: title, onPressed: onPressed),
+                ),
+          children: [
+            BackLink(label: wide ? _ramble.title : 'Retour à la balade', onTap: () => context.go('/balades/${_ramble.id}')),
+            const TunnelTitle(overline: 'Réservation', title: 'Qui vient\u00a0?'),
+            SizedBox(height: wide ? 32 : 20),
+            if (wide)
+              TwoColumns(
+                main: main,
+                aside: _Recap(
+                  ramble: _ramble,
+                  draft: draft,
+                  button: CallToActionButton(label: '$title · ${peopleCount(draft.total)}', expand: true, onPressed: onPressed),
+                ),
+              )
+            else
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: main),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Brings the error notice under [key] into view once it is laid out: on a phone, the call to book sits in the bar at
+/// the bottom, far from the end of the form where the notice shows.
+void _showError(GlobalKey key) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final notice = key.currentContext;
+    if (notice != null && notice.mounted) {
+      Scrollable.ensureVisible(notice, alignment: 0.5, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+    }
+  });
 }
 
 /// The places left and the most per reservation, under the counters.
@@ -358,9 +393,7 @@ List<Widget> _tariffLines(ReservationDraft draft) {
   ];
 }
 
-String _nothingToPayToday(Ramble ramble) => ramble.paymentEnabled
-    ? 'Rien à payer aujourd\'hui : vous payez en confirmant, 3 jours avant, par carte ou bon cadeau.'
-    : 'Rien à payer aujourd\'hui, et rien à payer en ligne.';
+String _nothingToPayToday(Ramble ramble) => nothingToPayToday(pays: ramble.paymentEnabled, rambleDate: ramble.date, full: ramble.isFull);
 
 /// The bar fixed at the bottom of a phone: the amount, what it means, and the call.
 class _BottomBar extends StatelessWidget {
@@ -377,7 +410,7 @@ class _BottomBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Charte.surface,
         border: Border(top: BorderSide(color: Charte.line)),
-        boxShadow: [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 16, offset: Offset(0, -4))],
+        boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 16, offset: Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
@@ -418,6 +451,7 @@ class _AddParticipantsForm extends ConsumerStatefulWidget {
 
 class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
   final _formKey = GlobalKey<FormState>();
+  final _errorKey = GlobalKey();
 
   Reservation get _reservation => widget.reservation;
 
@@ -431,7 +465,11 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
     }
     final count = ref.read(_addition).draft.total;
     final added = await ref.read(_addition.notifier).submit();
-    if (added == null || !mounted) return;
+    if (!mounted) return;
+    if (added == null) {
+      if (ref.read(_addition).error != null) _showError(_errorKey);
+      return;
+    }
 
     final done = count > 1 ? 'Participants ajoutés' : 'Participant ajouté';
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(added.paymentUnavailable ? '$done. $kPaymentUnavailableMessage' : done)));
@@ -454,6 +492,8 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
     final canBeBooker = !_reservation.participants.any((p) => p.isBooker);
     final onPressed = addition.isSubmitting || addition.doesNotFit ? null : _submit;
     final label = 'Ajouter · ${participantsCount(draft.total)}';
+    // Added to a confirmed reservation paid online, the participants' tariffs are paid right away.
+    final paysNow = _reservation.status == 'confirmed' && widget.ramble.paymentEnabled;
 
     final main = <Widget>[
       if (!wide) ...[_RambleStrip(ramble: widget.ramble), const SizedBox(height: 28)],
@@ -467,7 +507,7 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
           kind: NoticeKind.error,
         )
       else ...[
-        const BlockTitle('Combien êtes-vous en plus ?'),
+        const BlockTitle('Combien êtes-vous en plus\u00a0?'),
         DraftCounters(
           draft: draft,
           onIncrement: notifier.increment,
@@ -498,22 +538,23 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
                 : 'Votre réservation est confirmée : les participants ajoutés le sont aussi.',
           ),
       ],
-      if (addition.error != null) ...[const SizedBox(height: 16), TunnelNotice(addition.error!, kind: NoticeKind.error)],
+      if (addition.error != null) ...[const SizedBox(height: 16), TunnelNotice(addition.error!, key: _errorKey, kind: NoticeKind.error)],
     ];
 
     return Form(
       key: _formKey,
       child: TunnelPage(
+        title: 'Qui s\'ajoute\u00a0?',
         bottomBar: wide || addition.full
             ? null
             : _BottomBar(
                 amount: formatCents(draft.estimatedAmountCents),
-                caption: 'estimé pour l\'ajout',
-                button: CallToActionButton(label: 'Ajouter', onPressed: onPressed),
+                caption: paysNow ? 'à payer tout de suite' : 'estimé · rien à payer aujourd\'hui',
+                button: CallToActionButton(label: label, onPressed: onPressed),
               ),
         children: [
           BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
-          const TunnelTitle(overline: 'Ma réservation', title: 'Qui s\'ajoute ?'),
+          const TunnelTitle(overline: 'Ma réservation', title: 'Qui s\'ajoute\u00a0?'),
           SizedBox(height: wide ? 32 : 20),
           if (wide)
             TwoColumns(
@@ -521,9 +562,7 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
               aside: _Recap(
                 ramble: widget.ramble,
                 draft: draft,
-                caption: _reservation.status == 'confirmed' && widget.ramble.paymentEnabled
-                    ? 'À payer tout de suite, par carte ou bon cadeau.'
-                    : _nothingToPayToday(widget.ramble),
+                caption: paysNow ? 'À payer tout de suite, par carte ou bon cadeau.' : nothingToPayForAddition(pays: widget.ramble.paymentEnabled),
                 button: CallToActionButton(label: label, expand: true, onPressed: addition.full ? null : onPressed),
               ),
             )

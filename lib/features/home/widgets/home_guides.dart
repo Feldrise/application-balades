@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/guides/presented_guides.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -111,42 +112,45 @@ class _NextRamble extends StatelessWidget {
           'Sa prochaine balade, avec ${guide.name} : ${ramble.title}, ${date == null ? '' : '${dayLong(date)} à ${ramble.hourText}'}'
           '${ramble.isFull ? ', complète, liste d\'attente' : ''}',
       excludeSemantics: true,
-      child: Material(
-        color: Charte.surface,
+      child: FocusRing(
         borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+        child: Material(
+          color: Charte.surface,
           borderRadius: BorderRadius.circular(14),
-          onTap: () => context.go('/balades/${ramble.id}'),
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Charte.line),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(10)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ['Sa prochaine balade', if (date != null) dayShort(date), if (ramble.isFull) 'complète'].join(' · '),
-                        style: text.labelMedium?.copyWith(fontSize: 12.5, color: Charte.muted),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(ramble.title, style: text.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ],
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => context.go('/balades/${ramble.id}'),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Charte.line),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: Charte.shadowGreen),
-              ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ['Sa prochaine balade', if (date != null) dayShort(date), if (ramble.isFull) 'complète'].join(' · '),
+                          style: text.labelMedium?.copyWith(fontSize: 12.5, color: Charte.muted),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(ramble.title, style: text.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right, color: Charte.shadowGreen),
+                ],
+              ),
             ),
           ),
         ),

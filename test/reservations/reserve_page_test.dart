@@ -1,5 +1,6 @@
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,14 +69,14 @@ void main() {
         size: size,
         api: () => BookerApi(ramble: _balade()),
         check: (api) async {
-          expect(find.text('Qui vient ?'), findsOneWidget);
-          expect(find.text('Combien êtes-vous ?'), findsOneWidget);
+          expect(find.text('Qui vient\u00a0?'), findsOneWidget);
+          expect(find.text('Combien êtes-vous\u00a0?'), findsOneWidget);
 
           await _tap(tester, find.byTooltip('Ajouter une personne (Adulte)'));
           await _tap(tester, find.byTooltip('Ajouter une personne (Enfant)'));
           await _fill(tester, ['Claire', 'Paul', 'Léo']);
 
-          expect(find.text('31 €'), findsWidgets, reason: 'the estimated total');
+          expect(find.text('31\u00a0€'), findsWidgets, reason: 'the estimated total');
           await _tap(tester, _book('Réserver'));
 
           final sent = api.created.single;
@@ -86,7 +87,7 @@ void main() {
             {'first_name': 'Léo', 'last_name': 'Martin', 'price_label': 'Enfant', 'is_booker': false},
           ]);
           expect(currentLocation(tester), '/balades/3/reservee');
-          expect(find.text('C\'est réservé !'), findsOneWidget);
+          expect(find.text('C\'est réservé\u00a0!'), findsOneWidget);
         },
       );
     });
@@ -102,10 +103,10 @@ void main() {
           await _fill(tester, ['Claire']);
           await _tap(tester, _book('Réserver'));
 
-          expect(find.text('C\'est réservé et confirmé !'), findsOneWidget);
+          expect(find.text('C\'est réservé et confirmé\u00a0!'), findsOneWidget);
           expect(find.textContaining('confirmée tout de suite'), findsOneWidget);
-          expect(find.textContaining('À payer en confirmant'), findsNothing, reason: 'the reservation is already confirmed');
-          expect(find.text('À payer depuis votre réservation, par carte ou bon cadeau, même après la balade.'), findsOneWidget);
+          expect(find.textContaining('s\'ouvre à la confirmation'), findsNothing, reason: 'the reservation is already confirmed');
+          expect(find.text(paymentTiming(pays: true, confirmed: true)), findsOneWidget);
         },
       );
     });
@@ -138,10 +139,10 @@ void main() {
       size: phone,
       api: () => BookerApi(ramble: _balade()),
       check: (api) async {
-        expect(find.text('12,50 €'), findsWidgets);
+        expect(find.text('12,50\u00a0€'), findsWidgets);
         expect(find.text('estimé · rien à payer aujourd\'hui'), findsOneWidget);
         await _tap(tester, find.byTooltip('Ajouter une personne (Enfant)'));
-        expect(find.text('18,50 €'), findsOneWidget);
+        expect(find.text('18,50\u00a0€'), findsOneWidget);
       },
     );
   });
@@ -184,7 +185,7 @@ void main() {
         await withFakeApi(api, () async {
           await pumpManagementApp(tester, api: api, location: '/balades/3/reserver', user: booker, size: size);
 
-          expect(find.text('Qui s\'ajoute ?'), findsOneWidget);
+          expect(find.text('Qui s\'ajoute\u00a0?'), findsOneWidget);
           expect(find.textContaining('compte déjà 2 participants'), findsOneWidget);
           expect(find.text('Je participe moi-même'), findsNothing, reason: 'the booker already comes');
           await tester.enterText(find.widgetWithText(TextFormField, 'Prénom'), 'Paul');

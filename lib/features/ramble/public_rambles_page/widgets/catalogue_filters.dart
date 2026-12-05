@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/widgets/guides_line.dart';
@@ -42,7 +43,8 @@ class CatalogueFilterChips extends StatelessWidget {
     if (!scrolls) {
       return Padding(
         padding: padding,
-        child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+        // Each chip brings 4 px of target above and below: the rows stay 8 px apart
+        child: Wrap(spacing: 8, children: chips),
       );
     }
     return SingleChildScrollView(
@@ -68,24 +70,36 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A 40 px pill in a 48 px target: the 4 px above and below also select it
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected ? Charte.shadowGreen : Charte.surface,
-        shape: StadiumBorder(side: BorderSide(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            height: 40,
-            padding: EdgeInsets.only(left: leading != null ? 5 : 14, right: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 7)],
-                Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: selected ? Colors.white : Charte.ink)),
-              ],
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: FocusRing(
+            borderRadius: BorderRadius.circular(99),
+            child: Material(
+              color: selected ? Charte.shadowGreen : Charte.surface,
+              shape: StadiumBorder(side: BorderSide(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  padding: EdgeInsets.only(left: leading != null ? 5 : 14, right: 14),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (leading != null) ...[leading!, const SizedBox(width: 7)],
+                      Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: selected ? Colors.white : Charte.ink)),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -106,17 +120,22 @@ class CatalogueSearchField extends StatelessWidget {
       borderRadius: BorderRadius.circular(99),
       borderSide: const BorderSide(color: Charte.line, width: 1.5),
     );
-    return TextField(
-      controller: controller,
-      decoration: InputDecoration(
-        hintText: 'Champignons, oiseaux, Paimpont…',
-        prefixIcon: const Icon(Icons.search, color: Charte.shadowGreen),
-        filled: true,
-        fillColor: Charte.surface,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        enabledBorder: border,
-        border: border,
-        focusedBorder: border.copyWith(borderSide: const BorderSide(color: Charte.shadowGreen, width: 2)),
+    // Named for screen readers even once typed in, when the hint is gone; nothing more shows
+    return Semantics(
+      label: 'Rechercher une balade',
+      child: TextField(
+        controller: controller,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Champignons, oiseaux, Paimpont…',
+          prefixIcon: const Icon(Icons.search, color: Charte.shadowGreen),
+          filled: true,
+          fillColor: Charte.surface,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          enabledBorder: border,
+          border: border,
+          focusedBorder: border.copyWith(borderSide: const BorderSide(color: Charte.shadowGreen, width: 2)),
+        ),
       ),
     );
   }

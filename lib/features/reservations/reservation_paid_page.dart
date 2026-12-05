@@ -75,6 +75,7 @@ class _Paid extends ConsumerWidget {
     final byCard = payment?.byCard;
 
     return TunnelPage(
+      title: 'Merci, c\'est payé\u00a0!',
       maxWidth: 680,
       children: [
         Center(
@@ -83,7 +84,7 @@ class _Paid extends ConsumerWidget {
         const SizedBox(height: 16),
         Center(
           child: Text(
-            'Merci, c\'est payé !',
+            'Merci, c\'est payé\u00a0!',
             textAlign: TextAlign.center,
             style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 28, color: Charte.ink),
           ),

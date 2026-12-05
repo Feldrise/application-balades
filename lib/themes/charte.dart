@@ -43,6 +43,22 @@ abstract final class Charte {
   /// Pale green of the booking boxes and of selected chips.
   static const paleGreen = Color(0xffe8f3e6);
 
+  /// Ochre of the dashes of the ticket-like boxes.
+  static const ochre = Color(0xffd9a400);
+
+  /// Dark ochre of the text on cream: warnings, « à confirmer », « à payer ».
+  static const ochreText = Color(0xff6b5200);
+
+  /// The waiting list: dark grey on light grey.
+  static const waitingText = Color(0xff3d4a40);
+  static const waitingBackground = Color(0xffe9ede8);
+
+  /// Light grey of what can no longer be used, e.g. a gift voucher spent.
+  static const spentBackground = Color(0xffeef1ee);
+
+  /// The leaf shadow of the floating panels: green-black at 12 % (8 to 10 % through `withAlpha` for lighter panels).
+  static const panelShadow = Color(0x1f0b2a10);
+
   /// Families of the embedded fonts: Lato for titles and interface, Lora for running text.
   static const lato = 'Lato';
   static const lora = 'Lora';

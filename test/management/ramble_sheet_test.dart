@@ -32,9 +32,9 @@ void main() {
       expect(find.text('Claire Martin'), findsWidgets);
       expect(find.text('claire@example.com'), findsOneWidget);
       expect(find.text('Confirmée'), findsOneWidget);
-      expect(find.text('Payé 24 €'), findsOneWidget);
+      expect(find.text('Payé 24\u00a0€'), findsOneWidget);
       expect(find.text('Léo Martin'), findsOneWidget);
-      expect(find.text('Enfant · 6 €'), findsOneWidget);
+      expect(find.text('Enfant · 6\u00a0€'), findsOneWidget);
       expect(find.text('Tarifs'), findsNothing, reason: 'the Balade tab is not open');
     });
   });

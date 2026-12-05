@@ -9,7 +9,7 @@ import '../public/public_app.dart' show expectNoOverflow;
 import 'gift_voucher_api.dart';
 import 'voucher_payment_api.dart';
 
-/// The reservation 1 of Claire, of 24 €, paid entirely by the gift voucher ****-****-****-PQRS.
+/// The reservation 1 of Claire, of 24\u00a0€, paid entirely by the gift voucher ****-****-****-PQRS.
 Map<String, Object?> _paidByVoucher() => {
   ...reservation(
     1,
@@ -78,13 +78,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Recréditer le bon ?'), findsOneWidget);
-      expect(find.textContaining('24 € au plus'), findsOneWidget);
+      expect(find.textContaining('24\u00a0€ au plus'), findsOneWidget);
       expect(find.textContaining('n\'est pas prolongée'), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('recredit-amount')), '30');
       await tester.tap(find.widgetWithText(FilledButton, 'Recréditer'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('au plus 24 €'), findsOneWidget, reason: 'more than the use is refused before sending');
+      expect(find.textContaining('au plus 24\u00a0€'), findsOneWidget, reason: 'more than the use is refused before sending');
       expect(api.recredits, isEmpty);
 
       await tester.enterText(find.byKey(const Key('recredit-amount')), '12');
@@ -92,11 +92,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.recredits, [(voucherUse('ABCDEFGHJKMNPQRS', 0)['id'], 1200)]);
-      expect(find.text('12 € recrédités sur le bon'), findsOneWidget);
+      expect(find.text('12\u00a0€ recrédités sur le bon'), findsOneWidget);
       expectNoOverflow(tester);
 
       await _openClaire(tester);
-      expect(find.text('Payé 12 € : 24 € moins 12 € recrédité'), findsOneWidget, reason: 'the reservation reloaded');
+      expect(find.text('Payé 12\u00a0€ : 24\u00a0€ moins 12\u00a0€ recrédité'), findsOneWidget, reason: 'the reservation reloaded');
       expect(find.text('Reste à payer'), findsOneWidget);
     });
   });
