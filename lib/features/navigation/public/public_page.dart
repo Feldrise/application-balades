@@ -1,6 +1,7 @@
 import 'package:balade/features/navigation/public/public_footer.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// A page of the public site: its content scrolls under the top bar of the shell and ends with the [PublicFooter],
 /// at the bottom of the screen when the content is short.
@@ -56,6 +57,25 @@ class PublicPage extends StatelessWidget {
         ),
       ),
     );
-    return Title(title: documentTitle(title), color: Charte.shadowGreen, child: page);
+    return PageTitle(title: documentTitle(title), child: page);
+  }
+}
+
+/// Names the browser tab [title] while the route of this page is the current one, like [Title] but leaving the tab to
+/// the page above when another route covers it. Depending on whether the route is current also rebuilds it when it
+/// becomes current again, e.g. back from a balade to the programme, so its title comes back to the tab. The widget
+/// stays the same in both cases, so the page below keeps its state.
+class PageTitle extends StatelessWidget {
+  const PageTitle({super.key, required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      SystemChrome.setApplicationSwitcherDescription(ApplicationSwitcherDescription(label: title, primaryColor: Charte.shadowGreen.toARGB32()));
+    }
+    return child;
   }
 }

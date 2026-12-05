@@ -3,12 +3,13 @@ import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../management/management_app.dart';
 import 'public_app.dart';
 
-/// The title the browser shows in its tab for the page on screen: the last [Title] built.
-String _documentTitle(WidgetTester tester) => tester.widgetList<Title>(find.byType(Title)).last.title;
+/// The title the browser shows in its tab for the page on screen: the last [PageTitle] built.
+String _documentTitle(WidgetTester tester) => tester.widgetList<PageTitle>(find.byType(PageTitle)).last.title;
 
 /// Whether the [FocusRing] around [finder] draws its ring.
 bool _ringShows(WidgetTester tester, Finder finder) {
@@ -29,6 +30,31 @@ void main() {
 
       await pumpPublicApp(tester, api: api, location: '/nulle-part', size: desktop);
       expect(_documentTitle(tester), 'Page introuvable · Balade EcoLogique');
+    });
+  });
+
+  testWidgets('back from a balade, the tab names the programme again', (tester) async {
+    final tabs = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemChrome.setApplicationSwitcherDescription') tabs.add((call.arguments as Map)['label'] as String);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final api = FakeApi(rambles: [balade(1, inDays: 10)]);
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/balades', size: desktop);
+      final programme = tabs.last;
+      expect(programme, endsWith(' · Balade EcoLogique'));
+
+      await tester.tap(find.text('Sortie champignons').first);
+      await tester.pumpAndSettle();
+      expect(currentLocation(tester), '/balades/1');
+      expect(tabs.last, 'Sortie champignons · Balade EcoLogique');
+
+      GoRouter.of(tester.element(find.byType(Navigator).first)).pop();
+      await tester.pumpAndSettle();
+      expect(currentLocation(tester), '/balades');
+      expect(tabs.last, programme);
     });
   });
 
