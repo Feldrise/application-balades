@@ -133,6 +133,16 @@ void main() {
         });
       });
 
+      testWidgets('within 3 days of the balade, says the reservation is confirmed right away', (tester) async {
+        await _onPage(tester, size, '/balades/11', () => [_champignons(11, inDays: 2, paymentEnabled: true)], (api) async {
+          expect(
+            find.text('La balade a lieu dans moins de 3\u00a0jours\u00a0: la réservation est confirmée tout de suite. Le paiement est ouvert, par carte ou bon cadeau, même après la balade.'),
+            findsOneWidget,
+          );
+          expect(find.textContaining('3 jours avant'), findsNothing);
+        });
+      });
+
       testWidgets('then tells about the balade, the practical information and the guide', (tester) async {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
           for (final text in [

@@ -1,4 +1,6 @@
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
+import 'package:balade/features/reservations/widgets/reservation_actions.dart';
+import 'package:clock/clock.dart';
 
 /// Formats an amount in cents, "Gratuit" when it is zero. A no-break space keeps « € » with its amount.
 String formatCents(int cents) {
@@ -73,8 +75,13 @@ String paymentTiming({required bool pays, bool confirmed = false}) {
       : 'Le paiement s\'ouvre à la confirmation et reste possible même après la balade.';
 }
 
-/// What happens after booking, before the reservation is made: the confirmation 3 days before, then the payment.
-String bookingTiming({required bool pays}) => 'Vous confirmez qui vient 3 jours avant la balade. ${paymentTiming(pays: pays)}';
+/// What happens after booking, before the reservation is made: the confirmation 3 days before, then the payment. Within
+/// those 3 days of the balade on [rambleDate], the reservation is confirmed right away, as the booking steps tell.
+String bookingTiming({required bool pays, DateTime? rambleDate}) {
+  final immediate = rambleDate != null && !clock.now().isBefore(rambleDate.subtract(kConfirmationPeriod));
+  if (immediate) return 'La balade a lieu dans moins de 3\u00a0jours\u00a0: la réservation est confirmée tout de suite. ${paymentTiming(pays: pays, confirmed: true)}';
+  return 'Vous confirmez qui vient 3 jours avant la balade. ${paymentTiming(pays: pays)}';
+}
 
 /// Under the estimated total of a reservation being made.
-String nothingToPayToday({required bool pays}) => 'Rien à payer aujourd\'hui. ${bookingTiming(pays: pays)}';
+String nothingToPayToday({required bool pays, DateTime? rambleDate}) => 'Rien à payer aujourd\'hui. ${bookingTiming(pays: pays, rambleDate: rambleDate)}';

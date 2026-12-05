@@ -393,7 +393,7 @@ List<Widget> _tariffLines(ReservationDraft draft) {
   ];
 }
 
-String _nothingToPayToday(Ramble ramble) => nothingToPayToday(pays: ramble.paymentEnabled);
+String _nothingToPayToday(Ramble ramble) => nothingToPayToday(pays: ramble.paymentEnabled, rambleDate: ramble.date);
 
 /// The bar fixed at the bottom of a phone: the amount, what it means, and the call.
 class _BottomBar extends StatelessWidget {
