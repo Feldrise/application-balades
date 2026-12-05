@@ -1,5 +1,4 @@
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
-import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
