@@ -6,6 +6,7 @@ import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/ramble_page_providers.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/booking_panel.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/ramble_story.dart';
+import 'package:balade/features/ramble/rambles_service.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -40,9 +41,15 @@ class PublicRambleDetailsPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Cette balade est introuvable', style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 8),
-                const Text('Elle a peut-être été retirée du programme.'),
+                if (error is RambleNotFound) ...[
+                  Text('Cette balade est introuvable', style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 8),
+                  const Text('Elle a peut-être été retirée du programme.'),
+                ] else ...[
+                  Text('La balade n\'a pas pu être chargée', style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: 8),
+                  Text(rambleLoadErrorMessage(error)),
+                ],
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 12,
