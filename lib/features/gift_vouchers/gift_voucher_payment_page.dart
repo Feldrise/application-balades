@@ -1,5 +1,6 @@
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase.dart';
 import 'package:balade/features/gift_vouchers/widgets/purchase_kit.dart';
+import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/payments/card_payments.dart';
@@ -72,8 +73,9 @@ class _GiftVoucherPaymentPageState extends ConsumerState<GiftVoucherPaymentPage>
   }
 }
 
-/// « Merci, votre bon est en route ! » `/bon-cadeau/merci`, once the voucher is paid; the route leads to the form
-/// when no voucher was paid.
+/// « Merci, votre bon est en route » `/bon-cadeau/merci`, once the voucher is paid, aligned on the left: where it is
+/// sent and what it holds, then where to go next, the creator beside it. The route leads to the form when no voucher
+/// was paid.
 class GiftVoucherThanksPage extends ConsumerWidget {
   const GiftVoucherThanksPage({super.key});
 
@@ -82,37 +84,44 @@ class GiftVoucherThanksPage extends ConsumerWidget {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
     final sentTo = ref.watch(giftVoucherPurchaseProvider.select((purchase) => purchase.sentTo)) ?? '';
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text('Merci, votre bon est en route', style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 28)),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Il arrive par email à $sentTo dans quelques minutes, avec son code et un PDF à imprimer. '
+          'Pensez à regarder vos courriers indésirables.',
+          style: text.bodyLarge?.copyWith(color: Charte.muted),
+        ),
+        const SizedBox(height: 28),
+        Wrap(
+          spacing: 24,
+          runSpacing: 14,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton(onPressed: () => context.go('/balades'), child: const Text('Voir les balades')),
+            UnderlinedLink(label: 'Offrir un autre bon', onTap: () => context.go('/bon-cadeau')),
+          ],
+        ),
+      ],
+    );
     return NarrowPurchasePage(
-      title: 'Merci, votre bon est en route !',
-      child: Column(
-        children: [
-          ExcludeSemantics(child: Image.asset('assets/illustrations/creatrice.webp', height: 200)),
-          const SizedBox(height: 20),
-          Text(
-            'Merci, votre bon est en route !',
-            textAlign: TextAlign.center,
-            style: text.displaySmall?.copyWith(fontSize: wide ? 34 : 26),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Il arrive par email à $sentTo dans quelques minutes, avec son code et un PDF à imprimer. '
-            'Pensez à regarder vos courriers indésirables.',
-            textAlign: TextAlign.center,
-            style: text.bodyLarge?.copyWith(color: Charte.muted),
-          ),
-          const SizedBox(height: 28),
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FilledButton(onPressed: () => context.go('/balades'), child: const Text('Voir les balades')),
-              OutlinedButton(onPressed: () => context.go('/bon-cadeau'), child: const Text('Offrir un autre bon')),
-            ],
-          ),
-        ],
-      ),
+      title: 'Merci, votre bon est en route',
+      child: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(child: words),
+                const SizedBox(width: 24),
+                ExcludeSemantics(child: Image.asset('assets/illustrations/creatrice.webp', height: 180)),
+              ],
+            )
+          : words,
     );
   }
 }

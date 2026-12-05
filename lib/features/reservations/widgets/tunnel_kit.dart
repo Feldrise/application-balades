@@ -1,4 +1,5 @@
 import 'package:balade/core/widgets/focus_ring.dart';
+import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
@@ -191,6 +192,120 @@ class TicketBox extends StatelessWidget {
         decoration: BoxDecoration(color: Charte.cream, borderRadius: BorderRadius.circular(20)),
         child: child,
       ),
+    );
+  }
+}
+
+/// A reservation as a ticket, the signature of its confirmation: cream, edged with ochre dashes, the date in large on
+/// the [main] part, then behind a dashed perforation with two notches a [stub] (the number, the total). On a phone the
+/// stub goes under the ticket.
+class ReservationTicket extends StatelessWidget {
+  const ReservationTicket({super.key, required this.main, required this.stub});
+
+  final Widget main;
+  final Widget stub;
+
+  static const _radius = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = PublicLayout.isWide(context);
+    final content = wide
+        ? IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(28, 26, 24, 26), child: main),
+                ),
+                const _TicketPerforation(vertical: true),
+                SizedBox(
+                  width: 240,
+                  child: Padding(padding: const EdgeInsets.fromLTRB(22, 26, 24, 26), child: stub),
+                ),
+              ],
+            ),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(padding: const EdgeInsets.fromLTRB(18, 20, 18, 18), child: main),
+              const _TicketPerforation(vertical: false),
+              Padding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 20), child: stub),
+            ],
+          );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_radius),
+      child: CustomPaint(
+        foregroundPainter: const _DashedBorder(color: Charte.ochre, radius: _radius),
+        child: ColoredBox(color: Charte.cream, child: content),
+      ),
+    );
+  }
+}
+
+/// The perforation of a [ReservationTicket]: ochre dashes, and a notch at each end cut out of the ticket.
+class _TicketPerforation extends StatelessWidget {
+  const _TicketPerforation({required this.vertical});
+
+  final bool vertical;
+
+  static const _notch = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final notch = Container(
+      width: _notch,
+      height: _notch,
+      decoration: BoxDecoration(
+        color: Charte.background,
+        shape: BoxShape.circle,
+        border: Border.all(color: Charte.ochre, width: 2),
+      ),
+    );
+    const half = -_notch / 2;
+    return SizedBox(
+      width: vertical ? _notch : null,
+      height: vertical ? null : _notch,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: vertical ? const EdgeInsets.symmetric(vertical: 16) : const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(child: vertical ? const VerticalDashedLine(color: Charte.ochre) : const DashedLine(color: Charte.ochre)),
+            ),
+          ),
+          if (vertical) ...[
+            Positioned(top: half, left: 0, child: notch),
+            Positioned(bottom: half, left: 0, child: notch),
+          ] else ...[
+            Positioned(left: half, top: 0, child: notch),
+            Positioned(right: half, top: 0, child: notch),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A line of the stub of a [ReservationTicket]: a small label in dark ochre, then its value, larger when [strong].
+class StubLine extends StatelessWidget {
+  const StubLine({super.key, required this.label, required this.value, this.strong = false});
+
+  final String label;
+  final String value;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: text.labelLarge?.copyWith(fontSize: 14, color: Charte.ochreText)),
+        Text(value, style: text.headlineSmall?.copyWith(fontSize: strong ? 32 : 20)),
+      ],
     );
   }
 }
@@ -433,12 +548,15 @@ class StepsTimeline extends StatelessWidget {
 
 /// The cover of a balade, with its date in a pill, greyed for a past or cancelled reservation.
 class RambleThumb extends StatelessWidget {
-  const RambleThumb({super.key, required this.ramble, this.width = 112, this.height = 84, this.grey = false});
+  const RambleThumb({super.key, required this.ramble, this.width = 112, this.height = 84, this.grey = false, this.stamp = true});
 
   final Ramble? ramble;
   final double width;
   final double height;
   final bool grey;
+
+  /// Whether the date shows in a pill on the cover; not when the date is already written beside it.
+  final bool stamp;
 
   @override
   Widget build(BuildContext context) {
@@ -465,7 +583,7 @@ class RambleThumb extends StatelessWidget {
       child: Stack(
         children: [
           cover,
-          if (date != null) Positioned(left: 6, top: 6, child: DateStamp(date: date)),
+          if (stamp && date != null) Positioned(left: 6, top: 6, child: DateStamp(date: date)),
         ],
       ),
     );
