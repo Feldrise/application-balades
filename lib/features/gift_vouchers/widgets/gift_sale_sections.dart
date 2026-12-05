@@ -113,7 +113,7 @@ class GiftPerks extends StatelessWidget {
   const GiftPerks({super.key});
 
   static const _perks = [
-    (Icons.euro, 'Le montant de votre choix', 'De 10 € à 300 €.'),
+    (Icons.euro, 'Le montant de votre choix', 'De 10\u00a0€ à 300\u00a0€.'),
     (Icons.event_available, 'Valable 12 mois', 'Sur toutes les balades avec paiement en ligne, quel que soit le guide.'),
     (Icons.picture_as_pdf_outlined, 'Reçu tout de suite', 'Par email, avec le code et un PDF à imprimer.'),
   ];
