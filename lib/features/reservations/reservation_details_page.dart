@@ -88,6 +88,34 @@ class _Detail extends ConsumerWidget {
           )
         : const SizedBox.shrink();
 
+    final status = <Widget>[
+      _WhereItStands(progress: progress),
+      if (refundToAskTheGuide(reservation)) ...[const SizedBox(height: 16), _RefundNotice(reservation: reservation, ramble: ramble)],
+    ];
+    final details = <Widget>[
+      const SizedBox(height: 36),
+      BlockTitle(
+        'Qui vient',
+        trailing: active && canAddParticipants(reservation)
+            ? ActionLink('+ Ajouter des participants', onTap: () => context.go('/balades/${reservation.rambleId}/reserver'))
+            : null,
+      ),
+      for (final (i, participant) in reservation.participants.indexed) ...[
+        if (i > 0) const Divider(height: 1, color: Charte.line),
+        _ParticipantRow(reservation: reservation, participant: participant),
+      ],
+      if (reservation.estimatedAmount > 0 || reservation.hasMissingPrices || reservation.amountPaid > 0) ...[
+        const SizedBox(height: 32),
+        _Payment(reservation: reservation),
+      ],
+    ];
+    final cancel = <Widget>[
+      if (!progress.isCancelled) ...[
+        const SizedBox(height: 36),
+        ActionLink('Annuler la réservation', color: Charte.darkRed, onTap: () => cancelReservation(context, ref, reservation)),
+      ],
+    ];
+
     return TunnelPage(
       children: [
         BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
@@ -103,37 +131,22 @@ class _Detail extends ConsumerWidget {
         ),
         if (ramble != null && ramble.guides.isNotEmpty) ...[const SizedBox(height: 10), GuidesLine(guides: ramble.guides, fullNames: true)],
         SizedBox(height: wide ? 32 : 22),
-        TwoColumns(
-          main: [
-            _WhereItStands(progress: progress),
-            if (refundToAskTheGuide(reservation)) ...[const SizedBox(height: 16), _RefundNotice(reservation: reservation, ramble: ramble)],
-            const SizedBox(height: 36),
-            BlockTitle(
-              'Qui vient',
-              trailing: active && canAddParticipants(reservation)
-                  ? ActionLink('+ Ajouter des participants', onTap: () => context.go('/balades/${reservation.rambleId}/reserver'))
-                  : null,
+        if (wide)
+          TwoColumns(
+            main: [...status, ...details, ...cancel],
+            aside: Column(
+              children: [
+                if (cover != null) ...[cover, const SizedBox(height: 16)],
+                aside,
+              ],
             ),
-            for (final (i, participant) in reservation.participants.indexed) ...[
-              if (i > 0) const Divider(height: 1, color: Charte.line),
-              _ParticipantRow(reservation: reservation, participant: participant),
-            ],
-            if (reservation.estimatedAmount > 0 || reservation.hasMissingPrices || reservation.amountPaid > 0) ...[
-              const SizedBox(height: 32),
-              _Payment(reservation: reservation),
-            ],
-            if (!progress.isCancelled) ...[
-              const SizedBox(height: 36),
-              ActionLink('Annuler la réservation', color: Charte.darkRed, onTap: () => cancelReservation(context, ref, reservation)),
-            ],
-          ],
-          aside: Column(
-            children: [
-              if (wide && cover != null) ...[cover, const SizedBox(height: 16)],
-              aside,
-            ],
+          )
+        else
+          // On a phone, the meeting comes right after the status, and cancelling at the very bottom.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [...status, const SizedBox(height: 28), aside, ...details, ...cancel],
           ),
-        ),
       ],
     );
   }

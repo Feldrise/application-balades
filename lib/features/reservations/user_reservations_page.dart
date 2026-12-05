@@ -177,11 +177,11 @@ class _ReservationRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (wide)
-              const Padding(
-                padding: EdgeInsets.only(top: 30, left: 8),
-                child: Icon(Icons.chevron_right, color: Charte.muted),
-              ),
+            // The row opens the reservation: the chevron tells so, on a phone too.
+            Padding(
+              padding: EdgeInsets.only(top: wide ? 30 : 24, left: wide ? 8 : 4),
+              child: const Icon(Icons.chevron_right, color: Charte.muted),
+            ),
           ],
         ),
       ),
