@@ -31,6 +31,12 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
   DateTime? _month;
   DateTime? _day;
 
+  /// On a phone, the calendar folds behind a line so that the balades come first.
+  bool _calendarOpen = false;
+
+  /// The heading of the list, brought into view when the link under the list goes to the next month.
+  final _listTop = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +48,11 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
     _search.dispose();
     super.dispose();
   }
+
+  void _changeMonth(DateTime month) => setState(() {
+    _month = month;
+    _day = null;
+  });
 
   /// Whether [ramble] matches the words searched and the guide chosen.
   bool _matches(Ramble ramble) {
@@ -80,10 +91,7 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
       rambles: inScope,
       selectedDay: _day,
       onDaySelected: (day) => setState(() => _day = day),
-      onMonthChanged: (month) => setState(() {
-        _month = month;
-        _day = null;
-      }),
+      onMonthChanged: _changeMonth,
     );
     CatalogueFilterChips chips({bool scrolls = false, EdgeInsets padding = EdgeInsets.zero}) => CatalogueFilterChips(
       zone: _zone,
@@ -94,7 +102,13 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
       scrolls: scrolls,
       padding: padding,
     );
+    final next = DateTime(month.year, month.month + 1);
+    final nextCount = _cardCount([
+      for (final ramble in inScope)
+        if (ramble.localDate!.year == next.year && ramble.localDate!.month == next.month) ramble,
+    ]);
     final list = _RamblesList(
+      headingKey: _listTop,
       upcoming: upcoming,
       rambles: rambles,
       shown: [
@@ -105,6 +119,14 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
       heading: _day != null ? dayLong(_day!) : 'Tout ${DateFormat('MMMM', 'fr').format(month)}',
       onWholeMonth: _day == null ? null : () => setState(() => _day = null),
       onRetry: () => ref.invalidate(upcomingRamblesProvider(_zone)),
+      nextMonth: nextCount == 0 ? null : (month: next, count: nextCount),
+      onNextMonth: () {
+        _changeMonth(next);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final top = _listTop.currentContext;
+          if (top != null && top.mounted) Scrollable.ensureVisible(top, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+        });
+      },
     );
 
     return PublicPage(
@@ -131,13 +153,84 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
           )
         else ...[
           PublicGrid(child: search),
-          const SizedBox(height: 16),
-          PublicGrid(child: calendar),
+          const SizedBox(height: 12),
+          PublicGrid(
+            child: _FoldedCalendar(
+              label: 'Choisir une date · ${capitalized(DateFormat('MMMM yyyy', 'fr').format(month))}',
+              open: _calendarOpen,
+              onToggle: () => setState(() => _calendarOpen = !_calendarOpen),
+              calendar: calendar,
+            ),
+          ),
           const SizedBox(height: 14),
           chips(scrolls: true, padding: EdgeInsets.symmetric(horizontal: PublicLayout.margin(context))),
           const SizedBox(height: 28),
           PublicGrid(child: list),
         ],
+      ],
+    );
+  }
+}
+
+/// The number of cards [rambles] make: one per title.
+int _cardCount(Iterable<Ramble> rambles) => rambles.map((ramble) => ramble.title).toSet().length;
+
+/// On a phone, the calendar folded behind one line, « Choisir une date · Décembre 2026 », that opens it.
+class _FoldedCalendar extends StatelessWidget {
+  const _FoldedCalendar({required this.label, required this.open, required this.onToggle, required this.calendar});
+
+  final String label;
+  final bool open;
+  final VoidCallback onToggle;
+  final Widget calendar;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          expanded: open,
+          child: Material(
+            color: Charte.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: Charte.line),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onToggle,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_month_outlined, size: 20, color: Charte.shadowGreen),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(label, style: text.labelLarge?.copyWith(color: Charte.ink)),
+                      ),
+                      AnimatedRotation(
+                        turns: open ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: const Icon(Icons.expand_more, color: Charte.shadowGreen),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: open ? Padding(padding: const EdgeInsets.only(top: 10), child: calendar) : const SizedBox(width: double.infinity),
+        ),
       ],
     );
   }
@@ -196,14 +289,18 @@ class _Intro extends StatelessWidget {
 /// The balades of the month or of the day chosen: a card per title, its other dates in « Aussi le ».
 class _RamblesList extends StatelessWidget {
   const _RamblesList({
+    required this.headingKey,
     required this.upcoming,
     required this.rambles,
     required this.shown,
     required this.heading,
     required this.onWholeMonth,
     required this.onRetry,
+    required this.nextMonth,
+    required this.onNextMonth,
   });
 
+  final Key headingKey;
   final AsyncValue<List<Ramble>> upcoming;
 
   /// Every balade to come in the zone, where the other dates of a card are found.
@@ -215,6 +312,10 @@ class _RamblesList extends StatelessWidget {
   final VoidCallback? onWholeMonth;
   final VoidCallback onRetry;
 
+  /// The month after the one shown and its number of balades; null when it has none.
+  final ({DateTime month, int count})? nextMonth;
+  final VoidCallback onNextMonth;
+
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
@@ -223,6 +324,17 @@ class _RamblesList extends StatelessWidget {
     for (final ramble in shown) {
       if (!cards.any((card) => card.title == ramble.title)) cards.add(ramble);
     }
+
+    final next = nextMonth;
+    final nextLink = next == null || upcoming.isLoading
+        ? null
+        : TextButton.icon(
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
+            onPressed: onNextMonth,
+            icon: const Icon(Icons.arrow_forward, size: 18),
+            iconAlignment: IconAlignment.end,
+            label: Text('${capitalized(DateFormat('MMMM', 'fr').format(next.month))}\u00a0: ${next.count == 1 ? '1 balade' : '${next.count} balades'}'),
+          );
 
     final Widget body;
     if (upcoming.hasError && !upcoming.hasValue) {
@@ -240,7 +352,7 @@ class _RamblesList extends StatelessWidget {
         child: Center(child: CircularProgressIndicator()),
       );
     } else if (cards.isEmpty) {
-      body = const _NothingFound();
+      body = _NothingFound(nextMonthLink: nextLink);
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -256,6 +368,7 @@ class _RamblesList extends StatelessWidget {
                 ],
               ),
             ),
+          if (nextLink != null) Align(alignment: Alignment.centerLeft, child: nextLink),
         ],
       );
     }
@@ -264,6 +377,7 @@ class _RamblesList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          key: headingKey,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
@@ -282,7 +396,10 @@ class _RamblesList extends StatelessWidget {
 
 /// Nothing to show: a message, the gift voucher (« ils choisiront la date ») and the man with binoculars.
 class _NothingFound extends StatelessWidget {
-  const _NothingFound();
+  const _NothingFound({required this.nextMonthLink});
+
+  /// The link to the next month, when it has balades.
+  final Widget? nextMonthLink;
 
   @override
   Widget build(BuildContext context) {
@@ -303,6 +420,7 @@ class _NothingFound extends StatelessWidget {
                   style: text.bodyMedium?.copyWith(color: Charte.muted),
                 ),
                 const SizedBox(height: 8),
+                ?nextMonthLink,
                 TextButton.icon(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   onPressed: () => context.go('/bon-cadeau'),

@@ -33,6 +33,12 @@ Future<void> _onCatalogue(WidgetTester tester, Size size, FakeApi Function() mak
       });
     });
 
+/// On a phone, opens the calendar folded behind « Choisir une date »; on desktop, it is always open.
+Future<void> _openCalendar(WidgetTester tester) async {
+  final toggle = find.textContaining('Choisir une date');
+  if (toggle.evaluate().isNotEmpty) await _tap(tester, toggle);
+}
+
 /// Brings [finder] into view, then taps it.
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -48,10 +54,23 @@ Finder _day(String day) => find.bySemanticsLabel(RegExp('^$day'));
 Map<String, String> _lastListQuery(FakeApi api) => api.requests.lastWhere((r) => r.method == 'GET' && r.url.path.endsWith('/rambles')).url.queryParameters;
 
 void main() {
+  testWidgets('on a phone, the calendar is folded so that the first balade shows without scrolling', (tester) async {
+    await _onCatalogue(tester, phone, () => FakeApi(rambles: [_champignons(1, inDays: 20)]), (api) async {
+      expect(find.text('Choisir une date · Décembre 2026'), findsOneWidget);
+      expect(find.byTooltip('Mois suivant'), findsNothing, reason: 'the calendar is folded');
+      expect(tester.getTopLeft(find.text('Sortie champignons')).dy, lessThan(phone.height));
+
+      await _tap(tester, find.text('Choisir une date · Décembre 2026'));
+      expect(find.text('Décembre 2026'), findsOneWidget);
+      expect(find.byTooltip('Mois suivant'), findsOneWidget);
+    });
+  });
+
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     group('the catalogue $name', () {
       testWidgets('opens on the month of the next balade, under the title of the programme', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 40)]), (api) async {
+          await _openCalendar(tester);
           expect(find.text('Le programme des balades'), findsOneWidget);
           expect(find.text('RENNES ET BROCÉLIANDE · TOUTE L\'ANNÉE'), findsOneWidget);
           expect(find.text('Décembre 2026'), findsOneWidget);
@@ -63,6 +82,7 @@ void main() {
 
       testWidgets('the arrows go to the next month and back', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 40)]), (api) async {
+          await _openCalendar(tester);
           await _tap(tester, find.byTooltip('Mois suivant'));
           expect(find.text('Janvier 2027'), findsOneWidget);
           expect(find.text('Balade des Gayeulles'), findsOneWidget);
@@ -76,6 +96,7 @@ void main() {
 
       testWidgets('touching a day shows its balades only, and « Tout le mois » the whole month again', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 23)]), (api) async {
+          await _openCalendar(tester);
           await _tap(tester, _day('samedi 19 décembre'));
           expect(find.text('Samedi 19 décembre'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
@@ -89,6 +110,7 @@ void main() {
 
       testWidgets('a day with a full balade says so, and past days cannot be touched', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20, placesLeft: 0), _champignons(3, inDays: -1)]), (api) async {
+          await _openCalendar(tester);
           await _tap(tester, find.byTooltip('Mois précédent'));
           expect(find.text('Novembre 2026'), findsOneWidget);
           expect(_day('samedi 28 novembre'), findsNothing, reason: 'a past day is greyed, without its balades');
@@ -111,6 +133,7 @@ void main() {
             ],
           ),
           (api) async {
+            await _openCalendar(tester);
             final day = _day('samedi 19 décembre, 4 balades, 1 complète');
             expect(day, findsOneWidget);
             Finder dots(Color color) => find.descendant(
@@ -163,7 +186,7 @@ void main() {
       testWidgets('a card shows the time, duration, zone, guide and starting price, and opens the balade page', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(7, inDays: 20)]), (api) async {
           final card = find.ancestor(of: find.text('Sortie champignons'), matching: find.byType(InkWell)).first;
-          for (final text in ['10h · 2h · Brocéliande', 'SAM 19 DÉC', 'Avec Vera', 'DÈS', '6 €']) {
+          for (final text in ['10h · 2h · Brocéliande', 'SAM 19 DÉC', 'Avec Vera', 'DÈS', '6\u00a0€']) {
             expect(
               find.descendant(of: card, matching: find.text(text)),
               findsOneWidget,
@@ -251,6 +274,7 @@ void main() {
             ],
           ),
           (api) async {
+            await _openCalendar(tester);
             await _tap(tester, find.byTooltip('Mois précédent'));
             expect(find.text('Balade passée'), findsNothing);
             await _tap(tester, find.byTooltip('Mois suivant'));
@@ -258,6 +282,26 @@ void main() {
             expect(find.text('Balade annulée'), findsNothing);
           },
         );
+      });
+
+      testWidgets('the list ends on a link to the next month with its balades, which shows them', (tester) async {
+        await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 40)]), (api) async {
+          expect(find.text('Tout décembre'), findsOneWidget);
+          await _tap(tester, find.text('Janvier\u00a0: 1 balade'));
+          expect(find.text('Tout janvier'), findsOneWidget);
+          expect(find.text('Balade des Gayeulles'), findsOneWidget);
+          expect(find.textContaining('Février'), findsNothing, reason: 'the next month without balades has no link');
+        });
+      });
+
+      testWidgets('the month before the current one cannot be shown', (tester) async {
+        await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20)]), (api) async {
+          await _openCalendar(tester);
+          await _tap(tester, find.byTooltip('Mois précédent'));
+          expect(find.text('Novembre 2026'), findsOneWidget);
+          final previous = tester.widget<IconButton>(find.ancestor(of: find.byIcon(Icons.chevron_left), matching: find.byType(IconButton)));
+          expect(previous.onPressed, isNull);
+        });
       });
 
       testWidgets('with nothing to show, it offers a gift voucher instead', (tester) async {
