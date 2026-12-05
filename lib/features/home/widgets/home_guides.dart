@@ -11,8 +11,9 @@ import 'package:go_router/go_router.dart';
 /// list open. Null without any.
 Ramble? nextRambleOf(int guideId, List<Ramble> upcoming) => upcoming.where((ramble) => ramble.guides.any((guide) => guide.id == guideId)).firstOrNull;
 
-/// The guides presented by the site, staggered (the photo on one side, then on the other), each with its specialities,
-/// its name, its presentation and « Sa prochaine balade », found by the identifier of the guide.
+/// The guides presented by the site, in three columns of portraits on desktop (a portrait beside the words on a
+/// phone), each with its specialities, its name, its presentation and its next balade in one sentence, found by the
+/// identifier of the guide; « Pas de date au programme pour l'instant » without any.
 class HomeGuides extends StatelessWidget {
   const HomeGuides({super.key, required this.upcoming});
 
@@ -22,80 +23,92 @@ class HomeGuides extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
+    final guides = [for (final MapEntry(key: id, value: guide) in presentedGuides.entries) _Guide(guide: guide, next: nextRambleOf(id, upcoming))];
     return PublicGrid(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading(overline: 'Vos guides', title: 'Trois guides, trois façons de raconter le vivant'),
-          SizedBox(height: wide ? 56 : 32),
-          for (final (i, MapEntry(key: id, value: guide)) in presentedGuides.entries.indexed)
-            Padding(
-              padding: EdgeInsets.only(bottom: wide ? 72 : 48),
-              child: _GuideRow(guide: guide, next: nextRambleOf(id, upcoming), flip: i.isOdd),
-            ),
+          const SectionHeading(title: 'Trois guides, trois façons de raconter le vivant'),
+          SizedBox(height: wide ? 40 : 24),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, guide) in guides.indexed) ...[if (i > 0) const SizedBox(width: 40), Expanded(child: guide)],
+              ],
+            )
+          else
+            for (final (i, guide) in guides.indexed) ...[if (i > 0) const SizedBox(height: 36), guide],
         ],
       ),
     );
   }
 }
 
-class _GuideRow extends StatelessWidget {
-  const _GuideRow({required this.guide, required this.next, required this.flip});
+class _Guide extends StatelessWidget {
+  const _Guide({required this.guide, required this.next});
 
   final PresentedGuide guide;
   final Ramble? next;
-  final bool flip;
 
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
     final photo = ClipRRect(
-      borderRadius: BorderRadius.circular(wide ? 24 : 20),
+      borderRadius: BorderRadius.circular(wide ? 14 : 10),
       child: Image.asset(guide.photo, fit: BoxFit.cover, semanticLabel: 'Portrait de ${guide.name}'),
     );
-    final words = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Overline(guide.topics.join(' · ')),
-        const SizedBox(height: 10),
-        Text(guide.name, style: text.headlineLarge?.copyWith(fontSize: wide ? 32 : 24)),
-        const SizedBox(height: 12),
-        Text(
-          guide.pitch,
-          style: text.bodyLarge?.copyWith(fontSize: wide ? 17 : 15.5, color: Charte.muted),
-        ),
-        if (next != null) ...[const SizedBox(height: 22), _NextRamble(guide: guide, ramble: next!)],
-      ],
-    );
+    final name = Text(guide.name, style: text.headlineMedium?.copyWith(fontSize: wide ? 26 : 22));
+    final topics = Text(topicsLine(guide.topics), style: text.labelLarge?.copyWith(fontSize: 15, color: Charte.shadowGreen));
+    final rest = [
+      SizedBox(height: wide ? 10 : 8),
+      Text(guide.pitch, style: text.bodyLarge?.copyWith(color: Charte.muted)),
+      const SizedBox(height: 14),
+      next == null
+          ? Text(
+              'Pas de date au programme pour l\'instant.',
+              style: text.bodyMedium?.copyWith(color: Charte.muted, fontStyle: FontStyle.italic),
+            )
+          : _NextRamble(guide: guide, ramble: next!),
+    ];
 
     if (!wide) {
       return Column(
-        crossAxisAlignment: flip ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FractionallySizedBox(
-            widthFactor: 0.78,
-            child: AspectRatio(aspectRatio: 4 / 5, child: photo),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 110,
+                child: AspectRatio(aspectRatio: 4 / 5, child: photo),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, const SizedBox(height: 4), topics]),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-          words,
+          ...rest,
         ],
       );
     }
-    final picture = SizedBox(width: 380, height: 460, child: photo);
-    return Padding(
-      padding: EdgeInsets.only(right: flip ? 60 : 0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: flip
-            ? [const SizedBox(width: 90), Expanded(child: words), const SizedBox(width: 72), picture]
-            : [picture, const SizedBox(width: 72), Expanded(child: words), const SizedBox(width: 90)],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(aspectRatio: 4 / 5, child: photo),
+        const SizedBox(height: 18),
+        name,
+        const SizedBox(height: 2),
+        topics,
+        ...rest,
+      ],
     );
   }
 }
 
-/// « Sa prochaine balade · SAM 19 DÉC », its cover and title, opening its page.
+/// « Sa prochaine balade : Initiation à la cueillette, samedi 5 décembre. », the title a link to its page.
 class _NextRamble extends StatelessWidget {
   const _NextRamble({required this.guide, required this.ramble});
 
@@ -106,52 +119,33 @@ class _NextRamble extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final date = ramble.localDate;
+    final when = date == null ? '' : ', ${dayLong(date).toLowerCase()}';
+    final full = ramble.isFull ? ', complète' : '';
     return Semantics(
-      button: true,
-      label:
-          'Sa prochaine balade, avec ${guide.name} : ${ramble.title}, ${date == null ? '' : '${dayLong(date)} à ${ramble.hourText}'}'
-          '${ramble.isFull ? ', complète, liste d\'attente' : ''}',
+      link: true,
+      label: 'Sa prochaine balade, avec ${guide.name} : ${ramble.title}$when${ramble.isFull ? ', complète, liste d\'attente' : ''}',
       excludeSemantics: true,
       child: FocusRing(
-        borderRadius: BorderRadius.circular(14),
-        child: Material(
-          color: Charte.surface,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => context.go('/balades/${ramble.id}'),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Charte.line),
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(10)),
+        borderRadius: BorderRadius.circular(4),
+        child: InkWell(
+          onTap: () => context.go('/balades/${ramble.id}'),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'Sa prochaine balade : '),
+                TextSpan(
+                  text: ramble.title,
+                  style: text.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: Charte.shadowGreen,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Charte.shadowGreen,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ['Sa prochaine balade', if (date != null) dayShort(date), if (ramble.isFull) 'complète'].join(' · '),
-                          style: text.labelMedium?.copyWith(fontSize: 12.5, color: Charte.muted),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(ramble.title, style: text.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right, color: Charte.shadowGreen),
-                ],
-              ),
+                ),
+                TextSpan(text: '$when$full.'),
+              ],
             ),
+            style: text.bodyLarge,
           ),
         ),
       ),

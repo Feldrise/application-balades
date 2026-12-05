@@ -4,32 +4,24 @@ import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// The banner of the home page: the G4 photo, the title, « Voir les balades » and « Offrir une balade », the creator;
-/// then « Bon à savoir » in one line. On desktop, the text on the left and the photo bleeding off to the right; on a
-/// phone, the photo on top and the text in a white card overlapping it.
+/// The banner of the home page: the photo of the Gayeulles, the title in one voice, « Voir les balades » and « Offrir
+/// une balade », the creator; then « Bon à savoir » in one sentence between two hairlines. On desktop, the text on the
+/// left and the photo bleeding off to the right, captioned; on a phone, the photo on top and the text under it, with
+/// no floating panel.
 class HomeHero extends StatelessWidget {
   const HomeHero({super.key});
 
   static const _photo = 'assets/images/accueil-gayeulles.webp';
   static const _creator = 'assets/illustrations/creatrice.webp';
-  static const _pitch = 'Des guides passionnés vous montrent la nature qui vous entoure : champignons, oiseaux, plantes sauvages…';
+  static const _title = 'Sortez observer le vivant, tout près de chez vous';
+  static const _pitch =
+      'Des guides passionnés vous montrent la nature qui vous entoure : champignons, oiseaux, plantes sauvages… Partout, même juste à côté de chez vous.';
 
-  Widget _title(BuildContext context, double size) {
-    final style = Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: size);
-    return Text.rich(
-      TextSpan(
-        children: [
-          const TextSpan(text: 'Sortez observer '),
-          TextSpan(
-            text: 'le vivant',
-            style: style?.copyWith(fontFamily: Charte.lora, fontStyle: FontStyle.italic, fontWeight: FontWeight.w400, color: Charte.shadowGreen),
-          ),
-          const TextSpan(text: ', tout près de chez vous'),
-        ],
-      ),
-      style: style,
-    );
-  }
+  Widget _heading(BuildContext context, double size) => Semantics(
+    header: true,
+    headingLevel: 1,
+    child: Text(_title, style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: size)),
+  );
 
   Widget _actions(BuildContext context) => Wrap(
     spacing: 28,
@@ -37,7 +29,7 @@ class HomeHero extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       CallToActionButton(label: 'Voir les balades', onPressed: () => context.go('/balades')),
-      ArrowLink(label: 'Offrir une balade', onTap: () => context.go('/bon-cadeau')),
+      UnderlinedLink(label: 'Offrir une balade', onTap: () => context.go('/bon-cadeau')),
     ],
   );
 
@@ -45,49 +37,35 @@ class HomeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
-    final photo = Image.asset(_photo, fit: BoxFit.cover, semanticLabel: 'Un groupe en cercle, en balade aux Gayeulles');
+    final photo = Image.asset(_photo, fit: BoxFit.cover, semanticLabel: 'Un groupe en cercle autour de la guide, aux Gayeulles');
 
     if (!wide) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              SizedBox(height: 300, width: double.infinity, child: photo),
-              Container(
-                margin: const EdgeInsets.only(top: 250, right: 28),
-                padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
-                decoration: const BoxDecoration(
-                  color: Charte.surface,
-                  borderRadius: BorderRadius.only(topRight: Radius.circular(28), bottomRight: Radius.circular(28)),
-                  boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 24, offset: Offset(0, 8))],
+          SizedBox(height: 260, width: double.infinity, child: photo),
+          PublicGrid(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(right: -4, bottom: -6, child: ExcludeSemantics(child: Image.asset(_creator, height: 104))),
+                Padding(
+                  padding: const EdgeInsets.only(top: 28, bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _heading(context, 34),
+                      const SizedBox(height: 14),
+                      Text(_pitch, style: text.bodyLarge?.copyWith(color: Charte.muted)),
+                      const SizedBox(height: 24),
+                      Padding(padding: const EdgeInsets.only(right: 84), child: _actions(context)),
+                    ],
+                  ),
                 ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(right: -14, bottom: -24, child: ExcludeSemantics(child: Image.asset(_creator, height: 112))),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Overline('Balades nature guidées'),
-                        const SizedBox(height: 10),
-                        _title(context, 31),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 56),
-                          child: Text(_pitch, style: text.bodyLarge?.copyWith(color: Charte.muted, fontSize: 15.5)),
-                        ),
-                        const SizedBox(height: 22),
-                        Padding(padding: const EdgeInsets.only(right: 64), child: _actions(context)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const PublicGrid(child: _GoodToKnow()),
         ],
       );
@@ -96,7 +74,7 @@ class HomeHero extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final photoLeft = width * 0.52;
     final gridLeft = (width > PublicLayout.maxWidth ? (width - PublicLayout.maxWidth) / 2 : 0) + PublicLayout.margin(context);
-    final textWidth = photoLeft - gridLeft - 40;
+    final textWidth = photoLeft - gridLeft - 80;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,18 +99,16 @@ class HomeHero extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Container(
                     width: textWidth,
-                    padding: const EdgeInsets.only(top: 48, bottom: 72),
+                    padding: const EdgeInsets.only(top: 72, bottom: 88),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Overline('Balades nature guidées · Rennes et Brocéliande'),
-                        const SizedBox(height: 18),
-                        _title(context, width >= 1280 ? 56 : 46),
-                        const SizedBox(height: 20),
+                        _heading(context, width >= 1280 ? 58 : 48),
+                        const SizedBox(height: 22),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 470),
-                          child: Text('$_pitch Partout, même juste à côté de chez vous.', style: text.bodyLarge?.copyWith(color: Charte.muted, fontSize: 18)),
+                          child: Text(_pitch, style: text.bodyLarge?.copyWith(color: Charte.muted, fontSize: 18)),
                         ),
                         const SizedBox(height: 34),
                         _actions(context),
@@ -143,54 +119,64 @@ class HomeHero extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: photoLeft - 175,
-              bottom: -40,
+              left: photoLeft - 170,
+              bottom: -36,
               child: ExcludeSemantics(child: Image.asset(_creator, height: 205)),
             ),
           ],
         ),
-        const SizedBox(height: 64),
+        PublicGrid(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              'En cercle autour d\'une trouvaille, aux Gayeulles, à Rennes.',
+              textAlign: TextAlign.right,
+              style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+            ),
+          ),
+        ),
+        const SizedBox(height: 40),
         const PublicGrid(child: _GoodToKnow()),
       ],
     );
   }
 }
 
-/// « Bon à savoir » in one line of text, without tiles.
+/// « Bon à savoir » in one sentence, as the owner would say it, between two hairlines: no tiles, no bullets.
 class _GoodToKnow extends StatelessWidget {
   const _GoodToKnow();
 
-  /// Only the short units hold together with no-break spaces; the longer facts may wrap between their words.
-  static const _facts = [
-    'Dès\u00a06\u00a0ans',
-    '8\u00a0à\u00a010\u00a0personnes',
-    '1h30\u00a0à\u00a02h',
-    'Rennes et Brocéliande',
-    'Guides naturalistes diplômés',
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14.5, color: Charte.muted);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: 'Bon à savoir   ',
-            style: style?.copyWith(color: Charte.shadowGreen, fontWeight: FontWeight.w800),
+    final wide = PublicLayout.isWide(context);
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: wide ? 18 : 16, height: 1.6);
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(vertical: wide ? 22 : 16),
+          decoration: const BoxDecoration(
+            border: Border.symmetric(horizontal: BorderSide(color: Charte.line)),
           ),
-          for (final (i, fact) in _facts.indexed) ...[
-            if (i > 0)
-              TextSpan(
-                // No-break spaces before the bullet: a line never starts with it.
-                text: '\u00a0\u00a0• ',
-                style: style?.copyWith(color: Charte.iconGreen),
-              ),
-            TextSpan(text: fact),
-          ],
-        ],
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Bon à savoir. ',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: wide ? 18 : 16, fontWeight: FontWeight.w900, color: Charte.shadowGreen),
+                ),
+                const TextSpan(
+                  text:
+                      'On part en petits groupes de 8 à 10 personnes, dès 6 ans, pour 1h30 à 2h, à Rennes et en Brocéliande, toujours avec un guide naturaliste diplômé.',
+                ),
+              ],
+            ),
+            style: style,
+          ),
+        ),
       ),
-      style: style?.copyWith(height: 1.7),
     );
   }
 }
