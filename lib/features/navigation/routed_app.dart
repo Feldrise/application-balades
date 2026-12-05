@@ -1,5 +1,7 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
+import 'package:balade/features/navigation/public/public_page.dart';
 import 'package:balade/features/navigation/routes.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +46,9 @@ class _RoutedAppState extends ConsumerState<RoutedApp> {
   Widget build(BuildContext context) {
     ref.listen(authenticationProvider, (previous, next) => _authenticationChanges.value = next);
     return MaterialApp.router(
-      title: 'Balade',
+      title: PublicPage.siteName,
+      // Horizontal strips (dates, chips, cards) also drag with a mouse or a trackpad, e.g. a narrow browser window
+      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       theme: widget.theme,
       locale: widget.locale,
       debugShowCheckedModeBanner: false,

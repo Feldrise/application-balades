@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_payment_page.dart';
@@ -37,6 +38,7 @@ class GiftVoucherPurchasePage extends ConsumerStatefulWidget {
 class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePage> {
   final _formSection = GlobalKey();
   final _balanceSection = GlobalKey();
+  final _purchaseError = GlobalKey();
   final _formKey = GlobalKey<FormState>();
   late final GiftVoucherPurchase _start = ref.read(giftVoucherPurchaseProvider);
   late final _name = TextEditingController(text: _start.buyerName);
@@ -101,6 +103,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
       context.go(giftVoucherPaymentLocation);
     } else if (ref.read(giftVoucherPurchaseProvider).fieldErrors.isNotEmpty) {
       _formKey.currentState!.validate();
+    } else {
+      // The error shows above the button, maybe out of view on a phone
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(_purchaseError));
     }
   }
 
@@ -133,8 +138,11 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
                     padding: EdgeInsets.all(32),
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                  error: (e, _) =>
-                      PurchaseNotice(message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.'),
+                  error: (e, _) => _announced(
+                    PurchaseNotice(
+                      message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.',
+                    ),
+                  ),
                   data: (available) => available
                       ? _buildForm(context, upcoming.valueOrNull, payable, loaded: !upcoming.isLoading)
                       : const PurchaseNotice(message: 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.'),
@@ -151,6 +159,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     );
 
     return PublicPage(
+      title: 'Offrir un bon cadeau',
       children: [
         GiftHero(onCompose: () => _scrollTo(_formSection), onBalance: () => _scrollTo(_balanceSection)),
         spaced(const GiftPerks(), top: wide ? 72 : 40),
@@ -201,13 +210,13 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
               children: [
                 for (final suggestion in suggestedAmounts)
                   _AmountChip(
-                    amount: '${suggestion.amount} €',
+                    amount: '${suggestion.amount}\u00a0€',
                     who: suggestion.who,
                     width: width,
                     selected: purchase.suggested == suggestion.amount,
                     onTap: () => _purchase.choose(suggestion.amount),
                   ),
-                _AmountChip(amount: 'Autre', who: 'de 10 € à 300 €', width: width, selected: purchase.freeAmountChosen, onTap: () => _purchase.choose(null)),
+                _AmountChip(amount: 'Autre', who: 'de 10\u00a0€ à 300\u00a0€', width: width, selected: purchase.freeAmountChosen, onTap: () => _purchase.choose(null)),
               ],
             );
           },
@@ -217,10 +226,10 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           TextFormField(
             controller: _freeAmount,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Montant en euros', suffixText: '€', helperText: 'De 10 € à 300 €, en euros entiers'),
+            decoration: const InputDecoration(labelText: 'Montant en euros', suffixText: '€', helperText: 'De 10\u00a0€ à 300\u00a0€, en euros entiers'),
             validator: (value) {
               final euros = int.tryParse(value?.trim() ?? '');
-              if (euros == null || euros < giftVoucherMinimumAmount || euros > giftVoucherMaximumAmount) return 'Un nombre entier d\'euros, de 10 € à 300 €';
+              if (euros == null || euros < giftVoucherMinimumAmount || euros > giftVoucherMaximumAmount) return 'Un nombre entier d\'euros, de 10\u00a0€ à 300\u00a0€';
               return null;
             },
           ),
@@ -247,6 +256,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         TextFormField(
           controller: _beneficiary,
           textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
           maxLength: giftVoucherNameMaxLength,
           decoration: const InputDecoration(labelText: 'Pour qui ?', helperText: 'Prénom ou nom'),
           validator: (_) => _apiError('beneficiary_name'),
@@ -264,6 +274,8 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         TextFormField(
           controller: _name,
           textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.name],
           maxLength: giftVoucherNameMaxLength,
           decoration: const InputDecoration(labelText: 'Votre nom *', helperText: 'Écrit sur le bon : « de la part de … »'),
           validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez votre nom' : _apiError('buyer_name'),
@@ -272,16 +284,23 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         TextFormField(
           controller: _email,
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
           decoration: const InputDecoration(labelText: 'Votre email *', helperText: 'Le bon vous y est envoyé, à vous de le transmettre'),
           validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
         ),
         if (!wide) ...[const SizedBox(height: 28), preview],
-        if (purchase.purchaseError != null) ...[const SizedBox(height: 16), PurchaseNotice(message: purchase.purchaseError!)],
+        if (purchase.purchaseError != null) ...[
+          const SizedBox(height: 16),
+          KeyedSubtree(
+            key: _purchaseError,
+            child: _announced(PurchaseNotice(message: purchase.purchaseError!)),
+          ),
+        ],
         const SizedBox(height: 28),
         Align(
           alignment: Alignment.centerLeft,
           child: CallToActionButton(
-            label: amount == null ? 'Passer au paiement' : 'Passer au paiement · $amount €',
+            label: amount == null ? 'Passer au paiement' : 'Passer au paiement · $amount\u00a0€',
             icon: Icons.lock_outline,
             expand: !wide,
             onPressed: purchase.isSending ? null : _continueToPayment,
@@ -292,7 +311,10 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
       ],
     );
 
-    final form = Form(key: _formKey, child: fields);
+    final form = Form(
+      key: _formKey,
+      child: AutofillGroup(child: fields),
+    );
     if (!wide) return form;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,6 +331,9 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     );
   }
 }
+
+/// [notice], announced by screen readers as soon as it shows.
+Widget _announced(Widget notice) => Semantics(liveRegion: true, container: true, child: notice);
 
 /// A suggested amount on two lines, « 40 € » over « un duo », filled in shadow green once chosen.
 class _AmountChip extends StatelessWidget {
@@ -330,35 +355,38 @@ class _AmountChip extends StatelessWidget {
       label: '$amount · $who',
       excludeSemantics: true,
       onTap: onTap,
-      child: Material(
-        color: selected ? Charte.shadowGreen : Charte.surface,
+      child: FocusRing(
         borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
+        child: Material(
+          color: selected ? Charte.shadowGreen : Charte.surface,
           borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: width,
-            constraints: const BoxConstraints(minHeight: 68),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  amount,
-                  style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: foreground),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  who,
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall?.copyWith(fontSize: 13.5, color: selected ? Colors.white : Charte.muted),
-                ),
-              ],
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: width,
+              constraints: const BoxConstraints(minHeight: 68),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    amount,
+                    style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: foreground),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    who,
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(fontSize: 13.5, color: selected ? Colors.white : Charte.muted),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

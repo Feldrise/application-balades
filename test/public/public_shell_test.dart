@@ -27,7 +27,7 @@ void main() {
 
             expect(find.text('Cette page n\'existe pas'), findsOneWidget);
             expect(find.textContaining('À venir'), findsNothing);
-            await tester.tap(find.widgetWithText(FilledButton, 'Voir les balades'));
+            await tester.tap(find.widgetWithText(CallToActionButton, 'Voir les balades'));
             await tester.pumpAndSettle();
             expect(currentLocation(tester), '/balades');
             expectNoOverflow(tester);

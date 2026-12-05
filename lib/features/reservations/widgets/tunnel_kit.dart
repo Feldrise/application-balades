@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
@@ -10,17 +11,20 @@ import 'package:go_router/go_router.dart';
 /// columns of desktop, the panels and ticket-like boxes, the notices, the amounts and the dated steps.
 
 /// A page of the journey: on the grid, at most [maxWidth] wide, then the footer. [bottomBar] stays at the bottom.
+/// [title] names the page in the browser tab, see [PublicPage.title].
 class TunnelPage extends StatelessWidget {
-  const TunnelPage({super.key, required this.children, this.maxWidth = 1160, this.bottomBar});
+  const TunnelPage({super.key, required this.children, this.maxWidth = 1160, this.bottomBar, this.title});
 
   final List<Widget> children;
   final double maxWidth;
   final Widget? bottomBar;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
     return PublicPage(
+      title: title,
       bottomBar: bottomBar,
       children: [
         SizedBox(height: wide ? 40 : 20),
@@ -47,22 +51,30 @@ class BackLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A 48 px target: the space below shrinks by as much as the target grows
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.arrow_back, size: 18, color: Charte.shadowGreen),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14.5, color: Charte.shadowGreen)),
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        widthFactor: 1,
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(6),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(6),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.arrow_back, size: 18, color: Charte.shadowGreen),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14.5, color: Charte.shadowGreen)),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -87,9 +99,13 @@ class TunnelTitle extends StatelessWidget {
       children: [
         Overline(overline),
         const SizedBox(height: 8),
-        Text(
-          title,
-          style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 27, color: Charte.ink),
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text(
+            title,
+            style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 27, color: Charte.ink),
+          ),
         ),
         if (intro != null) ...[
           const SizedBox(height: 10),
@@ -153,7 +169,7 @@ class TunnelPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: color == Charte.surface ? const [BoxShadow(color: Color(0x140b2a10), blurRadius: 24, offset: Offset(0, 8))] : null,
+        boxShadow: color == Charte.surface ? [BoxShadow(color: Charte.panelShadow.withAlpha(0x14), blurRadius: 24, offset: const Offset(0, 8))] : null,
       ),
       child: child,
     );
@@ -167,12 +183,10 @@ class TicketBox extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
 
-  static const _ochre = Color(0xffd9a400);
-
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: const _DashedBorder(color: _ochre, radius: 20),
+      painter: const _DashedBorder(color: Charte.ochre, radius: 20),
       child: Container(
         width: double.infinity,
         padding: padding,
@@ -217,32 +231,35 @@ class TunnelNotice extends StatelessWidget {
   final NoticeKind kind;
   final IconData? icon;
 
-  static const _ochreText = Color(0xff6b5200);
-
   @override
   Widget build(BuildContext context) {
     final (background, foreground, defaultIcon) = switch (kind) {
       NoticeKind.info => (Charte.paleGreen, Charte.shadowGreen, Icons.info_outline),
-      NoticeKind.warning => (Charte.cream, _ochreText, Icons.hourglass_top),
+      NoticeKind.warning => (Charte.cream, Charte.ochreText, Icons.hourglass_top),
       NoticeKind.error => (Charte.palePink, Charte.darkRed, Icons.error_outline),
       NoticeKind.done => (Charte.paleGreen, Charte.shadowGreen, Icons.check_circle_outline),
     };
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon ?? defaultIcon, size: 19, color: foreground),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14.5, color: kind == NoticeKind.error ? Charte.darkRed : Charte.ink),
+    // An error is announced by screen readers as soon as it shows
+    return Semantics(
+      liveRegion: kind == NoticeKind.error,
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon ?? defaultIcon, size: 19, color: foreground),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 14.5, color: kind == NoticeKind.error ? Charte.darkRed : Charte.ink),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -257,7 +274,7 @@ class BlockTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(text, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 19));
+    final title = Semantics(header: true, headingLevel: 2, child: Text(text, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 19)));
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: trailing == null
@@ -319,14 +336,30 @@ class ActionLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    // A 48 px target, the text centred in it: links side by side stay apart
+    return FocusRing(
       borderRadius: BorderRadius.circular(4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14.5, color: color, decoration: TextDecoration.underline, decorationColor: color),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontSize: 14.5, color: color, decoration: TextDecoration.underline, decorationColor: color),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -464,16 +497,14 @@ class BookingStatusPill extends StatelessWidget {
   final BookingStatus status;
   final double size;
 
-  static const _ochreText = Color(0xff6b5200);
-
   @override
   Widget build(BuildContext context) {
     final (foreground, background, icon) = switch (status) {
       BookingStatus.toConfirmNow => (Charte.ink, Charte.yellow, Icons.notifications_active_outlined),
-      BookingStatus.toConfirm => (_ochreText, Charte.cream, Icons.schedule),
-      BookingStatus.toPay => (_ochreText, Charte.cream, Icons.credit_card),
+      BookingStatus.toConfirm => (Charte.ochreText, Charte.cream, Icons.schedule),
+      BookingStatus.toPay => (Charte.ochreText, Charte.cream, Icons.credit_card),
       BookingStatus.confirmed || BookingStatus.paid => (Charte.shadowGreen, Charte.paleGreen, Icons.check_circle_outline),
-      BookingStatus.waitingList => (const Color(0xff3d4a40), const Color(0xffe9ede8), Icons.hourglass_top),
+      BookingStatus.waitingList => (Charte.waitingText, Charte.waitingBackground, Icons.hourglass_top),
       BookingStatus.cancelled => (Charte.darkRed, Charte.palePink, Icons.block),
     };
     return Container(

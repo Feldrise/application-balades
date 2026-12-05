@@ -37,7 +37,11 @@ class PublicPageHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (overline != null) ...[Overline(overline!), const SizedBox(height: 8)],
-                        Text(title, style: text.headlineLarge?.copyWith(fontSize: wide ? 34 : 26)),
+                        Semantics(
+                          header: true,
+                          headingLevel: 1,
+                          child: Text(title, style: text.headlineLarge?.copyWith(fontSize: wide ? 34 : 26)),
+                        ),
                         if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle!, style: text.bodyLarge?.copyWith(color: Charte.muted))],
                       ],
                     ),

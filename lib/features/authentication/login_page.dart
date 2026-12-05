@@ -29,6 +29,7 @@ enum _Step { email, newAccount, code }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
+  final _errorKey = GlobalKey();
   final _emailController = TextEditingController();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
@@ -72,9 +73,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
-  /// Updates the screen after a request, unless the user has left it meanwhile.
+  /// Updates the screen after a request, unless the user has left it meanwhile; an error shown is brought into view.
   void _update(VoidCallback change) {
-    if (mounted) setState(change);
+    if (!mounted) return;
+    setState(change);
+    if (_error != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _errorKey.currentContext;
+        if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut, alignment: 0.2);
+      });
+    }
   }
 
   /// Sends the code straight away to a known email, asks for the new account otherwise.
@@ -162,6 +170,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return PublicPage(
+      title: 'Connexion',
       children: [
         SizedBox(height: PublicLayout.isWide(context) ? 56 : 24),
         PublicGrid(
@@ -187,7 +196,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (_error != null) ...[_ErrorMessage(_error!), const SizedBox(height: 16)],
+                            if (_error != null) ...[_ErrorMessage(_error!, key: _errorKey), const SizedBox(height: 16)],
                             ...switch (_step) {
                               _Step.email => _emailStep(),
                               _Step.newAccount => _newAccountStep(context),
@@ -229,6 +238,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     TextFormField(
       controller: _firstNameController,
       textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.givenName],
       validator: (value) => (value ?? '').trim().isEmpty ? 'Le prénom est requis' : null,
       decoration: const InputDecoration(labelText: 'Prénom', prefixIcon: Icon(Icons.person_outline)),
     ),
@@ -236,12 +247,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     TextFormField(
       controller: _lastNameController,
       textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.familyName],
       decoration: const InputDecoration(labelText: 'Nom (facultatif)'),
     ),
     const SizedBox(height: 12),
     TextFormField(
       controller: _phoneController,
       keyboardType: TextInputType.phone,
+      autofillHints: const [AutofillHints.telephoneNumber],
       decoration: const InputDecoration(labelText: 'Téléphone (facultatif)'),
     ),
     const SizedBox(height: 20),
@@ -306,7 +320,7 @@ class _Header extends StatelessWidget {
         children: [
           const AccentRule(),
           const SizedBox(height: 12),
-          Text('Connexion', style: theme.textTheme.headlineMedium),
+          Semantics(header: true, headingLevel: 1, child: Text('Connexion', style: theme.textTheme.headlineMedium)),
           const SizedBox(height: 6),
           Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: Charte.muted)),
         ],
@@ -334,28 +348,33 @@ class _PrimaryButton extends StatelessWidget {
 }
 
 class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage(this.message);
+  const _ErrorMessage(this.message, {super.key});
 
   final String message;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Charte.darkRed.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.error_outline, color: Charte.darkRed, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.darkRed)),
-          ),
-        ],
+    // Announced by screen readers as soon as it shows
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Charte.darkRed.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline, color: Charte.darkRed, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.darkRed)),
+            ),
+          ],
+        ),
       ),
     );
   }

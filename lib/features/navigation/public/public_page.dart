@@ -8,11 +8,21 @@ import 'package:flutter/material.dart';
 /// Each of [children] takes the whole width: wrap the content in a [PublicGrid]. [bottomBar] stays fixed at the bottom
 /// of the screen, e.g. a booking bar.
 class PublicPage extends StatelessWidget {
-  const PublicPage({super.key, this.children = const [], this.controller, this.bottomBar});
+  const PublicPage({super.key, this.children = const [], this.controller, this.bottomBar, this.title});
 
   final List<Widget> children;
   final ScrollController? controller;
   final Widget? bottomBar;
+
+  /// The name of the page in the browser tab, the history and for screen readers: « [title] · Balade EcoLogique »,
+  /// or « Balade EcoLogique » alone when null (the home page).
+  final String? title;
+
+  /// The name of the site, alone in the tab of the home page.
+  static const siteName = 'Balade EcoLogique';
+
+  /// « Le programme des balades · Balade EcoLogique ».
+  static String documentTitle(String? title) => title == null || title.isEmpty ? siteName : '$title · $siteName';
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +35,7 @@ class PublicPage extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: Charte.background,
       bottomNavigationBar: bottomBar,
       body: LayoutBuilder(
@@ -46,5 +56,6 @@ class PublicPage extends StatelessWidget {
         ),
       ),
     );
+    return Title(title: documentTitle(title), color: Charte.shadowGreen, child: page);
   }
 }

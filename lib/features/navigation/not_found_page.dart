@@ -10,6 +10,7 @@ class NotFoundPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return PublicPage(
+      title: 'Page introuvable',
       children: [
         SizedBox(height: PublicLayout.sectionGap(context)),
         PublicGrid(
@@ -18,11 +19,12 @@ class NotFoundPage extends StatelessWidget {
             children: [
               const Overline('Page introuvable'),
               const SizedBox(height: 8),
-              Text('Cette page n\'existe pas', style: text.headlineLarge),
+              Semantics(header: true, headingLevel: 1, child: Text('Cette page n\'existe pas', style: text.headlineLarge)),
               const SizedBox(height: 12),
               Text('Le lien est peut-être ancien. Le programme des balades vous attend.', style: text.bodyLarge),
               const SizedBox(height: 24),
-              FilledButton(onPressed: () => context.go('/balades'), child: const Text('Voir les balades')),
+              // As on the home page: browsing the programme is the way into booking
+              CallToActionButton(label: 'Voir les balades', onPressed: () => context.go('/balades')),
             ],
           ),
         ),
