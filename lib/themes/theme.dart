@@ -4,12 +4,17 @@ import 'package:flutter/material.dart';
 /// The text theme of titles and interface: [base] in Lato, the embedded font.
 TextTheme latoTextTheme(TextTheme base) => base.apply(fontFamily: Charte.lato);
 
+/// The text theme of titles: [base] in Zilla Slab, the embedded slab serif that answers the « BALADE » of the logo.
+TextTheme zillaSlabTextTheme(TextTheme base) => base.apply(fontFamily: Charte.zillaSlab);
+
 /// The text theme of running text: [base] in Lora, the embedded font.
 TextTheme loraTextTheme(TextTheme base) => base.apply(fontFamily: Charte.lora);
 
-/// The A2 type scale: titles in Lato 800 (display 900), never in capitals, running text in Lora, labels in Lato 700.
+/// The A2 type scale: titles in Zilla Slab 700 (600 for the small ones), never in capitals, running text in Lora,
+/// labels and buttons in Lato 700, in sentence case and untracked.
 TextTheme a2TextTheme() {
   final base = Typography.material2021(platform: TargetPlatform.android).black;
+  final slab = zillaSlabTextTheme(base);
   final lato = latoTextTheme(base);
   final lora = loraTextTheme(base);
   TextStyle title(TextStyle? style, double size, FontWeight weight, {double height = 1.15}) =>
@@ -17,13 +22,13 @@ TextTheme a2TextTheme() {
   TextStyle body(TextStyle? style, double size, {Color color = Charte.ink}) => style!.copyWith(fontSize: size, height: 1.5, letterSpacing: 0, color: color);
 
   return TextTheme(
-    displayLarge: title(lato.displayLarge, 44, FontWeight.w900, height: 1.08),
-    displayMedium: title(lato.displayMedium, 38, FontWeight.w900, height: 1.08),
-    displaySmall: title(lato.displaySmall, 32, FontWeight.w900, height: 1.1),
-    headlineLarge: title(lato.headlineLarge, 32, FontWeight.w800),
-    headlineMedium: title(lato.headlineMedium, 26, FontWeight.w800),
-    headlineSmall: title(lato.headlineSmall, 20, FontWeight.w800),
-    titleLarge: title(lato.titleLarge, 18, FontWeight.w800, height: 1.25),
+    displayLarge: title(slab.displayLarge, 48, FontWeight.w700, height: 1.05).copyWith(letterSpacing: -0.5),
+    displayMedium: title(slab.displayMedium, 40, FontWeight.w700, height: 1.08),
+    displaySmall: title(slab.displaySmall, 34, FontWeight.w700, height: 1.1),
+    headlineLarge: title(slab.headlineLarge, 34, FontWeight.w700, height: 1.12),
+    headlineMedium: title(slab.headlineMedium, 28, FontWeight.w700),
+    headlineSmall: title(slab.headlineSmall, 22, FontWeight.w700),
+    titleLarge: title(slab.titleLarge, 20, FontWeight.w600, height: 1.2),
     titleMedium: title(lato.titleMedium, 16, FontWeight.w700, height: 1.3),
     titleSmall: title(lato.titleSmall, 14, FontWeight.w700, height: 1.3),
     bodyLarge: body(lora.bodyLarge, 16),
@@ -31,7 +36,7 @@ TextTheme a2TextTheme() {
     bodySmall: body(lora.bodySmall, 14, color: Charte.muted),
     labelLarge: title(lato.labelLarge, 16, FontWeight.w700, height: 1.2),
     labelMedium: title(lato.labelMedium, 14, FontWeight.w700, height: 1.2),
-    labelSmall: title(lato.labelSmall, 12, FontWeight.w700, height: 1.2).copyWith(letterSpacing: 1, color: Charte.muted),
+    labelSmall: title(lato.labelSmall, 13, FontWeight.w700, height: 1.25).copyWith(color: Charte.muted),
   );
 }
 

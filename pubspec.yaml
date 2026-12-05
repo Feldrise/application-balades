@@ -54,7 +54,7 @@ flutter:
   assets:
     - assets/images/
     - assets/illustrations/
-  # Lato and Lora are embedded, subsetted to Latin (SIL Open Font License, see assets/fonts/OFL-*.txt), so the first
+  # Zilla Slab, Lato and Lora are embedded, subsetted to Latin (SIL Open Font License, see assets/fonts/OFL-*.txt), so the first
   # frame already uses them: no font swap.
   fonts:
     - family: Lato
@@ -66,6 +66,12 @@ flutter:
           weight: 800
         - asset: assets/fonts/Lato-Black.ttf
           weight: 900
+    - family: Zilla Slab
+      fonts:
+        - asset: assets/fonts/ZillaSlab-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/ZillaSlab-Bold.ttf
+          weight: 700
     - family: Lora
       fonts:
         - asset: assets/fonts/Lora-Regular.ttf
