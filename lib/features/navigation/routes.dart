@@ -35,25 +35,22 @@ import 'package:balade/features/reservations/reservation_payment_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/reserve_ramble_page.dart';
 import 'package:balade/features/reservations/user_reservations_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-CustomTransitionPage<dynamic> _buildPageWithDefaultTransition<T>({required BuildContext context, required GoRouterState state, required Widget child}) {
+/// A fade between pages on the web; on Android and iOS, the platform's own transition, which keeps the edge swipe back
+/// of iOS and the predictive back of Android.
+Page<dynamic> _buildPageWithDefaultTransition<T>({required BuildContext context, required GoRouterState state, required Widget child}) {
+  if (!kIsWeb) return MaterialPage<T>(key: state.pageKey, child: child);
   return CustomTransitionPage<T>(
     key: state.pageKey,
     child: child,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      // return ScaleTransition(
-      //   scale: CurveTween(curve: Curves.easeInOutCirc).animate(animation),
-      //   child: child,
-      // );
-
-      return FadeTransition(
-        opacity: CurveTween(curve: Curves.easeInOutCirc).animate(animation),
-        child: child,
-      );
-    },
+    transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(
+      opacity: CurveTween(curve: Curves.easeInOutCirc).animate(animation),
+      child: child,
+    ),
   );
 }
 
