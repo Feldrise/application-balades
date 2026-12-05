@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/guides/presented_guides.dart';
 import 'package:balade/features/navigation/public/public.dart';
@@ -130,6 +131,7 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
     );
 
     return PublicPage(
+      title: 'Le programme des balades',
       children: [
         SizedBox(height: wide ? 56 : 32),
         const PublicGrid(child: _Intro()),
@@ -193,32 +195,35 @@ class _FoldedCalendar extends StatelessWidget {
         Semantics(
           button: true,
           expanded: open,
-          child: Material(
-            color: Charte.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: Charte.line),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onToggle,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_month_outlined, size: 20, color: Charte.shadowGreen),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(label, style: text.labelLarge?.copyWith(color: Charte.ink)),
-                      ),
-                      AnimatedRotation(
-                        turns: open ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 200),
-                        child: const Icon(Icons.expand_more, color: Charte.shadowGreen),
-                      ),
-                    ],
+          child: FocusRing(
+            borderRadius: BorderRadius.circular(12),
+            child: Material(
+              color: Charte.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: Charte.line),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onToggle,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_month_outlined, size: 20, color: Charte.shadowGreen),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(label, style: text.labelLarge?.copyWith(color: Charte.ink)),
+                        ),
+                        AnimatedRotation(
+                          turns: open ? 0.5 : 0,
+                          duration: const Duration(milliseconds: 200),
+                          child: const Icon(Icons.expand_more, color: Charte.shadowGreen),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

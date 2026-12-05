@@ -29,6 +29,7 @@ class ReservationBookedPage extends ConsumerWidget {
     final date = (reservation.ramble?.date ?? ramble?.date)?.toLocal();
 
     return TunnelPage(
+      title: title,
       maxWidth: 680,
       children: [
         Center(

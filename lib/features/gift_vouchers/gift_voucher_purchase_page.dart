@@ -138,10 +138,8 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
                     padding: EdgeInsets.all(32),
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                  error: (e, _) => _announced(
-                    PurchaseNotice(
-                      message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.',
-                    ),
+                  error: (e, _) => PurchaseNotice(
+                    message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.',
                   ),
                   data: (available) => available
                       ? _buildForm(context, upcoming.valueOrNull, payable, loaded: !upcoming.isLoading)
@@ -293,7 +291,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           const SizedBox(height: 16),
           KeyedSubtree(
             key: _purchaseError,
-            child: _announced(PurchaseNotice(message: purchase.purchaseError!)),
+            child: PurchaseNotice(message: purchase.purchaseError!),
           ),
         ],
         const SizedBox(height: 28),
@@ -331,9 +329,6 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     );
   }
 }
-
-/// [notice], announced by screen readers as soon as it shows.
-Widget _announced(Widget notice) => Semantics(liveRegion: true, container: true, child: notice);
 
 /// A suggested amount on two lines, « 40 € » over « un duo », filled in shadow green once chosen.
 class _AmountChip extends StatelessWidget {

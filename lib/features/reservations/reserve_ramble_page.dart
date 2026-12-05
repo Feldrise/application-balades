@@ -238,6 +238,7 @@ class _BookingFormState extends ConsumerState<_BookingForm> {
       key: _formKey,
       child: AutofillGroup(
         child: TunnelPage(
+          title: 'Qui vient\u00a0?',
           bottomBar: wide
               ? null
               : _BottomBar(
@@ -409,7 +410,7 @@ class _BottomBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Charte.surface,
         border: Border(top: BorderSide(color: Charte.line)),
-        boxShadow: [BoxShadow(color: Color(0x1f0b2a10), blurRadius: 16, offset: Offset(0, -4))],
+        boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 16, offset: Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,
@@ -543,6 +544,7 @@ class _AddParticipantsFormState extends ConsumerState<_AddParticipantsForm> {
     return Form(
       key: _formKey,
       child: TunnelPage(
+        title: 'Qui s\'ajoute\u00a0?',
         bottomBar: wide || addition.full
             ? null
             : _BottomBar(

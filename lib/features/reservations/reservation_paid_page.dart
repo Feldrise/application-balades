@@ -75,6 +75,7 @@ class _Paid extends ConsumerWidget {
     final byCard = payment?.byCard;
 
     return TunnelPage(
+      title: 'Merci, c\'est payé\u00a0!',
       maxWidth: 680,
       children: [
         Center(

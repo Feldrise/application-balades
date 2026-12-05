@@ -27,6 +27,7 @@ class GiftVoucherBalancePage extends StatelessWidget {
     );
 
     return PublicPage(
+      title: 'Le solde de votre bon',
       children: [
         SizedBox(height: wide ? 56 : 28),
         PublicGrid(

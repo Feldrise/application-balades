@@ -143,6 +143,7 @@ class _PhonePageState extends State<_PhonePage> {
     return KeyedSubtree(
       key: _page,
       child: PublicPage(
+        title: ramble.title,
         controller: _scroll,
         bottomBar: _barShown ? BookingBar(ramble: ramble) : null,
         children: [
@@ -257,6 +258,7 @@ class _WidePageState extends State<_WidePage> {
       key: _stack,
       children: [
         PublicPage(
+          title: ramble.title,
           controller: _scroll,
           children: [
             const SizedBox(height: 32),

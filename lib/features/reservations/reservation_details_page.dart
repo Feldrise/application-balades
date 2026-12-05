@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/core/phone_utils.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -117,16 +118,20 @@ class _Detail extends ConsumerWidget {
     ];
 
     return TunnelPage(
+      title: 'Ma réservation · ${reservation.ramble?.title ?? ramble?.title ?? 'Balade'}',
       children: [
         BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
         if (!wide && cover != null) ...[cover, const SizedBox(height: 18)],
         const Overline('Ma réservation'),
         const SizedBox(height: 8),
-        InkWell(
-          onTap: () => context.go('/balades/${reservation.rambleId}'),
-          child: Text(
-            reservation.ramble?.title ?? ramble?.title ?? 'Balade',
-            style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 27, color: Charte.ink),
+        FocusRing(
+          borderRadius: BorderRadius.circular(4),
+          child: InkWell(
+            onTap: () => context.go('/balades/${reservation.rambleId}'),
+            child: Text(
+              reservation.ramble?.title ?? ramble?.title ?? 'Balade',
+              style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 27, color: Charte.ink),
+            ),
           ),
         ),
         if (ramble != null && ramble.guides.isNotEmpty) ...[const SizedBox(height: 10), GuidesLine(guides: ramble.guides, fullNames: true)],
@@ -227,7 +232,7 @@ class _ParticipantRowState extends ConsumerState<_ParticipantRow> {
             ),
           if (reservation.status != 'cancelled')
             Wrap(
-              spacing: 16,
+              spacing: 24,
               children: [
                 if (canEdit || specify) ActionLink(specify ? 'Préciser le tarif' : 'Modifier', color: Charte.muted, onTap: () => setState(() => _editing = true)),
                 ActionLink('Retirer', color: Charte.muted, onTap: () => removeParticipant(context, ref, reservation, participant)),
