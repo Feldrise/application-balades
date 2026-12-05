@@ -76,7 +76,7 @@ void main() {
 
         expect(cards.paid, [('pk_test_vera', 'pi_test_42_secret')], reason: 'the payment of 8,50\u00a0€, not the one of 18,50\u00a0€');
         expect(currentLocation(tester), '/mes-reservations/12/payee');
-        expect(find.text('Merci, c\'est payé\u00a0!'), findsOneWidget);
+        expect(find.text('Merci, c\'est payé'), findsOneWidget);
         expect(find.text('10\u00a0€ pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
       });
     });
@@ -96,7 +96,7 @@ void main() {
       expect(find.text('10\u00a0€ pris sur le bon AAAA-BBBB-CCCC-DDDD. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
       expect(find.text('8,50\u00a0€ pris sur le bon EEEE-FFFF-GGGG-HHHH. Solde restant sur le bon : 41,50\u00a0€.'), findsOneWidget);
       expect(currentLocation(tester), '/mes-reservations/12/payee', reason: 'paid without card');
-      expect(find.text('Merci, c\'est payé\u00a0!'), findsOneWidget);
+      expect(find.text('Merci, c\'est payé'), findsOneWidget);
       expect(find.text('Carte de test complète'), findsNothing, reason: 'no card form once paid');
     });
   });

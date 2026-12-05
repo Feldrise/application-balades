@@ -63,9 +63,9 @@ Finder _date(String day) => find.bySemanticsLabel(RegExp('^$day'));
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     group('the balade page $name', () {
-      testWidgets('starts with the theme, zone and duration, the title and the guides by full name', (tester) async {
+      testWidgets('starts with the title, then when and where, and the guides by full name', (tester) async {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
-          expect(find.text('CHAMPIGNONS · BROCÉLIANDE · 2H'), findsOneWidget);
+          expect(find.textContaining(RegExp(r'^Samedi 19 décembre à 10h, ')), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
           expect(find.text('Avec Vera Lorenzetti'), findsOneWidget);
         });
@@ -73,7 +73,7 @@ void main() {
 
       testWidgets('lists every date of the balade, the one of the page selected, and opens the others', (tester) async {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
-          expect(find.text('CHOISISSEZ UNE DATE · 3 DATES'), findsOneWidget);
+          expect(find.text('Les dates'), findsOneWidget);
           expect(tester.getSemantics(_date('Sam 19 déc')), isSemantics(isSelected: true));
           expect(tester.getSemantics(_date('Lun 21 déc')), isSemantics(isSelected: false));
           expect(_date('Mer 23 déc, 10h, complet'), findsOneWidget);
@@ -89,7 +89,7 @@ void main() {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
           for (final text in [
             'Samedi 19 décembre',
-            '10h · 2h',
+            '10h, pendant 2h',
             'Paimpont',
             '8 places restantes',
             'Adulte',
@@ -109,7 +109,7 @@ void main() {
 
       testWidgets('a full balade offers its waiting list instead', (tester) async {
         await _onPage(tester, size, '/balades/9', _sortie, (api) async {
-          expect(find.text('Complet · liste d\'attente'), findsOneWidget);
+          expect(find.text('Complet, liste d\'attente'), findsOneWidget);
           expect(_reserve('Réserver'), findsNothing);
           await _tap(tester, _reserve('Liste d\'attente').first);
           expect(currentLocation(tester), '/balades/9/reserver');
@@ -149,7 +149,7 @@ void main() {
       testWidgets('within 3 days of a full balade, promises no confirmation', (tester) async {
         await _onPage(tester, size, '/balades/12', () => [_champignons(12, inDays: 2, placesLeft: 0)], (api) async {
           expect(find.textContaining('confirmée tout de suite'), findsNothing);
-          expect(find.text('Complet · liste d\'attente'), findsOneWidget);
+          expect(find.text('Complet, liste d\'attente'), findsOneWidget);
         });
       });
 
@@ -160,7 +160,6 @@ void main() {
             'Une matinée en forêt.',
             'Infos pratiques',
             'Rendez-vous',
-            'Parking de l\'étang',
             'À prévoir',
             'Bottes et panier',
             'Bon à savoir',
@@ -170,6 +169,7 @@ void main() {
           ]) {
             expect(find.text(text), findsOneWidget, reason: text);
           }
+          expect(find.textContaining('Parking de l\'étang'), findsOneWidget, reason: 'the meeting point, with the place');
           expect(find.textContaining('Société Mycologique de Rennes'), findsOneWidget, reason: 'the presentation written in the app');
           expect(find.text('Pour offrir\u00a0?'), size == phone ? findsOneWidget : findsNothing);
         });
@@ -204,7 +204,7 @@ void main() {
       final bar = _reserve('Réserver').hitTestable();
       expect(bar, findsOneWidget);
       expect(tester.getBottomLeft(bar).dy, greaterThan(phone.height - 100));
-      expect(find.text('Sam 19 déc, 10h · 8 places restantes'), findsOneWidget);
+      expect(find.text('Sam 19 déc à 10h, 8 places restantes'), findsOneWidget);
 
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
       await tester.pumpAndSettle();

@@ -1,8 +1,10 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/widgets/gift_voucher_payment_field.dart';
+import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
+import 'package:balade/features/reservations/reservation_booked_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
@@ -74,73 +76,66 @@ class _Paid extends ConsumerWidget {
     final date = (reservation.ramble?.date ?? ramble?.date)?.toLocal();
     final byCard = payment?.byCard;
 
+    final ticket = ReservationTicket(
+      main: BookedRamble(
+        reservation: reservation,
+        ramble: ramble,
+        date: date,
+        who: '${participantsCount(reservation.participants.length)} : ${reservation.participants.map((p) => p.firstName).join(', ')}',
+      ),
+      stub: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          StubLine(label: 'Réservation', value: 'n°\u00a0${reservation.id}'),
+          const SizedBox(height: 12),
+          StubLine(label: 'Total', value: formatReservationAmount(reservation), strong: true),
+          for (final use in payment?.vouchers ?? const <GiftVoucherUse>[]) ...[
+            const SizedBox(height: 6),
+            Text(giftVoucherUsedText(use), style: text.bodySmall?.copyWith(color: Charte.shadowGreen)),
+          ],
+          if (byCard != null && byCard > 0) ...[
+            const SizedBox(height: 6),
+            Text('Payé par carte : ${formatMoney(byCard)}', style: text.bodySmall?.copyWith(color: Charte.ochreText)),
+          ],
+        ],
+      ),
+    );
+
     return TunnelPage(
-      title: 'Merci, c\'est payé\u00a0!',
-      maxWidth: 680,
+      title: 'Merci, c\'est payé',
+      maxWidth: 1000,
       children: [
-        Center(
-          child: ExcludeSemantics(child: Image.asset('assets/illustrations/femme-panier.webp', height: wide ? 190 : 150)),
+        TunnelTitle(
+          title: 'Merci, c\'est payé',
+          intro: date == null ? 'Votre réservation est réglée.' : 'Votre réservation est réglée. Rendez-vous le ${dateAndHour(date).toLowerCase()}.',
         ),
-        const SizedBox(height: 16),
-        Center(
-          child: Text(
-            'Merci, c\'est payé\u00a0!',
-            textAlign: TextAlign.center,
-            style: text.displaySmall?.copyWith(fontSize: wide ? 38 : 28, color: Charte.ink),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Center(
-          child: Text(
-            date == null ? 'Votre réservation est réglée.' : 'Votre réservation est réglée. Rendez-vous ${dateAndHour(date)}.',
-            textAlign: TextAlign.center,
-            style: text.bodyLarge?.copyWith(color: Charte.muted),
-          ),
-        ),
-        const SizedBox(height: 28),
-        TicketBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        SizedBox(height: wide ? 36 : 24),
+        if (wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RambleThumb(ramble: ramble, width: 104, height: 78),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(reservation.ramble?.title ?? ramble?.title ?? 'Votre balade', style: text.titleLarge),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${participantsCount(reservation.participants.length)} · ${reservation.participants.map((p) => p.firstName).join(', ')}',
-                          style: text.bodyMedium?.copyWith(color: Charte.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              AmountLine(label: 'Total', amount: formatReservationAmount(reservation)),
-              for (final use in payment?.vouchers ?? const <GiftVoucherUse>[]) ...[
-                const SizedBox(height: 4),
-                Text(giftVoucherUsedText(use), style: text.bodySmall?.copyWith(color: Charte.shadowGreen)),
-              ],
-              if (byCard != null && byCard > 0) AmountLine(label: 'Payé par carte', amount: formatMoney(byCard)),
+              Expanded(child: ticket),
+              const SizedBox(width: 24),
+              ExcludeSemantics(child: Image.asset('assets/illustrations/femme-panier.webp', height: 200)),
             ],
+          )
+        else
+          ticket,
+        if (ramble != null) ...[
+          SizedBox(height: wide ? 32 : 24),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: MeetingPanel(ramble: ramble, date: date),
           ),
-        ),
-        if (ramble != null) ...[const SizedBox(height: 20), MeetingPanel(ramble: ramble, date: date)],
+        ],
         const SizedBox(height: 28),
         Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 12,
-          runSpacing: 8,
+          spacing: 24,
+          runSpacing: 14,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             FilledButton(onPressed: () => context.go('/mes-reservations/${reservation.id}'), child: const Text('Voir ma réservation')),
-            TextButton(onPressed: () => context.go('/bon-cadeau'), child: const Text('Offrir une balade à quelqu\'un')),
+            UnderlinedLink(label: 'Offrir une balade à quelqu\'un', onTap: () => context.go('/bon-cadeau')),
           ],
         ),
       ],

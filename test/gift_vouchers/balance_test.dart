@@ -117,7 +117,7 @@ void main() {
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/bon-cadeau/solde', size: phone);
 
-      final link = find.widgetWithText(ArrowLink, 'Offrir un bon cadeau');
+      final link = find.widgetWithText(UnderlinedLink, 'Offrir un bon cadeau');
       await tester.ensureVisible(link);
       await tester.pumpAndSettle();
       await tester.tap(link);

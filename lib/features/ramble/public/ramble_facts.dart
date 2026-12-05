@@ -15,10 +15,10 @@ extension RambleFacts on Ramble {
   /// 3 places left or less: the threshold of the « Plus que N places » badge.
   bool get isFew => placesLeft != null && placesLeft! > 0 && placesLeft! <= 3;
 
-  /// « Plus que 3 places », « Complet · liste d'attente », or the exact count of places left.
+  /// « Plus que 3 places », « Complet, liste d'attente », or the exact count of places left.
   String get placesText {
     if (placesLeft == null) return 'Places illimitées';
-    if (isFull) return 'Complet · liste d\'attente';
+    if (isFull) return 'Complet, liste d\'attente';
     if (isFew) return placesLeft == 1 ? 'Plus qu\'une place' : 'Plus que $placesLeft places';
     return '$placesLeft places restantes';
   }
@@ -42,9 +42,6 @@ extension RambleFacts on Ramble {
 
   /// « 10h », « 14h30 ».
   String get hourText => localDate == null ? '' : hourOf(localDate!);
-
-  /// « Champignons · Brocéliande · 2h »: the theme, the zone and the duration that are known.
-  String get overline => [?rambleTypeLabels[type], ?zoneLabel, ?durationText].join(' · ');
 }
 
 String hourOf(DateTime date) => DateFormat("H'h'mm", 'fr').format(date).replaceAll('h00', 'h');
@@ -52,8 +49,8 @@ String hourOf(DateTime date) => DateFormat("H'h'mm", 'fr').format(date).replaceA
 /// « Samedi 19 décembre ».
 String dayLong(DateTime date) => capitalized(DateFormat('EEEE d MMMM', 'fr').format(date));
 
-/// « SAM 19 DÉC », the date on the cover of a card.
-String dayStamp(DateTime date) => DateFormat('EEE d MMM', 'fr').format(date).replaceAll('.', '').toUpperCase();
+/// « Sam 19 déc », the date on the cover of a card.
+String dayStamp(DateTime date) => capitalized(DateFormat('EEE d MMM', 'fr').format(date).replaceAll('.', ''));
 
 /// « 19 déc ».
 String dayShort(DateTime date) => DateFormat('d MMM', 'fr').format(date).replaceAll('.', '');

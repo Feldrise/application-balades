@@ -66,7 +66,7 @@ void main() {
         api: _api(status: 'confirmed'),
         size: size,
         check: () async {
-          expect(find.text('Confirmée · à payer'), findsOneWidget);
+          expect(find.text('Confirmée, à payer'), findsOneWidget);
           expect(find.textContaining('Vous confirmez qui vient'), findsNothing);
           expect(find.textContaining('Votre réservation est confirmée.'), findsOneWidget);
           expect(find.descendant(of: find.byType(StepsTimeline), matching: find.byIcon(Icons.check)), findsNWidgets(2));
@@ -91,14 +91,13 @@ void main() {
         api: _api(),
         size: size,
         check: () async {
-          expect(find.text('MA RÉSERVATION'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
           expect(find.text('À confirmer maintenant'), findsOneWidget);
           expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
           expect(find.textContaining('sinon la réservation est annulée'), findsOneWidget);
           expect(find.textContaining('payez avant'), findsNothing, reason: 'a place is freed for lack of confirmation, never of payment');
           expect(find.textContaining('même après la balade'), findsWidgets);
-          expect(find.textContaining('DU 28 NOVEMBRE AU 30 NOVEMBRE'), findsOneWidget);
+          expect(find.textContaining('Du 28 novembre au 30 novembre'), findsOneWidget);
           expect(find.textContaining('Vous confirmez qui vient et payez'), findsNothing);
 
           await _tap(tester, _call('Confirmer et payer 18,50\u00a0€'));
@@ -114,12 +113,12 @@ void main() {
         api: _api(),
         size: size,
         check: () async {
-          expect(find.text('RENDEZ-VOUS'), findsOneWidget);
+          expect(find.text('Rendez-vous'), findsOneWidget);
           expect(find.text('Parking de l\'étang, Paimpont'), findsOneWidget);
-          expect(find.text('VOTRE GUIDE'), findsOneWidget);
+          expect(find.text('Votre guide'), findsOneWidget);
           expect(find.text('Vera Lemoine'), findsOneWidget);
           expect(find.textContaining('12 34 56 78'), findsOneWidget);
-          expect(find.text('À PRÉVOIR'), findsOneWidget);
+          expect(find.text('À prévoir'), findsOneWidget);
           expect(find.text('Chaussures de marche et une gourde'), findsOneWidget);
           expect(find.text('Savoir marcher deux heures'), findsOneWidget);
 
@@ -197,7 +196,7 @@ void main() {
       tester,
       api: _api(guides: const [guideWithPhone, second]),
       check: () async {
-        expect(find.text('VOS GUIDES'), findsOneWidget);
+        expect(find.text('Vos guides'), findsOneWidget);
         expect(find.text('Vera Lemoine'), findsOneWidget);
         expect(find.text('Val Morin'), findsOneWidget);
       },
@@ -210,7 +209,7 @@ void main() {
       api: _api(),
       now: _beforePeriod,
       check: () async {
-        expect(find.text('Réservée · à confirmer'), findsOneWidget);
+        expect(find.text('Réservée, à confirmer'), findsOneWidget);
         expect(find.textContaining('Vous confirmerez qui vient entre le 28 novembre et le 30 novembre'), findsOneWidget);
         expect(find.textContaining('et paierez entre'), findsNothing);
         expect(find.byType(CallToActionButton), findsNothing);
@@ -235,7 +234,7 @@ void main() {
       tester,
       api: _api(status: 'confirmed', amountPaid: 1850),
       check: () async {
-        expect(find.text('Confirmée · payée'), findsOneWidget);
+        expect(find.text('Confirmée et payée'), findsOneWidget);
         expect(find.textContaining('Tout est en ordre'), findsOneWidget);
         expect(find.text('Payé par carte'), findsOneWidget);
         expect(find.text('Tout est payé'), findsOneWidget);
@@ -252,7 +251,7 @@ void main() {
       api: _api(status: 'confirmed'),
       now: _afterBalade,
       check: () async {
-        expect(find.text('Confirmée · à payer'), findsOneWidget);
+        expect(find.text('Confirmée, à payer'), findsOneWidget);
         expect(find.text('Reste à payer'), findsOneWidget);
         await _tap(tester, _call('Payer 18,50\u00a0€'));
         expect(currentLocation(tester), '/mes-reservations/12/paiement');
@@ -278,7 +277,7 @@ void main() {
       api: api,
       check: () async {
         expect(find.text('Claire Martin (vous)'), findsOneWidget);
-        expect(find.text('Adulte · 12,50\u00a0€'), findsOneWidget);
+        expect(find.text('Adulte, 12,50\u00a0€'), findsOneWidget);
         expect(find.text('Modifier'), findsNWidgets(2));
 
         await _tap(tester, find.text('Retirer').last);

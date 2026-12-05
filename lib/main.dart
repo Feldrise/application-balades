@@ -1,5 +1,6 @@
 import 'package:balade/core/configure_url_strategy_stub.dart'
     if (dart.library.html) 'package:balade/core/configure_url_strategy_web.dart';
+import 'package:balade/core/font_licenses.dart';
 import 'package:balade/core/widgets/splash_screen.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/routed_app.dart';
@@ -12,6 +13,7 @@ Future<void> main() async {
   configureUrlStrategy();
 
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
 
   await findSystemLocale();
 

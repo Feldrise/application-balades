@@ -63,45 +63,38 @@ class AccentRule extends StatelessWidget {
   }
 }
 
-/// The overline of a section title: Lato 800, 12 px, spaced capitals, in shadow green (yellow on the footer).
-class Overline extends StatelessWidget {
-  const Overline(this.text, {super.key, this.color = Charte.shadowGreen});
+/// The label of a group of rows, e.g. « À venir » above the reservations to come: Lato 700, 16 px, in sentence case
+/// and untracked, never in capitals.
+class GroupLabel extends StatelessWidget {
+  const GroupLabel(this.text, {super.key, this.color = Charte.ink});
 
   final String text;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: color),
+    return Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color)),
     );
   }
 }
 
-/// The title of a section of a public page: an [Overline], then the title in Lato 800 (34 px on desktop, 25 on a phone),
-/// with an optional [trailing] link aligned on desktop.
+/// The title of a section of a public page in Zilla Slab (36 px on desktop, 27 on a phone), with an optional [trailing]
+/// link aligned on desktop. No overline above it: the title says what the section holds.
 class SectionHeading extends StatelessWidget {
-  const SectionHeading({super.key, required this.overline, required this.title, this.trailing});
+  const SectionHeading({super.key, required this.title, this.trailing});
 
-  final String overline;
   final String title;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
-    final heading = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Overline(overline),
-        const SizedBox(height: 8),
-        Semantics(
-          header: true,
-          headingLevel: 2,
-          child: Text(title, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: wide ? 34 : 25)),
-        ),
-      ],
+    final heading = Semantics(
+      header: true,
+      headingLevel: 2,
+      child: Text(title, style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontSize: wide ? 36 : 27)),
     );
     if (trailing == null || !wide) return heading;
     return Row(

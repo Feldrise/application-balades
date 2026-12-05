@@ -87,7 +87,7 @@ void main() {
             {'first_name': 'Léo', 'last_name': 'Martin', 'price_label': 'Enfant', 'is_booker': false},
           ]);
           expect(currentLocation(tester), '/balades/3/reservee');
-          expect(find.text('C\'est réservé\u00a0!'), findsOneWidget);
+          expect(find.text('C\'est réservé'), findsOneWidget);
         },
       );
     });
@@ -103,7 +103,7 @@ void main() {
           await _fill(tester, ['Claire']);
           await _tap(tester, _book('Réserver'));
 
-          expect(find.text('C\'est réservé et confirmé\u00a0!'), findsOneWidget);
+          expect(find.text('C\'est réservé et confirmé'), findsOneWidget);
           expect(find.textContaining('confirmée tout de suite'), findsOneWidget);
           expect(find.textContaining('s\'ouvre à la confirmation'), findsNothing, reason: 'the reservation is already confirmed');
           expect(find.text(paymentTiming(pays: true, confirmed: true)), findsOneWidget);
@@ -140,7 +140,7 @@ void main() {
       api: () => BookerApi(ramble: _balade()),
       check: (api) async {
         expect(find.text('12,50\u00a0€'), findsWidgets);
-        expect(find.text('estimé · rien à payer aujourd\'hui'), findsOneWidget);
+        expect(find.text('estimé, rien à payer aujourd\'hui'), findsOneWidget);
         await _tap(tester, find.byTooltip('Ajouter une personne (Enfant)'));
         expect(find.text('18,50\u00a0€'), findsOneWidget);
       },

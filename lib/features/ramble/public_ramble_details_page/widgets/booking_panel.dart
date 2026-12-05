@@ -48,13 +48,13 @@ class BookingPanel extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(wide ? 24 : 18, 20, wide ? 24 : 18, 22),
       decoration: BoxDecoration(
         color: Charte.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [BoxShadow(color: Charte.panelShadow, blurRadius: 24, offset: Offset(0, 8))],
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Charte.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Overline(dates.length > 1 ? 'Choisissez une date · ${dates.length} dates' : 'Une seule date'),
+          GroupLabel(dates.length > 1 ? 'Les dates' : 'La date'),
           const SizedBox(height: 12),
           _DatePicker(ramble: ramble, dates: dates, wraps: wide),
           const SizedBox(height: 18),
@@ -69,14 +69,14 @@ class BookingPanel extends StatelessWidget {
                   children: [
                     if (date != null) Text(dayLong(date), style: text.titleLarge?.copyWith(fontSize: wide ? 21 : 19)),
                     const SizedBox(height: 4),
-                    Text([ramble.hourText, ?ramble.durationText].where((part) => part.isNotEmpty).join(' · '), style: muted),
+                    Text(ramble.durationText == null ? ramble.hourText : '${ramble.hourText}, pendant ${ramble.durationText}', style: muted),
                     if (ramble.location?.isNotEmpty == true) Text(ramble.location!, style: muted),
                   ],
                 ),
               ),
               if (from != null) ...[
                 const SizedBox(width: 10),
-                PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'DÈS' : null, width: wide ? 92 : 84),
+                PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'dès' : null, width: wide ? 92 : 84),
               ],
             ],
           ),
@@ -195,7 +195,7 @@ class _DatePickerState extends State<_DatePicker> {
     final text = Theme.of(context).textTheme;
     final selected = date.id == widget.ramble.id;
     final day = date.localDate!;
-    final foreground = selected ? Colors.white : Charte.ink;
+    final foreground = selected ? Charte.surface : Charte.ink;
     final label = [_tileDay(day), date.hourText, if (date.isFull) 'complet' else if (date.isFew) 'peu de places'].join(', ');
     return Semantics(
       label: label,
@@ -229,7 +229,7 @@ class _DatePickerState extends State<_DatePicker> {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Colors.white : Charte.muted)),
+                      Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Charte.surface : Charte.muted)),
                       const Spacer(),
                       if (date.isFull || date.isFew)
                         Container(
@@ -238,7 +238,7 @@ class _DatePickerState extends State<_DatePicker> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: date.isFull ? Charte.darkRed : Charte.yellow,
-                            border: Border.all(color: selected ? Colors.white : Colors.transparent),
+                            border: Border.all(color: selected ? Charte.surface : Colors.transparent),
                           ),
                         ),
                     ],
@@ -351,7 +351,6 @@ class BookingBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Charte.surface,
         border: Border(top: BorderSide(color: Charte.line)),
-        boxShadow: [BoxShadow(color: Charte.panelShadow, blurRadius: 16, offset: Offset(0, -4))],
       ),
       padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
       child: SafeArea(
@@ -375,7 +374,7 @@ class BookingBar extends StatelessWidget {
                     ),
                   const SizedBox(height: 2),
                   Text(
-                    [if (date != null) '${_tileDay(date)}, ${ramble.hourText}', ramble.placesText.toLowerCase()].join(' · '),
+                    [if (date != null) '${_tileDay(date)} à ${ramble.hourText}', ramble.placesText.toLowerCase()].join(', '),
                     style: text.labelMedium?.copyWith(color: ramble.isFull ? Charte.darkRed : Charte.muted),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

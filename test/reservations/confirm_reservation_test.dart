@@ -87,7 +87,7 @@ void main() {
 
         expect(api.confirmed, [12]);
         expect(currentLocation(tester), '/mes-reservations/12');
-        expect(find.text('Confirmée'), findsOneWidget);
+        expect(find.text('Confirmée'), findsNWidgets(2), reason: 'the status, and the step done');
       },
     );
   });

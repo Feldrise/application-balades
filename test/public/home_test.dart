@@ -109,7 +109,7 @@ void main() {
 
       testWidgets('tells the essentials in one line, and offers the gift voucher', (tester) async {
         await _onHome(tester, size, () => [], (api) async {
-          expect(find.textContaining(RegExp(r'Dès\s6\sans')), findsOneWidget);
+          expect(find.textContaining(RegExp(r'dès\s6\sans'), findRichText: true), findsOneWidget);
           expect(find.text('Offrez une balade, ils choisiront la date', findRichText: true), findsOneWidget);
 
           await _tap(tester, find.descendant(of: find.byType(HomePage), matching: find.widgetWithText(CallToActionButton, 'Offrir un bon cadeau')));
