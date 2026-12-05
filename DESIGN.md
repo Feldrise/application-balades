@@ -17,6 +17,12 @@ colors:
   pale-pink: "#ffe4e2"
   cream: "#fff6d6"
   pale-green: "#e8f3e6"
+  ochre: "#d9a400"
+  ochre-text: "#6b5200"
+  waiting-text: "#3d4a40"
+  waiting-background: "#e9ede8"
+  spent-background: "#eef1ee"
+  panel-shadow: "#0b2a101f"
 typography:
   display:
     fontFamily: "Lato"
@@ -115,7 +121,7 @@ components:
     rounded: "{rounded.panel}"
     padding: "{spacing.panel}"
   badge-few-places:
-    backgroundColor: "{colors.yellow}"
+    backgroundColor: "{colors.cream}"
     textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     padding: "5px 10px"
@@ -164,25 +170,27 @@ Une forêt claire et sobre, réveillée par le jaune et le vert vif du ticket. T
 - **Vert des icônes** (`Charte.iconGreen`) : icônes (`iconTheme`) et grand texte uniquement. `colorScheme.secondary`.
 
 ### Secondary
-- **Jaune ticket** (`Charte.yellow`) : fond du `CallToActionButton`, étoiles des avis, montant dans l'ovale, badge « Plus que N places », étape courante de la frise, surlignage « la date ». Sur-titres du footer.
+- **Jaune ticket** (`Charte.yellow`) : fond du `CallToActionButton`, étoiles des avis, montant dans l'ovale, étape courante de la frise, surlignage « la date ». Sur-titres du footer.
 
 ### Tertiary
 - **Dégradé du logo** (`Charte.accentTop` → `Charte.accentBottom`, `Charte.accentGradient`, vertical) : ovale du prix, filet de 3 px sous la barre du haut, `AccentRule`, pastille du menu courant. Jamais pour du texte.
 - **Rouge cadeau** (`Charte.giftRed`) : l'étiquette « À OFFRIR » (`GiftSticker`), grand texte seulement.
-- **Crème** (`Charte.cream`) : bande bon cadeau, `TicketBox`, avertissements, statuts « à confirmer / à payer ». `tertiaryContainer`.
+- **Crème** (`Charte.cream`) : bande bon cadeau, `TicketBox`, avertissements, statuts « à confirmer / à payer », badge « Plus que N places » (texte encre). `tertiaryContainer`.
+- **Ocre** (`Charte.ochre`) : pointillés des boîtes ticket. **Ocre sombre** (`Charte.ochreText`) : texte sur crème (avertissements, « à confirmer », « à payer »).
 
 ### Neutral
 - **Encre** (`Charte.ink`) : texte, texte du bouton jaune et son contour 2 px, fond des snackbars.
 - **Gris mousse** (`Charte.muted`) : texte secondaire, `bodySmall`, `labelSmall`, labels de champs.
 - **Lisière** (`Charte.background`) : fond des pages (`scaffoldBackgroundColor`), aussi `theme_color` web `#F6F8F4`.
 - **Blanc** (`Charte.surface`) : barre du haut, cartes, panneaux, champs, dialogues.
-- **Filet** (`Charte.line`) : séparateurs, bordures de champs et de cartes. `outlineVariant`.
+- **Filet** (`Charte.line`) : séparateurs, bordures de cartes. `outlineVariant`. Le bord d'un champ est en `Charte.muted` (`outline`) pour lire à 3:1.
+- **Liste d'attente** (`Charte.waitingText` sur `Charte.waitingBackground`) ; **épuisé** (`Charte.spentBackground`) : ce qui ne sert plus, un bon dépensé.
 - **Vert pâle** (`Charte.paleGreen`) : couverture absente, chips sélectionnés, panneau rendez-vous, notices info/terminé, statut confirmé.
 - **Rouge sombre sur rose pâle** (`Charte.darkRed` / `Charte.palePink`) : complet, erreurs, annulé, lien « Annuler la réservation ».
 - Paliers `surfaceContainer*` codés en dur dans `a2ColorScheme()` (`#eff3ed`, `#e9efe7`, `#e2e9e1`, `surfaceDim #e4ebe3`).
 
 ### Named Rules
-**La règle du jaune rare.** Le jaune signifie « réserver, offrir, payer » ou une urgence réelle (≤ 3 places, étape à faire maintenant). Partout ailleurs, l'action est en vert d'ombre. Le badge de places n'apparaît dans le catalogue que s'il est urgent, « pour que le jaune garde son urgence » (`places_badge.dart`).
+**La règle du jaune rare.** Le jaune signifie « réserver, offrir, payer » ou l'étape à faire maintenant. Partout ailleurs, l'action est en vert d'ombre. Le badge « Plus que N places » est crème et encre : en jaune, il passait pour un bouton ; il n'apparaît dans le catalogue que s'il est urgent (`places_badge.dart`).
 
 **La règle du vert qui ne parle pas.** Les verts vifs du dégradé ne portent jamais de texte ; le texte vert est en `shadowGreen`, le grand texte peut être en `iconGreen`.
 
@@ -220,8 +228,8 @@ Une forêt claire et sobre, réveillée par le jaune et le vert vif du ticket. T
 Plat par défaut : `elevation: 0` sur barre d'app, cartes et boutons, `surfaceTint` transparent. La profondeur vient du contraste blanc sur lisière et des filets. Deux familles d'ombres seulement :
 
 ### Shadow Vocabulary
-- **Ombre de ticket** (décalage plein `Charte.shadowGreen`, 4×4 px, 3×3 en compact, sans flou) : uniquement le `CallToActionButton`. Reprise en 1.5 px sur le montant jaune de l'ovale.
-- **Ombre de feuille** (vert-noir `#0b2a10` à 8–12 % d'opacité, flou 16–24, décalage y 6–10) : panneaux flottants : `TunnelPanel` blanc, panneau de réservation, carte du héros téléphone, aperçu du bon, carte de solde ; inversée (y −4) pour les barres fixes du bas.
+- **Ombre de ticket** (décalage plein `Charte.shadowGreen`, 4×4 px, 3×3 en compact, sans flou) : uniquement le `CallToActionButton`. Le montant jaune de l'ovale reprend ce vert en contour.
+- **Ombre de feuille** (`Charte.panelShadow`, vert-noir `#0b2a10` à 12 %, 8–10 % via `withAlpha` ; flou 16–24, décalage y 6–10) : panneaux flottants : `TunnelPanel` blanc, panneau de réservation, carte du héros téléphone, aperçu du bon, carte de solde ; inversée (y −4) pour les barres fixes du bas.
 
 ### Named Rules
 **La règle de l'ombre unique.** Seul le bouton jaune a une ombre dure. Une carte de liste reste plate avec un filet ; seul un panneau qui porte une action ou un récapitulatif flotte.
@@ -240,7 +248,7 @@ Coins doux, arrondis croissants avec la taille de l'objet : 8 px tampons et vign
 
 ### Chips
 - **Style** : blanc, bordure `Charte.line`, pilule, `labelMedium`, sans coche ; sélectionné en vert pâle (`chipTheme`).
-- **Badges** : `PlacesBadge` (jaune ≤ 3 places, rose/rouge complet, vert pâle sur la fiche), `BookingStatusPill` (jaune à confirmer maintenant, crème à confirmer/payer, vert pâle confirmé, gris liste d'attente, rose annulé, icône + Lato 800 12.5 px).
+- **Badges** : `PlacesBadge` (crème + encre ≤ 3 places, rose/rouge complet, vert pâle sur la fiche), `BookingStatusPill` (jaune à confirmer maintenant, crème à confirmer/payer, vert pâle confirmé, gris liste d'attente, rose annulé, icône + Lato 800 12.5 px).
 
 ### Cards / Containers
 - **Carte balade** (`RambleWideCard`) : blanche, coins 16, filet, pas d'ombre ; couverture à gauche (260 / 112 px) avec `DateStamp`, puis heure · durée · zone, titre, `GuidesLine`, « Aussi le … », `PriceOval` et badge.
@@ -249,7 +257,7 @@ Coins doux, arrondis croissants avec la taille de l'objet : 8 px tampons et vign
 - **Notice** (`TunnelNotice`) : coins 12, padding 14, icône 19 px ; info/terminé vert pâle, avertissement crème, erreur rose.
 
 ### Inputs / Fields
-- **Style** : `OutlineInputBorder` coins 12, fond blanc (blanc aussi au survol : gris se lirait désactivé), bordure `line`, padding 14, label Lora muted.
+- **Style** : `OutlineInputBorder` coins 12, fond blanc (blanc aussi au survol : gris se lirait désactivé), bordure `muted` (3:1), padding 14, label Lora muted.
 - **Focus** : bordure vert d'ombre 2 px, label flottant vert. **Erreur** : rouge sombre 2 px, message `bodySmall` rouge, jusqu'à 3 lignes.
 
 ### Navigation
@@ -258,13 +266,23 @@ Coins doux, arrondis croissants avec la taille de l'objet : 8 px tampons et vign
 - **Footer** (`PublicFooter`) : vert d'ombre plein, texte blanc 80 %, sur-titres jaunes, logo sur cartouche blanc coins 14, l'homme aux jumelles debout dessus.
 
 ### Ovale prix (signature)
-`PriceOval` : « DÈS » blanc + montant jaune Lato 900 sur le dégradé du logo, incliné, ombre verte 1.5 px ; largeur 72–92 px.
+`PriceOval` : légende encre Lato 900 (11 px au moins, sans mise à l'échelle) au-dessus du montant jaune Lato 900, cerné de vert d'ombre tout autour, sur le dégradé du logo, incliné ; largeur 72–110 px. Légende « DÈS » si la balade a plusieurs tarifs, « EX. » pour un montant d'exemple (bande bon cadeau).
+
+### Montants
+Un espace insécable précède toujours « € » (`euros()` dans `ramble_facts.dart`, `formatCents()` / `formatMoney()` dans `reservation_format.dart`, `\u00a0€` dans un texte écrit à la main), comme avant « ? » et « ! » dans les titres du parcours.
 
 ### Illustrations
 Trois personnages au trait noir (`assets/illustrations/*.webp`), toujours décoratifs (`ExcludeSemantics`) sauf états vides où ils portent un `semanticLabel`. Ancrés : l'homme aux jumelles sur le footer, la femme au panier sur la bande bon cadeau, la créatrice près du héros, du menu et des confirmations.
 
+### Focus et cibles
+- Les contrôles Material (boutons, champs, chips) gardent leur focus thémé. Tout contrôle maison à base d'`InkWell` (carte, case du calendrier, tuile de date ou de montant, ligne de réservation, question de FAQ, lien texte) est enveloppé dans `FocusRing` (`lib/core/widgets/focus_ring.dart`) : anneau encre 2 px, 2 px autour, au clavier seulement, rien au repos. Il se pose hors du `Material` qui découpe, avec le `borderRadius` du contrôle ; jaune sur le footer.
+- Une cible tactile fait 48 px au moins (`BackLink`, `ActionLink`, bascule « Choisir une date ») ; deux liens d'action voisins sont espacés de 24 px.
+
+### Titres de page
+Chaque page publique passe `title:` à `PublicPage` / `TunnelPage` / `NarrowPurchasePage` : le titre qu'elle affiche (« Le programme des balades », le titre de la balade, « Qui vient ? », « Mes réservations »…), montré « … · Balade EcoLogique » dans l'onglet ; l'accueil garde le seul nom du site.
+
 ### Mouvement
-Minimal : fondu `Curves.easeInOutCirc` entre pages (`routes.dart`), fondu 200 ms du menu, défilement 400 ms `easeInOut` vers une section du formulaire bon cadeau. Pas d'animation décorative ; la réduction des animations système n'est pas encore lue.
+Minimal : fondu `Curves.easeInOutCirc` entre pages sur le web, transitions natives sur Android et iOS (`routes.dart`), fondu 200 ms du menu, défilement 400 ms `easeInOut` vers une section du formulaire bon cadeau. Pas d'animation décorative ; la réduction des animations système n'est pas encore lue.
 
 ## Do's and Don'ts
 
@@ -275,6 +293,7 @@ Minimal : fondu `Curves.easeInOutCirc` entre pages (`routes.dart`), fondu 200 ms
 - **Do** suivre l'échelle d'arrondis 8 / 12 / 16 / 20 / 99 selon la taille de l'objet.
 - **Do** écrire au vouvoiement, en phrases courtes qui disent quoi faire et quand, avec le vocabulaire de `../GLOSSARY.md`.
 - **Do** garder les illustrations décoratives hors de l'arbre sémantique.
+- **Do** poser `FocusRing` sur tout contrôle maison, et donner un `title:` à toute nouvelle page.
 
 ### Don't:
 - **Don't** mettre du jaune hors des trois gestes clés et des urgences réelles.
