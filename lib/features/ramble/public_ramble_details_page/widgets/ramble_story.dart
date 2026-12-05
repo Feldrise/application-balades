@@ -1,6 +1,6 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
+import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/guides/presented_guides.dart';
-import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/themes/charte.dart';
@@ -18,28 +18,31 @@ class RambleStory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final meeting = [?ramble.meetingPoint?.trim(), ?ramble.location?.trim()].where((part) => part.isNotEmpty).join(', ');
+    final length = [?ramble.durationText, ?rambleDifficultyLabels[ramble.difficulty]?.toLowerCase()].join(', ');
     final practical = [
-      if (ramble.meetingPoint?.trim().isNotEmpty == true) ('Rendez-vous', ramble.meetingPoint!.trim(), Icons.place_outlined),
-      if (ramble.equipmentNeeded?.trim().isNotEmpty == true) ('À prévoir', ramble.equipmentNeeded!.trim(), Icons.backpack_outlined),
-      if (ramble.prerequisites?.trim().isNotEmpty == true) ('Bon à savoir', ramble.prerequisites!.trim(), Icons.info_outline),
+      if (meeting.isNotEmpty) ('Rendez-vous', capitalized(meeting)),
+      if (length.isNotEmpty) ('Durée', capitalized(length)),
+      if (ramble.equipmentNeeded?.trim().isNotEmpty == true) ('À prévoir', ramble.equipmentNeeded!.trim()),
+      if (ramble.prerequisites?.trim().isNotEmpty == true) ('Bon à savoir', ramble.prerequisites!.trim()),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (ramble.description?.trim().isNotEmpty == true) ...[
-          const _Heading(overline: 'Ce que vous allez découvrir', title: 'La balade'),
+          const _Heading(title: 'La balade'),
           const SizedBox(height: 12),
           Text(ramble.description!.trim(), style: text.bodyLarge?.copyWith(fontSize: wide ? 17 : 16, height: 1.65)),
           const SizedBox(height: 40),
         ],
         if (practical.isNotEmpty) ...[
-          const _Heading(overline: 'Avant de partir', title: 'Infos pratiques'),
-          const SizedBox(height: 4),
-          for (final (label, value, icon) in practical) _PracticalLine(label: label, value: value, icon: icon),
+          const _Heading(title: 'Infos pratiques'),
+          const SizedBox(height: 16),
+          for (final (i, (label, value)) in practical.indexed) _PracticalLine(label: label, value: value, last: i == practical.length - 1, wide: wide),
           const SizedBox(height: 40),
         ],
         if (ramble.guides.isNotEmpty) ...[
-          _Heading(overline: 'Qui vous accompagne', title: ramble.guides.length > 1 ? 'Vos guides' : 'Votre guide'),
+          _Heading(title: ramble.guides.length > 1 ? 'Vos guides' : 'Votre guide'),
           const SizedBox(height: 18),
           for (final guide in ramble.guides)
             Padding(
@@ -54,53 +57,49 @@ class RambleStory extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading({required this.overline, required this.title});
+  const _Heading({required this.title});
 
-  final String overline;
   final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Overline(overline),
-        const SizedBox(height: 6),
-        Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 22)),
-      ],
-    );
+    return Semantics(header: true, headingLevel: 2, child: Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 24)));
   }
 }
 
+/// A row of « Infos pratiques »: the label on the left, the value on the right, between hairlines. On a phone, the
+/// label above the value.
 class _PracticalLine extends StatelessWidget {
-  const _PracticalLine({required this.label, required this.value, required this.icon});
+  const _PracticalLine({required this.label, required this.value, required this.last, required this.wide});
 
   final String label;
   final String value;
-  final IconData icon;
+  final bool last;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: Charte.iconGreen, size: 22),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+    final name = Text(label, style: text.titleMedium);
+    final content = Text(value, style: text.bodyLarge?.copyWith(color: Charte.muted));
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(
+          top: const BorderSide(color: Charte.line),
+          bottom: last ? const BorderSide(color: Charte.line) : BorderSide.none,
+        ),
+      ),
+      child: wide
+          ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: text.titleSmall),
-                const SizedBox(height: 4),
-                Text(value, style: text.bodyMedium?.copyWith(color: Charte.muted)),
+                SizedBox(width: 150, child: name),
+                const SizedBox(width: 16),
+                Expanded(child: content),
               ],
-            ),
-          ),
-        ],
-      ),
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, const SizedBox(height: 4), content]),
     );
   }
 }
@@ -122,7 +121,7 @@ class _GuideBlock extends StatelessWidget {
       child: Center(child: Icon(Icons.person, color: Charte.iconGreen, size: 40)),
     );
     final portrait = ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(14),
       child: SizedBox(
         width: wide ? 200 : 104,
         height: wide ? 240 : 128,
@@ -142,8 +141,11 @@ class _GuideBlock extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (guide.topics.isNotEmpty) ...[Overline(guide.topics), const SizedBox(height: 6)],
-              Text(guide.fullName, style: text.titleLarge?.copyWith(fontSize: wide ? 26 : 20)),
+              Text(guide.fullName, style: text.headlineSmall?.copyWith(fontSize: wide ? 26 : 21)),
+              if (guide.topics.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(guide.topics, style: text.labelLarge?.copyWith(fontSize: 15, color: Charte.shadowGreen)),
+              ],
               if (guide.pitch.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -168,7 +170,7 @@ class _GiftNudge extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
-      decoration: BoxDecoration(color: Charte.cream, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: Charte.cream, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           Expanded(
@@ -179,13 +181,7 @@ class _GiftNudge extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text('Un bon cadeau du montant de votre choix, valable 12 mois : ils choisiront la date.', style: text.bodySmall),
                 const SizedBox(height: 6),
-                TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => context.go('/bon-cadeau'),
-                  icon: const Icon(Icons.arrow_forward, size: 18),
-                  iconAlignment: IconAlignment.end,
-                  label: const Text('Offrir un bon cadeau'),
-                ),
+                UnderlinedLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),
               ],
             ),
           ),
