@@ -53,6 +53,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    # The univers and the balades of the past season shown as examples on the gift voucher page (lib/features/gift_vouchers/example_season.dart)
+    - assets/images/univers/
+    - assets/images/exemples/
     - assets/illustrations/
     - assets/fonts/OFL-Lato.txt
     - assets/fonts/OFL-Lora.txt

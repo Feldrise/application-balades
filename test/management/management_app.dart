@@ -6,6 +6,7 @@ import 'package:balade/features/authentication/data/models/authed_user/authed_us
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/navigation/routes.dart';
+import 'package:balade/features/newsletter/newsletter_service.dart';
 import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
@@ -144,10 +145,21 @@ class FakeApi {
   /// The copies made by duplicating a balade; the API serves them as balades too.
   final List<Ramble> duplicates = [];
 
+  /// The emails subscribed to the newsletter.
+  final List<String> newsletterSubscriptions = [];
+
+  /// When set, the API refuses the newsletter subscriptions with this answer.
+  http.Response? newsletterRefusal;
+
   Future<http.Response> handle(http.Request request) async {
     requests.add(request);
     final path = request.url.path;
     if (unanswered.any((p) => p.allMatches(path).isNotEmpty)) return Completer<http.Response>().future;
+    if (request.method == 'POST' && path.endsWith('/newsletter/subscriptions')) {
+      if (newsletterRefusal != null) return newsletterRefusal!;
+      newsletterSubscriptions.add((jsonDecode(request.body) as Map<String, Object?>)['email']! as String);
+      return http.Response('', 202);
+    }
     if (request.method == 'GET' && path.endsWith('/guides/me')) {
       return myGuide == null ? http.Response('{"error":"not found"}', 404) : _json(myGuide!.toJson());
     }
@@ -261,6 +273,7 @@ Future<void> pumpManagementApp(WidgetTester tester, {required FakeApi api, requi
         // ReservationsService.instance keeps the client of the first test that touches it: pages get the fake one through the provider
         reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle))),
         giftVouchersServiceProvider.overrideWithValue(GiftVouchersService(client: MockClient(api.handle))),
+        newsletterServiceProvider.overrideWithValue(NewsletterService(client: MockClient(api.handle))),
         cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(

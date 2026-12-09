@@ -25,6 +25,9 @@ abstract class GiftVoucherPurchase with _$GiftVoucherPurchase {
     @Default('') String buyerName,
     @Default('') String buyerEmail,
 
+    /// The buyer subscribes to the newsletter with the purchase, once it is paid.
+    @Default(false) bool newsletter,
+
     /// The balade the buyer comes from (`?balade=`), and the amount its adult tariff gave (`?montant=`).
     int? rambleId,
     int? tariffAmount,
@@ -98,6 +101,9 @@ class GiftVoucherPurchaseNotifier extends StateNotifier<GiftVoucherPurchase> {
     if (next != state) _edit(next);
   }
 
+  /// Ticks or unticks the subscription of the buyer to the newsletter, sent with the purchase.
+  void subscribeToNewsletter(bool newsletter) => _edit(state.copyWith(newsletter: newsletter));
+
   /// A voucher changed is paid by a new payment.
   void _edit(GiftVoucherPurchase next) => state = next.copyWith(payment: null);
 
@@ -117,6 +123,7 @@ class GiftVoucherPurchaseNotifier extends StateNotifier<GiftVoucherPurchase> {
         amount: amount * 100,
         beneficiaryName: state.beneficiary.trim(),
         message: state.message.trim(),
+        newsletter: state.newsletter,
       );
       state = state.copyWith(isSending: false, payment: payment, paymentError: null);
       return true;

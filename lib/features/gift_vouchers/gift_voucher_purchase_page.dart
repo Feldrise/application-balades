@@ -4,12 +4,14 @@ import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_payment_page.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
+import 'package:balade/features/gift_vouchers/widgets/example_season_sections.dart';
 import 'package:balade/features/gift_vouchers/widgets/purchase_kit.dart';
 import 'package:balade/features/gift_vouchers/widgets/gift_sale_sections.dart';
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_balance_lookup.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public_rambles_page/catalogue_providers.dart';
 import 'package:balade/themes/charte.dart';
@@ -162,17 +164,22 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         GiftHero(onCompose: () => _scrollTo(_formSection), onBalance: () => _scrollTo(_balanceSection)),
         spaced(const GiftPerks(), top: wide ? 72 : 40),
         spaced(form, top: wide ? null : 48),
+        spaced(const GiftTimeline()),
+        if (payable != null && payable.isNotEmpty) spaced(GiftProgramme(payable: payable)),
+        spaced(const GiftUnivers()),
         spaced(const GiftHowItWorks()),
-        spaced(GiftProgramme(payable: payable)),
         spaced(const GiftFaq()),
+        spaced(const PublicGrid(child: NewsletterSignup(title: 'Vous avez reçu un bon ? Recevez la newsletter qui annonce les balades'))),
         spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
       ],
     );
   }
 
-  /// The line under the amounts: what the amount lets offer on the programme.
+  /// The line under the amounts: what the amount lets offer on the programme, or on the example season with too few
+  /// balades upcoming, but always on the balade the buyer comes from.
   String _coverage(GiftVoucherPurchase purchase, List<Ramble>? upcoming, List<Ramble>? payable, int amount) {
     final fromBalade = purchase.offersTheBalade ? upcoming?.where((ramble) => ramble.id == purchase.rambleId).firstOrNull : null;
+    if (fromBalade == null && offersOnTheExamples(payable)) return exampleCoverageText(amount);
     return coverageText(payable, amount, balade: fromBalade?.title);
   }
 
@@ -191,6 +198,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         Text('Votre bon, tel qu\'il sera imprimé', style: text.labelMedium?.copyWith(color: Charte.muted)),
         const SizedBox(height: 12),
         VoucherPreview(amount: amount ?? defaultSuggestedAmount, faded: amount == null, fromLine: purchase.fromLine, message: purchase.message),
+        if (loaded) VoucherIdeas(payable: payable, amount: amount ?? defaultSuggestedAmount),
       ],
     );
 
@@ -285,6 +293,18 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           autofillHints: const [AutofillHints.email],
           decoration: const InputDecoration(labelText: 'Votre email *', helperText: 'Le bon vous y est envoyé, à vous de le transmettre'),
           validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
+        ),
+        // Its own Material: the ticket band paints its colour under the form, hiding the ink of the tile otherwise
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: purchase.newsletter,
+            onChanged: (ticked) => _purchase.subscribeToNewsletter(ticked ?? false),
+            title: const Text('M\'inscrire à la newsletter qui annonce les balades'),
+            subtitle: const Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.'),
+          ),
         ),
         if (!wide) ...[const SizedBox(height: 28), preview],
         if (purchase.purchaseError != null) ...[

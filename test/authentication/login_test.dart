@@ -106,7 +106,7 @@ void main() {
       final hold = api.hold = Completer<void>();
       await tester.tap(button);
       await tester.pump();
-      GoRouter.of(tester.element(find.byType(Form))).go('/balades');
+      GoRouter.of(tester.element(find.byType(Form).first)).go('/balades');
       await tester.pumpAndSettle();
       hold.complete();
       await tester.pumpAndSettle();

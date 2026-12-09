@@ -175,7 +175,7 @@ void main() {
 
       testWidgets('the search finds a balade by a word of its title', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 21)]), (api) async {
-          await tester.enterText(find.byType(TextField), 'gayeulles');
+          await tester.enterText(find.byType(TextField).first, 'gayeulles');
           await tester.pumpAndSettle();
           expect(find.text('Balade des Gayeulles'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsNothing);
