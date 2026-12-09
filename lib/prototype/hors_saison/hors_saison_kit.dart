@@ -86,7 +86,8 @@ class OnlineBadge extends StatelessWidget {
   }
 }
 
-/// La frise « Quand pourront-ils l'utiliser ? » : aujourd'hui, le programme, la saison, la fin de validité.
+/// La frise « Quand pourront-ils l'utiliser ? » : aujourd'hui, les balades publiées au fil de l'eau (au moins un mois
+/// à l'avance), la belle saison, la fin de validité. Pas de « sortie du programme » : il n'y en a pas.
 class SeasonTimeline extends StatelessWidget {
   const SeasonTimeline({super.key, this.compact = false});
 
@@ -94,8 +95,12 @@ class SeasonTimeline extends StatelessWidget {
 
   static final steps = [
     (Icons.card_giftcard, 'Aujourd\'hui', 'Vous offrez le bon. Il est valable 12 mois.'),
-    (Icons.campaign_outlined, 'Fin février 2027', 'Le programme 2027 est publié. Ils choisissent leur balade et leur date.'),
-    (Icons.forest_outlined, 'Mars à novembre 2027', 'La saison. En 2026 : $sorties2026 sorties, dont $sortiesEnLigne2026 payables avec un bon.'),
+    (
+      Icons.event_note_outlined,
+      'Au fil de l\'année',
+      'Les balades sont publiées au fur et à mesure, au moins un mois avant la date, souvent plus : le temps de choisir et de s\'organiser.',
+    ),
+    (Icons.forest_outlined, 'Surtout de mars à novembre', 'La belle saison. En 2026 : $sorties2026 sorties, dont $sortiesEnLigne2026 payables avec un bon.'),
     (Icons.event_busy_outlined, 'Décembre 2027', 'Fin de validité. Le solde reste utilisable jusque-là.'),
   ];
 
@@ -267,11 +272,11 @@ class OffSeasonQuestion extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Le programme 2027 n\'est pas encore sorti : le bon reste-t-il intéressant ?', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text('Aucune balade n\'est annoncée pour l\'instant : le bon reste-t-il intéressant ?', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text(
-              'Oui : il est valable 12 mois, donc toute la saison 2027. Le programme sort vers $programmeAnnonce, '
-              'les premières sorties ont lieu en $premieresSorties.',
+              'Oui : il est valable 12 mois, donc toute la saison 2027. Les balades sont publiées au fil de l\'eau, '
+              'au moins un mois avant leur date : il reste toujours le temps de réserver.',
               style: text.bodyMedium?.copyWith(color: Charte.muted),
             ),
           ],

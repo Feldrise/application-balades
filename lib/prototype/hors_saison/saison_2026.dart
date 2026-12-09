@@ -250,9 +250,6 @@ const sorties2026 = 85;
 const balades2026 = 17;
 const sortiesEnLigne2026 = 74;
 
-/// Placeholders à confirmer avec les guides.
-const programmeAnnonce = 'fin février 2027';
-const premieresSorties = 'mars 2027';
 
 /// Ce que [amount] aurait offert en 2026 : les balades payables en ligne, de la plus « remplie » à la moins.
 List<(Balade2026, int)> whatItBuys(int amount, {int max = 3}) {

@@ -29,7 +29,7 @@ class OffSeasonRibbon extends StatelessWidget {
               child: Text('Hors saison', style: text.labelMedium?.copyWith(fontWeight: FontWeight.w900)),
             ),
             const SizedBox(height: 10),
-            Text('La saison 2027 se prépare, le bon l\'attend', style: text.headlineSmall),
+            Text('Les balades 2027 arrivent au fil de l\'eau, le bon les attend', style: text.headlineSmall),
             const SizedBox(height: 24),
             const SeasonTimeline(compact: true),
           ],
@@ -163,7 +163,7 @@ class VoucherIdeas extends StatelessWidget {
   }
 }
 
-/// Dans le formulaire : « Prévenir [bénéficiaire] quand le programme 2027 sort », avec son email.
+/// Dans le formulaire : « Prévenir [bénéficiaire] quand une nouvelle balade est publiée », avec son email.
 class NotifyBeneficiaryField extends StatefulWidget {
   const NotifyBeneficiaryField({super.key, required this.beneficiary});
 
@@ -187,8 +187,8 @@ class _NotifyBeneficiaryFieldState extends State<NotifyBeneficiaryField> {
           controlAffinity: ListTileControlAffinity.leading,
           value: _on,
           onChanged: (v) => setState(() => _on = v ?? false),
-          title: Text('Prévenir $who quand le programme 2027 sort'),
-          subtitle: const Text('Un seul email, le jour de l\'ouverture des réservations. Le bon reste envoyé à vous.'),
+          title: Text('Prévenir $who quand une nouvelle balade est publiée'),
+          subtitle: const Text('Un email par balade publiée, au moins un mois avant sa date. Le bon reste envoyé à vous.'),
         ),
         if (_on)
           TextField(

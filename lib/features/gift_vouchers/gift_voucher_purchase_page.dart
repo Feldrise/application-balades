@@ -230,8 +230,8 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
               const PublicGrid(
                 child: ProgrammeAlert(
                   dark: true,
-                  title: 'Vous avez reçu un bon ? On vous prévient dès que le programme 2027 sort.',
-                  detail: 'Un seul email, le jour où les premières dates sont ouvertes à la réservation.',
+                  title: 'Vous avez reçu un bon ? On vous prévient dès qu\'une nouvelle balade est publiée.',
+                  detail: 'Un email quand une balade arrive, au moins un mois avant sa date. Désinscription en un clic.',
                 ),
               ),
               top: 32,

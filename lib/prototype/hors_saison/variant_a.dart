@@ -61,7 +61,7 @@ class RetroBand extends StatelessWidget {
           const SizedBox(height: 16),
           PublicGrid(
             child: Text(
-              'Le programme 2027 se prépare. Votre bon sera valable toute la saison.',
+              'Les balades 2027 arrivent au fil de l\'eau. Votre bon sera valable toute la saison.',
               style: text.titleMedium?.copyWith(color: Colors.white),
             ),
           ),
