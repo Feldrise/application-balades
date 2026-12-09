@@ -1,4 +1,5 @@
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:clock/clock.dart';
@@ -144,7 +145,7 @@ void main() {
           await _tap(tester, _cta('Payer 70\u00a0€'));
 
           expect(api.purchases, [
-            {'buyer_name': 'Alice Martin', 'buyer_email': 'alice@example.com', 'amount': 7000, 'beneficiary_name': 'Léa', 'message': 'Joyeux anniversaire !'},
+            {'buyer_name': 'Alice Martin', 'buyer_email': 'alice@example.com', 'amount': 7000, 'beneficiary_name': 'Léa', 'message': 'Joyeux anniversaire !', 'newsletter': false},
           ]);
           expect(find.text('Plus qu\'à payer'), findsOneWidget);
           expect(find.text('Pour Léa, de la part de Alice Martin'), findsOneWidget);
@@ -454,6 +455,7 @@ void main() {
         'amount': 4000,
         'beneficiary_name': 'b' * 60,
         'message': 'm' * 300,
+        'newsletter': false,
       });
     });
   });
@@ -474,6 +476,45 @@ void main() {
           expect(find.textContaining('Une erreur est survenue'), findsNothing);
         },
       );
+    });
+  }
+
+  for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
+    testWidgets('the buyer subscribes to the newsletter with the purchase, by a box under their email unticked at first $name', (tester) async {
+      await _onPage(size: size, tester, (api) async {
+        final box = find.widgetWithText(CheckboxListTile, 'M\'inscrire à la newsletter qui annonce les balades');
+        expect(tester.widget<CheckboxListTile>(box).value, isFalse);
+        expect(tester.getTopLeft(box).dy, greaterThan(tester.getTopLeft(find.widgetWithText(TextFormField, 'Votre email *')).dy));
+
+        await _fillBuyer(tester);
+        await _tap(tester, box);
+        expect(tester.widget<CheckboxListTile>(box).value, isTrue);
+        await _tap(tester, _cta('Payer 40\u00a0€'));
+
+        expect(api.purchases.single['newsletter'], isTrue);
+        expect(api.newsletterSubscriptions, isEmpty, reason: 'the API subscribes the buyer once the payment is confirmed');
+      });
+    });
+
+    testWidgets('« Vous avez reçu un bon ? » offers the newsletter, after the questions and before the balance $name', (tester) async {
+      await _onPage(size: size, tester, (api) async {
+        const title = 'Vous avez reçu un bon ? Recevez la newsletter qui annonce les balades';
+        double top(String text) => tester.getTopLeft(find.text(text)).dy;
+        expect([
+          top('Questions fréquentes'),
+          top(title),
+          top('Consultez son solde'),
+        ], orderedEquals([top('Questions fréquentes'), top(title), top('Consultez son solde')]..sort()));
+
+        final signup = find.ancestor(of: find.text(title), matching: find.byType(NewsletterSignup));
+        final field = find.descendant(of: signup, matching: find.byType(TextFormField));
+        await tester.ensureVisible(field);
+        await tester.enterText(field, 'lea@example.com');
+        await _tap(tester, find.descendant(of: signup, matching: find.text('M\'inscrire')));
+
+        expect(api.newsletterSubscriptions, ['lea@example.com']);
+        expect(find.descendant(of: signup, matching: find.text('Vérifiez votre boîte mail pour confirmer votre inscription')), findsOneWidget);
+      });
     });
   }
 }

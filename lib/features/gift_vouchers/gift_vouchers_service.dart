@@ -331,8 +331,16 @@ class GiftVouchersService {
     return (_decode(response, 200) as Map<String, Object?>)['available'] == true;
   }
 
-  /// Prepares the card payment of a voucher of [amount] cents on the Stripe of the collector.
-  Future<PaymentToMake> purchase({required String buyerName, required String buyerEmail, required int amount, String? beneficiaryName, String? message}) async {
+  /// Prepares the card payment of a voucher of [amount] cents on the Stripe of the collector. With [newsletter], the
+  /// buyer is subscribed to the newsletter once the payment is confirmed.
+  Future<PaymentToMake> purchase({
+    required String buyerName,
+    required String buyerEmail,
+    required int amount,
+    String? beneficiaryName,
+    String? message,
+    bool newsletter = false,
+  }) async {
     final response = await _send(
       () => _client.post(
         Uri.parse('$_serviceUrl/purchases'),
@@ -343,6 +351,7 @@ class GiftVouchersService {
           'amount': amount,
           if (beneficiaryName != null && beneficiaryName.isNotEmpty) 'beneficiary_name': beneficiaryName,
           if (message != null && message.isNotEmpty) 'message': message,
+          'newsletter': newsletter,
         }),
       ),
     );

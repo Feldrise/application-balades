@@ -11,6 +11,7 @@ import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_balance_lookup.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public_rambles_page/catalogue_providers.dart';
 import 'package:balade/themes/charte.dart';
@@ -168,6 +169,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         spaced(const GiftUnivers()),
         spaced(const GiftHowItWorks()),
         spaced(const GiftFaq()),
+        spaced(const PublicGrid(child: NewsletterSignup(title: 'Vous avez reçu un bon ? Recevez la newsletter qui annonce les balades'))),
         spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
       ],
     );
@@ -291,6 +293,18 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           autofillHints: const [AutofillHints.email],
           decoration: const InputDecoration(labelText: 'Votre email *', helperText: 'Le bon vous y est envoyé, à vous de le transmettre'),
           validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
+        ),
+        // Its own Material: the ticket band paints its colour under the form, hiding the ink of the tile otherwise
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: purchase.newsletter,
+            onChanged: (ticked) => _purchase.subscribeToNewsletter(ticked ?? false),
+            title: const Text('M\'inscrire à la newsletter qui annonce les balades'),
+            subtitle: const Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.'),
+          ),
         ),
         if (!wide) ...[const SizedBox(height: 28), preview],
         if (purchase.purchaseError != null) ...[
