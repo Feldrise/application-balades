@@ -1,5 +1,7 @@
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/newsletter/newsletter_signup.dart';
+import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,7 +11,7 @@ import '../management/management_app.dart';
 import '../public/public_app.dart';
 
 /// The subscription form of the page body, not the footer's.
-Finder _signupOnPage() => find.byType(NewsletterSignup).first;
+Finder _signupOnPage() => _pageSignups().first;
 
 Finder _within(Finder signup, Finder matching) => find.descendant(of: signup, matching: matching);
 
@@ -108,4 +110,54 @@ void main() {
       });
     });
   }
+
+  group('in the empty states', () {
+    for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
+      testWidgets('a catalogue with no balade offers the newsletter $name', (tester) async {
+        await _on(tester, '/balades', size, () => [], () async {
+          expect(find.text('Aucune balade ne correspond'), findsOneWidget);
+          await _subscribe(tester, _signupOnPage(), 'lea@example.com');
+          expect(find.text('Vérifiez votre boîte mail pour confirmer votre inscription'), findsOneWidget);
+        });
+      });
+
+      testWidgets('the end of the catalogue, with no later month, offers the newsletter $name', (tester) async {
+        await _on(tester, '/balades', size, () => [balade(1, inDays: 3)], () async {
+          expect(find.textContaining('C\'est tout pour l\'instant'), findsOneWidget);
+          expect(_pageSignups(), findsOneWidget);
+        });
+      });
+
+      testWidgets('a home page with no balade to come offers the newsletter $name', (tester) async {
+        await _on(tester, '/', size, () => [], () async {
+          expect(find.text('Les prochaines dates arrivent bientôt.'), findsOneWidget);
+          await _subscribe(tester, _signupOnPage(), 'lea@example.com');
+          expect(find.text('Vérifiez votre boîte mail pour confirmer votre inscription'), findsOneWidget);
+        });
+      });
+    }
+
+    testWidgets('a home page with balades to come leaves the newsletter to the footer', (tester) async {
+      await _on(tester, '/', phone, () => [balade(1, inDays: 3)], () async {
+        expect(_pageSignups(), findsNothing);
+      });
+    });
+  });
 }
+
+/// The subscription forms of the page body, outside the footer.
+Finder _pageSignups() => find.byElementPredicate(
+  (element) => element.widget is NewsletterSignup && element.findAncestorWidgetOfExactType<PublicFooter>() == null,
+  description: 'NewsletterSignup outside the footer',
+);
+
+/// Runs [body] on [location], on Sunday 29 November 2026, with the balades [rambles] makes served by the API.
+Future<void> _on(WidgetTester tester, String location, Size size, List<Ramble> Function() rambles, Future<void> Function() body) =>
+    withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+      final api = FakeApi(rambles: rambles());
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: location, size: size);
+        await body();
+        expectNoOverflow(tester);
+      });
+    });

@@ -3,6 +3,7 @@ import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/guides/presented_guides.dart';
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/ramble/public_rambles_page/catalogue_providers.dart';
@@ -395,7 +396,8 @@ class _RamblesList extends StatelessWidget {
   }
 }
 
-/// Nothing to show: a message, the gift voucher (« ils choisiront la date ») and the man with binoculars.
+/// Nothing to show: a message, the gift voucher (« ils choisiront la date ») and the man with binoculars, then the
+/// newsletter that announces the balades.
 class _NothingFound extends StatelessWidget {
   const _NothingFound({required this.nextMonthLink});
 
@@ -407,34 +409,42 @@ class _NothingFound extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Aucune balade ne correspond', style: text.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  'Essayez un autre mois, une autre zone ou un autre guide, ou offrez une balade : ils choisiront la date.',
-                  style: text.bodyMedium?.copyWith(color: Charte.muted),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Aucune balade ne correspond', style: text.titleLarge),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Essayez un autre mois, une autre zone ou un autre guide, ou offrez une balade : ils choisiront la date.',
+                      style: text.bodyMedium?.copyWith(color: Charte.muted),
+                    ),
+                    const SizedBox(height: 8),
+                    ?nextMonthLink,
+                    UnderlinedLink(label: 'Offrir une balade en bon cadeau', onTap: () => context.go('/bon-cadeau')),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                ?nextMonthLink,
-                UnderlinedLink(label: 'Offrir une balade en bon cadeau', onTap: () => context.go('/bon-cadeau')),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Image.asset('assets/illustrations/homme-jumelles.webp', height: 120, semanticLabel: 'Un homme aux jumelles'),
+            ],
           ),
-          const SizedBox(width: 12),
-          Image.asset('assets/illustrations/homme-jumelles.webp', height: 120, semanticLabel: 'Un homme aux jumelles'),
+          const SizedBox(height: 24),
+          const NewsletterSignup(),
         ],
       ),
     );
   }
 }
 
-/// The honest end of the list when no later month has balades yet: the man with binoculars, and what to do meanwhile.
+/// The honest end of the list when no later month has balades yet: the man with binoculars, what to do meanwhile, and
+/// the newsletter that announces the balades.
 class _ListEnd extends StatelessWidget {
   const _ListEnd();
 
@@ -447,23 +457,30 @@ class _ListEnd extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: Charte.line)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ExcludeSemantics(child: Image(image: AssetImage('assets/illustrations/homme-jumelles.webp'), height: 104)),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'C\'est tout pour l\'instant. Les dates suivantes arrivent bientôt : revenez, ou offrez une balade, ils choisiront la date.',
-                  style: text.bodyLarge?.copyWith(color: Charte.muted),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const ExcludeSemantics(child: Image(image: AssetImage('assets/illustrations/homme-jumelles.webp'), height: 104)),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'C\'est tout pour l\'instant. Les dates suivantes arrivent bientôt : revenez, ou offrez une balade, ils choisiront la date.',
+                      style: text.bodyLarge?.copyWith(color: Charte.muted),
+                    ),
+                    UnderlinedLink(label: 'Offrir une balade en bon cadeau', onTap: () => context.go('/bon-cadeau')),
+                  ],
                 ),
-                UnderlinedLink(label: 'Offrir une balade en bon cadeau', onTap: () => context.go('/bon-cadeau')),
-              ],
-            ),
+              ),
+            ],
           ),
+          const SizedBox(height: 24),
+          const NewsletterSignup(),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/themes/charte.dart';
@@ -95,7 +96,12 @@ class NextRambles extends StatelessWidget {
       ),
       data: (rambles) {
         final days = rambleDays(rambles).take(_shown).toList();
-        if (days.isEmpty) return const _Message('Les prochaines dates arrivent bientôt.');
+        if (days.isEmpty) {
+          return const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_Message('Les prochaines dates arrivent bientôt.'), SizedBox(height: 20), NewsletterSignup()],
+          );
+        }
         return DecoratedBox(
           decoration: const BoxDecoration(
             border: Border(top: BorderSide(color: Charte.ink, width: 2)),
