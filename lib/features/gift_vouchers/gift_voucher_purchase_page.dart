@@ -4,6 +4,7 @@ import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_payment_page.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
+import 'package:balade/features/gift_vouchers/widgets/example_season_sections.dart';
 import 'package:balade/features/gift_vouchers/widgets/purchase_kit.dart';
 import 'package:balade/features/gift_vouchers/widgets/gift_sale_sections.dart';
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
@@ -162,17 +163,21 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         GiftHero(onCompose: () => _scrollTo(_formSection), onBalance: () => _scrollTo(_balanceSection)),
         spaced(const GiftPerks(), top: wide ? 72 : 40),
         spaced(form, top: wide ? null : 48),
+        spaced(const GiftTimeline()),
+        if (payable != null && payable.isNotEmpty) spaced(GiftProgramme(payable: payable)),
+        spaced(const GiftUnivers()),
         spaced(const GiftHowItWorks()),
-        spaced(GiftProgramme(payable: payable)),
         spaced(const GiftFaq()),
         spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
       ],
     );
   }
 
-  /// The line under the amounts: what the amount lets offer on the programme.
+  /// The line under the amounts: what the amount lets offer on the programme, or on the example season with too few
+  /// balades upcoming, but always on the balade the buyer comes from.
   String _coverage(GiftVoucherPurchase purchase, List<Ramble>? upcoming, List<Ramble>? payable, int amount) {
     final fromBalade = purchase.offersTheBalade ? upcoming?.where((ramble) => ramble.id == purchase.rambleId).firstOrNull : null;
+    if (fromBalade == null && offersOnTheExamples(payable)) return exampleCoverageText(amount);
     return coverageText(payable, amount, balade: fromBalade?.title);
   }
 
@@ -191,6 +196,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         Text('Votre bon, tel qu\'il sera imprimé', style: text.labelMedium?.copyWith(color: Charte.muted)),
         const SizedBox(height: 12),
         VoucherPreview(amount: amount ?? defaultSuggestedAmount, faded: amount == null, fromLine: purchase.fromLine, message: purchase.message),
+        if (loaded) VoucherIdeas(payable: payable, amount: amount ?? defaultSuggestedAmount),
       ],
     );
 

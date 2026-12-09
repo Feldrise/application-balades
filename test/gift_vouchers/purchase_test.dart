@@ -117,10 +117,10 @@ void main() {
         });
       });
 
-      testWidgets('the form comes right after the perks, before how it works and the programme', (tester) async {
+      testWidgets('the form comes right after the perks, before the programme and how it works', (tester) async {
         await _onPage(size: size, tester, (api) async {
           double top(String text) => tester.getTopLeft(find.text(text)).dy;
-          final order = ['Composez votre bon cadeau', 'Comment ça marche ?', 'Quelques balades au programme', 'Questions fréquentes'].map(top).toList();
+          final order = ['Composez votre bon cadeau', 'Quelques balades au programme', 'Comment ça marche ?', 'Questions fréquentes'].map(top).toList();
           expect(order, orderedEquals([...order]..sort()));
         });
       });
@@ -312,9 +312,9 @@ void main() {
       });
     });
 
-    testWidgets('says the tariffs change from one balade to another when the programme fails to load', (tester) async {
+    testWidgets('tells the tariffs of the past season when the programme fails to load', (tester) async {
       await _onPage(makeApi: (rambles) => GiftVoucherApi(rambles: rambles, ramblesFail: true), tester, (api) async {
-        expect(find.text('Les tarifs changent d\'une balade à l\'autre.'), findsOneWidget);
+        expect(find.textContaining('En 2026, 40\u00a0€ offrait par exemple'), findsOneWidget);
         expect(_cta('Payer 40\u00a0€'), findsOneWidget);
       });
     });

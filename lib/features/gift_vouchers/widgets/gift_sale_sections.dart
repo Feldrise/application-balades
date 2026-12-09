@@ -371,6 +371,10 @@ class GiftFaq extends StatefulWidget {
   static const _questions = [
     ('Combien de temps est-il valable ?', '12 mois à partir de l\'achat. La date est écrite sur le bon.'),
     (
+      'Quand les balades sont-elles annoncées ?',
+      'Au fil de l\'année, au moins un mois avant leur date. Le bon est valable 12 mois : il couvre une saison entière.',
+    ),
+    (
       'Sur quelles balades ?',
       'Toutes les balades avec paiement en ligne, quel que soit le guide. C\'est indiqué dans l\'encart de réservation de chaque balade.',
     ),

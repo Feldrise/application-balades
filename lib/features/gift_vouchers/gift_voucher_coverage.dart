@@ -1,3 +1,4 @@
+import 'package:balade/features/gift_vouchers/example_season.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -98,4 +99,52 @@ String offerBaladeLocation({required int rambleId, required double adultTariff})
   // In euros, as `?montant=` takes it: « 12 », « 12.5 »
   final amount = adultTariff == adultTariff.roundToDouble() ? adultTariff.toStringAsFixed(0) : '$adultTariff';
   return Uri(path: '/bon-cadeau', queryParameters: {'montant': amount, 'balade': '$rambleId'}).toString();
+}
+
+/// Under this many [payableRambles], the line under the amounts and the ideas under the preview tell the example
+/// season instead (see example_season.dart), saying so.
+const payableEnoughForTheProgramme = 3;
+
+/// Whether what an amount offers is told on the example season rather than on the [payable] balades upcoming.
+bool offersOnTheExamples(List<Ramble>? payable) => payable == null || payable.length < payableEnoughForTheProgramme;
+
+/// An idea of what a voucher offers: [places] adult places at [adult] euros on a balade, upcoming ([ramble]) or of
+/// the example season ([example]).
+typedef VoucherIdea = ({String title, double adult, int places, Ramble? ramble, ExampleBalade? example});
+
+/// Up to [max] ideas for [amount] euros, on the [payable] balades or, with too few of them, on the example season:
+/// the balades whose adult tariff divides the amount best, never two at the same tariff; among equals, the soonest
+/// upcoming or the example held most.
+List<VoucherIdea> voucherIdeas(List<Ramble>? payable, int amount, {int max = 2}) {
+  // Each candidate with its rank among equals, lowest first
+  final List<(VoucherIdea, int)> candidates = offersOnTheExamples(payable)
+      ? [
+          for (final example in exampleSeason.where((example) => example.outings > 0))
+            ((title: example.title, adult: example.adult.toDouble(), places: 0, ramble: null, example: example), -example.outings),
+        ]
+      : [for (final (i, ramble) in payable!.indexed) ((title: ramble.title, adult: _adult(ramble), places: 0, ramble: ramble, example: null), i)];
+  final affordable = candidates.where((candidate) => candidate.$1.adult <= amount).toList()
+    ..sort((a, b) {
+      final byRest = (amount % a.$1.adult).compareTo(amount % b.$1.adult);
+      return byRest != 0 ? byRest : a.$2.compareTo(b.$2);
+    });
+  final tariffs = <double>{};
+  return [
+    for (final (idea, _) in affordable)
+      if (tariffs.add(idea.adult)) (title: idea.title, adult: idea.adult, places: amount ~/ idea.adult, ramble: idea.ramble, example: idea.example),
+  ].take(max).toList();
+}
+
+/// « 1 place adulte », « 2 places adultes ».
+String adultPlaces(int places) => places == 1 ? '1 place adulte' : '$places places adultes';
+
+/// The line under the amounts told on the example season: « En 2026, 40 € offrait par exemple … ».
+String exampleCoverageText(int amount) {
+  final ideas = voucherIdeas(null, amount, max: 3);
+  if (ideas.isEmpty) {
+    final adults = [for (final example in exampleSeason) example.adult]..sort();
+    return 'En $exampleYear, les balades coûtaient de ${adults.first}\u00a0€ à ${adults.last}\u00a0€ par adulte : le bon paie tout ou partie, le reste se paie par carte.';
+  }
+  final list = [for (final idea in ideas) '${adultPlaces(idea.places)} à « ${idea.title} » (${euros(idea.adult)})'].join(', ');
+  return 'En $exampleYear, $amount\u00a0€ offrait par exemple $list. Le programme $nextYear sera différent, avec des tarifs du même ordre.';
 }
