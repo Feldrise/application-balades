@@ -3,6 +3,7 @@ import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public_grid.dart';
 import 'package:balade/features/navigation/public/public_links.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -88,6 +89,14 @@ class PublicFooter extends ConsumerWidget {
                   const SizedBox(height: 32),
                   links,
                 ],
+                const SizedBox(height: 40),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: const NewsletterSignup(dark: true),
+                  ),
+                ),
                 const SizedBox(height: 40),
                 Divider(color: Charte.surface.withValues(alpha: 0.2)),
                 const SizedBox(height: 14),

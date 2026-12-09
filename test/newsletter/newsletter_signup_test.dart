@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +87,23 @@ void main() {
 
         final button = _within(_signupOnPage(), find.text('M\'inscrire'));
         expect(tester.getRect(button).bottom, inInclusiveRange(0, size.height), reason: 'scrolled down to the form');
+        expectNoOverflow(tester);
+      });
+    });
+  }
+
+  for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
+    testWidgets('the footer of every public page subscribes to the newsletter $name', (tester) async {
+      final api = FakeApi(rambles: [balade(1, inDays: 10)]);
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: '/', size: size);
+
+        final signup = find.descendant(of: find.byType(PublicFooter), matching: find.byType(NewsletterSignup));
+        expect(signup, findsOneWidget);
+        await _subscribe(tester, signup, 'lea@example.com');
+
+        expect(api.newsletterSubscriptions, ['lea@example.com']);
+        expect(_within(signup, find.text('Vérifiez votre boîte mail pour confirmer votre inscription')), findsOneWidget);
         expectNoOverflow(tester);
       });
     });
