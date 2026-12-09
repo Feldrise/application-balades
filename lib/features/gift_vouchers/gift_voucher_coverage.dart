@@ -30,12 +30,14 @@ const suggestedAmounts = [
 ];
 const defaultSuggestedAmount = 40;
 
-/// The balades a voucher pays, among [upcoming]: online payment and a tariff, a single time per title (the soonest).
+/// The balades a voucher pays, among [upcoming]: online payment and a positive adult tariff, a single time per title
+/// (the soonest). A free balade is left out: a voucher pays nothing on it, and what an amount offers divides by the
+/// adult tariff.
 List<Ramble> payableRambles(Iterable<Ramble> upcoming) {
   final titles = <String>{};
   return [
     for (final ramble in upcoming)
-      if (ramble.paymentEnabled && ramble.prices.isNotEmpty && titles.add(ramble.title)) ramble,
+      if (ramble.paymentEnabled && (ramble.adultPrice ?? 0) > 0 && titles.add(ramble.title)) ramble,
   ];
 }
 
@@ -123,7 +125,8 @@ List<VoucherIdea> voucherIdeas(List<Ramble>? payable, int amount, {int max = 2})
             ((title: example.title, adult: example.adult.toDouble(), places: 0, ramble: null, example: example), -example.outings),
         ]
       : [for (final (i, ramble) in payable!.indexed) ((title: ramble.title, adult: _adult(ramble), places: 0, ramble: ramble, example: null), i)];
-  final affordable = candidates.where((candidate) => candidate.$1.adult <= amount).toList()
+  // A free tariff divides nothing: payableRambles leaves those out, kept out here too before dividing
+  final affordable = candidates.where((candidate) => candidate.$1.adult > 0 && candidate.$1.adult <= amount).toList()
     ..sort((a, b) {
       final byRest = (amount % a.$1.adult).compareTo(amount % b.$1.adult);
       return byRest != 0 ? byRest : a.$2.compareTo(b.$2);

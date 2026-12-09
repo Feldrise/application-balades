@@ -193,6 +193,22 @@ void main() {
       });
     });
 
+    testWidgets('a free balade upcoming is left out of the line, the ideas and the programme', (tester) async {
+      await _onPage(tester, [..._season(), _priced(4, 'Balade gratuite', inDays: 4, adult: 0)], () async {
+        expect(find.textContaining('Avec 40\u00a0€, de quoi offrir un duo (2 adultes) sur 2 des 3 balades au programme.'), findsOneWidget);
+        expect(_idea('Sortie champignons', '3 places adultes à 12\u00a0€'), findsOneWidget);
+        expect(_idea('Oiseaux du canal', '2 places adultes à 15\u00a0€'), findsOneWidget);
+        expect(find.text('Balade gratuite', skipOffstage: false), findsNothing);
+      });
+    });
+
+    testWidgets('with 2 priced balades and a free one upcoming, still tell the 2026 tariffs', (tester) async {
+      await _onPage(tester, [..._season().take(2), _priced(4, 'Balade gratuite', inDays: 4, adult: 0)], () async {
+        expect(find.textContaining('En 2026, 40\u00a0€ offrait par exemple'), findsOneWidget);
+        expect(find.text('Avec 40\u00a0€, par exemple (tarifs 2026)'), findsOneWidget);
+      });
+    });
+
     testWidgets('coming from a balade, the line names it even with fewer than 3 payable balades upcoming', (tester) async {
       await _onPage(location: '/bon-cadeau?montant=25&balade=3', tester, [_season().last], () async {
         expect(find.textContaining('Avec 25\u00a0€, de quoi offrir une place adulte sur Nuit des chouettes.'), findsOneWidget);
