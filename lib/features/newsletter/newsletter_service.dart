@@ -31,7 +31,11 @@ class NewsletterService {
   Future<void> subscribe(String email) async {
     final http.Response response;
     try {
-      response = await _client.post(Uri.parse('$_serviceUrl/subscriptions'), headers: const {'Content-Type': 'application/json'}, body: jsonEncode({'email': email}));
+      response = await _client.post(
+        Uri.parse('$_serviceUrl/subscriptions'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email}),
+      );
     } on Exception catch (e) {
       throw NewsletterException('The API could not be reached: $e');
     }
@@ -44,7 +48,11 @@ class NewsletterService {
     } catch (_) {
       // Not a JSON error body: the status code tells enough.
     }
-    throw NewsletterException((body['error'] as String?) ?? 'Newsletter subscription failed (${response.statusCode})', reason: body['reason'] as String?, statusCode: response.statusCode);
+    throw NewsletterException(
+      (body['error'] as String?) ?? 'Newsletter subscription failed (${response.statusCode})',
+      reason: body['reason'] as String?,
+      statusCode: response.statusCode,
+    );
   }
 }
 

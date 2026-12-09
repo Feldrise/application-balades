@@ -1,5 +1,4 @@
 import 'package:balade/features/gift_vouchers/email_input.dart';
-import 'package:balade/features/navigation/public/call_to_action_button.dart';
 import 'package:balade/features/newsletter/newsletter_service.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
@@ -80,11 +79,24 @@ class _NewsletterSignupState extends ConsumerState<NewsletterSignup> {
       controller: _email,
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.email],
-      decoration: InputDecoration(labelText: 'Votre email', filled: true, fillColor: Charte.surface, errorStyle: dark ? const TextStyle(color: Charte.yellow) : null),
+      decoration: InputDecoration(
+        labelText: 'Email pour la newsletter',
+        filled: true,
+        fillColor: Charte.surface,
+        errorStyle: dark ? const TextStyle(color: Charte.yellow) : null,
+      ),
       validator: (value) => emailInputError(value),
       onFieldSubmitted: (_) => _subscribe(),
     );
-    final button = CallToActionButton(label: 'M\'inscrire', icon: Icons.mail_outline, onPressed: _isSending ? null : _subscribe);
+    // Shadow green, white on the footer: the yellow is kept to book, offer and pay
+    final button = FilledButton.icon(
+      style: dark
+          ? FilledButton.styleFrom(backgroundColor: Charte.surface, foregroundColor: Charte.shadowGreen, minimumSize: const Size(0, 56))
+          : FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+      onPressed: _isSending ? null : _subscribe,
+      icon: _isSending ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.mail_outline),
+      label: const Text('M\'inscrire'),
+    );
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -92,10 +92,7 @@ class PublicFooter extends ConsumerWidget {
                 const SizedBox(height: 40),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: const NewsletterSignup(dark: true),
-                  ),
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: const NewsletterSignup(dark: true)),
                 ),
                 const SizedBox(height: 40),
                 Divider(color: Charte.surface.withValues(alpha: 0.2)),
