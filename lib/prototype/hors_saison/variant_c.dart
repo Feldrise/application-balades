@@ -199,3 +199,27 @@ class _NotifyBeneficiaryFieldState extends State<NotifyBeneficiaryField> {
     );
   }
 }
+
+/// Retenue : dans le formulaire, une case qui inscrit l'offrant (son email ci-dessous) à la newsletter des balades.
+class NewsletterCheckbox extends StatefulWidget {
+  const NewsletterCheckbox({super.key});
+
+  @override
+  State<NewsletterCheckbox> createState() => _NewsletterCheckboxState();
+}
+
+class _NewsletterCheckboxState extends State<NewsletterCheckbox> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return CheckboxListTile(
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: _on,
+      onChanged: (v) => setState(() => _on = v ?? false),
+      title: const Text('M\'inscrire à la newsletter qui annonce les balades'),
+      subtitle: const Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.'),
+    );
+  }
+}

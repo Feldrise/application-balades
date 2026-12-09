@@ -3,17 +3,20 @@
 // assets/prototype/saison2026/. Rien ne vient de l'API.
 
 enum Univers {
-  champignons('Champignons et cueillette', 'Reconnaître, cueillir proprement, et parfois cuisiner.', 93),
-  nuit('À la tombée de la nuit', 'Quand la lumière baisse, une autre nature se réveille.', 62),
-  foret('Randonnées naturalistes', 'Une demi-journée en forêt, à tout observer.', 33),
-  faune('Oiseaux et grands animaux', 'Le chant des oiseaux au printemps, le brame du cerf en automne.', 91),
-  gourmand('Balades gourmandes', 'Petits fruits, plantes sauvages, et un bon repas pas loin.', 43);
+  // Photos choisies par les guides (WhatsApp du 06/12/2026), sauf les randonnées : photo de la balade 33
+  champignons('Champignons et cueillette', 'Reconnaître, cueillir proprement, et parfois cuisiner.', 'univers_champignons'),
+  nuit('À la tombée de la nuit', 'Quand la lumière baisse, une autre nature se réveille.', 'univers_nuit'),
+  foret('Randonnées naturalistes', 'Une demi-journée en forêt, à tout observer.', '33'),
+  faune('Oiseaux et grands animaux', 'Le chant des oiseaux au printemps, le brame du cerf en automne.', 'univers_faune'),
+  gourmand('Balades gourmandes', 'Petits fruits, plantes sauvages, et un bon repas pas loin.', 'univers_gourmand');
 
   const Univers(this.title, this.pitch, this.photo);
 
   final String title;
   final String pitch;
-  final int photo;
+  final String photo;
+
+  String get asset => 'assets/prototype/saison2026/$photo.jpg';
 }
 
 enum Saison {
@@ -255,7 +258,7 @@ const sortiesEnLigne2026 = 74;
 List<(Balade2026, int)> whatItBuys(int amount, {int max = 3}) {
   final seen = <int>{};
   final out = <(Balade2026, int)>[];
-  final candidates = saison2026.where((b) => b.online && b.outings > 0 && b.adult <= amount).toList()
+  final candidates = saison2026.where((b) => b.outings > 0 && b.adult <= amount).toList()
     ..sort((a, b) => (amount % a.adult).compareTo(amount % b.adult));
   for (final b in candidates) {
     if (!seen.add(b.adult)) continue;

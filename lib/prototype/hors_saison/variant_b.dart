@@ -28,7 +28,10 @@ class TimelineSection extends StatelessWidget {
 
 /// « Ce que le bon leur ouvre » : une carte par univers, sa photo, son accroche et 2 ou 3 balades 2026.
 class UniversGrid extends StatelessWidget {
-  const UniversGrid({super.key});
+  const UniversGrid({super.key, this.marks = true});
+
+  /// « payée sur place » sur les balades 2026 sans paiement en ligne (B d'origine) ; la retenue n'en met pas.
+  final bool marks;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +51,7 @@ class UniversGrid extends StatelessWidget {
               return Wrap(
                 spacing: 24,
                 runSpacing: 28,
-                children: [for (final u in Univers.values) SizedBox(width: width, child: _UniversCard(u))],
+                children: [for (final u in Univers.values) SizedBox(width: width, child: _UniversCard(u, marks: marks))],
               );
             },
           ),
@@ -59,9 +62,10 @@ class UniversGrid extends StatelessWidget {
 }
 
 class _UniversCard extends StatelessWidget {
-  const _UniversCard(this.u);
+  const _UniversCard(this.u, {required this.marks});
 
   final Univers u;
+  final bool marks;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +82,7 @@ class _UniversCard extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 16 / 10,
-            child: Photo2026(photoAsset(u.photo), radius: 19, caption: u.title),
+            child: Photo2026(u.asset, radius: 19, caption: u.title),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
@@ -101,7 +105,7 @@ class _UniversCard extends StatelessWidget {
                             children: [
                               Text(b.title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                               Text(
-                                '${b.place} · ${b.months}${b.online ? '' : ' · payée sur place'}${b.outings == 0 ? ' · annulée' : ''}',
+                                '${b.place} · ${b.months}${b.online || !marks ? '' : ' · payée sur place'}${b.outings == 0 ? ' · annulée' : ''}',
                                 style: text.bodySmall?.copyWith(color: Charte.muted),
                               ),
                             ],
@@ -131,6 +135,23 @@ class RecipientAlertSection extends StatelessWidget {
       child: ProgrammeAlert(
         title: 'Vous avez reçu un bon ? On vous prévient dès qu\'une nouvelle balade est publiée.',
         detail: 'Un email quand une balade arrive, au moins un mois avant sa date. Désinscription en un clic.',
+      ),
+    );
+  }
+}
+
+/// Retenue : la newsletter qui annonce les balades, à la place de l'alerte, juste avant le solde.
+class NewsletterSection extends StatelessWidget {
+  const NewsletterSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const PublicGrid(
+      child: ProgrammeAlert(
+        icon: Icons.mark_email_unread_outlined,
+        button: 'M\'inscrire',
+        title: 'Vous avez reçu un bon ? Recevez la newsletter qui annonce les balades.',
+        detail: 'Les nouvelles balades dès leur publication, au moins un mois avant leur date. Désinscription en un clic.',
       ),
     );
   }

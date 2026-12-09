@@ -115,16 +115,16 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     }
   }
 
-  // PROTOTYPE hors-saison : `?variant=actuel|A|B|C`, A par défaut
-  static const _variants = ['actuel', 'A', 'B', 'C'];
-  static const _labels = ['actuel (page de master)', 'A · Rétrospective 2026', 'B · Univers + frise + alerte', 'C · Mixte'];
-  String _variant = 'A';
+  // PROTOTYPE hors-saison : `?variant=R|actuel|A|B|C`, R (la retenue) par défaut
+  static const _variants = ['R', 'actuel', 'A', 'B', 'C'];
+  static const _labels = ['R · Retenue (B + formulaire de C)', 'actuel (page de master)', 'A · Rétrospective 2026', 'B · Univers + frise + alerte', 'C · Mixte'];
+  String _variant = 'R';
 
   @override
   Widget build(BuildContext context) {
     ref.listen(giftVoucherPurchaseProvider, (_, purchase) => _follow(purchase));
     final asked = GoRouterState.of(context).uri.queryParameters['variant'];
-    _variant = _variants.contains(asked) ? asked! : 'A';
+    _variant = _variants.contains(asked) ? asked! : 'R';
     final index = _variants.indexOf(_variant);
     return Stack(
       children: [
@@ -206,6 +206,18 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
             spaced(const OffSeasonQuestion(), top: 24),
             spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
           ],
+          // Retenue : tout B, la frise toujours, les univers sans « payée sur place », la newsletter à la place de l'alerte
+          'R' => [
+            spaced(const GiftPerks(), top: wide ? 72 : 40),
+            spaced(form, top: wide ? null : 48),
+            spaced(const TimelineSection()),
+            spaced(const UniversGrid(marks: false)),
+            spaced(const GiftHowItWorks()),
+            spaced(const GiftFaq()),
+            spaced(const OffSeasonQuestion(), top: 24),
+            spaced(const NewsletterSection()),
+            spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand()), top: 32),
+          ],
           'B' => [
             spaced(const GiftPerks(), top: wide ? 72 : 40),
             spaced(form, top: wide ? null : 48),
@@ -272,7 +284,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         Text('Votre bon, tel qu\'il sera imprimé', style: text.labelMedium?.copyWith(color: Charte.muted)),
         const SizedBox(height: 12),
         VoucherPreview(amount: amount ?? defaultSuggestedAmount, faded: amount == null, fromLine: purchase.fromLine, message: purchase.message),
-        if (_variant == 'C') VoucherIdeas(amount: amount ?? defaultSuggestedAmount),
+        if (_variant == 'C' || _variant == 'R') VoucherIdeas(amount: amount ?? defaultSuggestedAmount),
       ],
     );
 
@@ -369,6 +381,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           decoration: const InputDecoration(labelText: 'Votre email *', helperText: 'Le bon vous y est envoyé, à vous de le transmettre'),
           validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
         ),
+        if (_variant == 'R') const NewsletterCheckbox(),
         if (!wide) ...[const SizedBox(height: 28), preview],
         if (purchase.purchaseError != null) ...[
           const SizedBox(height: 16),

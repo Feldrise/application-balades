@@ -180,7 +180,10 @@ class SeasonTimeline extends StatelessWidget {
 
 /// « Prévenez-moi quand le programme 2027 sort » : un email, un bouton. Rien n'est envoyé (prototype).
 class ProgrammeAlert extends StatefulWidget {
-  const ProgrammeAlert({super.key, required this.title, required this.detail, this.dark = false});
+  const ProgrammeAlert({super.key, required this.title, required this.detail, this.dark = false, this.button = 'Me prévenir', this.icon = Icons.notifications_active_outlined});
+
+  final String button;
+  final IconData icon;
 
   final String title;
   final String detail;
@@ -208,7 +211,7 @@ class _ProgrammeAlertState extends State<ProgrammeAlert> {
         children: [
           Row(
             children: [
-              Icon(Icons.notifications_active_outlined, color: widget.dark ? Charte.yellow : Charte.shadowGreen),
+              Icon(widget.icon, color: widget.dark ? Charte.yellow : Charte.shadowGreen),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(widget.title, style: text.titleLarge?.copyWith(color: fg)),
@@ -237,7 +240,7 @@ class _ProgrammeAlertState extends State<ProgrammeAlert> {
                     ),
                   ),
                 ),
-                CallToActionButton(label: 'Me prévenir', icon: Icons.mail_outline, onPressed: () => setState(() => _done = true)),
+                CallToActionButton(label: widget.button, icon: Icons.mail_outline, onPressed: () => setState(() => _done = true)),
               ],
             ),
         ],
