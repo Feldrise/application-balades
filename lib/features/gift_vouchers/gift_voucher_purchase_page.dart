@@ -13,6 +13,12 @@ import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public_rambles_page/catalogue_providers.dart';
 import 'package:balade/themes/charte.dart';
+// PROTOTYPE hors-saison (branche proto/bon-cadeau-hors-saison), à jeter
+import 'package:balade/prototype/hors_saison/hors_saison_kit.dart';
+import 'package:balade/prototype/hors_saison/prototype_switcher.dart';
+import 'package:balade/prototype/hors_saison/variant_a.dart';
+import 'package:balade/prototype/hors_saison/variant_b.dart';
+import 'package:balade/prototype/hors_saison/variant_c.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -109,10 +115,38 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
     }
   }
 
+  // PROTOTYPE hors-saison : `?variant=actuel|A|B|C`, A par défaut
+  static const _variants = ['actuel', 'A', 'B', 'C'];
+  static const _labels = ['actuel (page de master)', 'A · Rétrospective 2026', 'B · Univers + frise + alerte', 'C · Mixte'];
+  String _variant = 'A';
+
   @override
   Widget build(BuildContext context) {
     ref.listen(giftVoucherPurchaseProvider, (_, purchase) => _follow(purchase));
-    return _buildSale(context);
+    final asked = GoRouterState.of(context).uri.queryParameters['variant'];
+    _variant = _variants.contains(asked) ? asked! : 'A';
+    final index = _variants.indexOf(_variant);
+    return Stack(
+      children: [
+        _buildSale(context),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 16,
+          child: Center(
+            child: PrototypeSwitcher(
+              labels: _labels,
+              current: index,
+              caption: 'Exemples 2026 en dur, dates 2027 à confirmer',
+              onChanged: (i) {
+                final params = Map.of(GoRouterState.of(context).uri.queryParameters)..['variant'] = _variants[i];
+                context.go(Uri(path: '/bon-cadeau', queryParameters: params).toString());
+              },
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildSale(BuildContext context) {
@@ -138,7 +172,8 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
                     padding: EdgeInsets.all(32),
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                  error: (e, _) => PurchaseNotice(
+                  // PROTOTYPE : sans API, les variantes montrent le formulaire quand même
+                  error: (e, _) => _variant != 'actuel' ? _buildForm(context, upcoming.valueOrNull, payable, loaded: true) : PurchaseNotice(
                     message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.',
                   ),
                   data: (available) => available
@@ -160,12 +195,57 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
       title: 'Offrir un bon cadeau',
       children: [
         GiftHero(onCompose: () => _scrollTo(_formSection), onBalance: () => _scrollTo(_balanceSection)),
-        spaced(const GiftPerks(), top: wide ? 72 : 40),
-        spaced(form, top: wide ? null : 48),
-        spaced(const GiftHowItWorks()),
-        spaced(GiftProgramme(payable: payable)),
-        spaced(const GiftFaq()),
-        spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
+        ...switch (_variant) {
+          'A' => [
+            spaced(const RetroBand(), top: wide ? 72 : 40),
+            spaced(const GiftPerks(), top: wide ? 72 : 40),
+            spaced(form, top: wide ? null : 48),
+            spaced(const RetroJournal()),
+            spaced(const GiftHowItWorks()),
+            spaced(const GiftFaq()),
+            spaced(const OffSeasonQuestion(), top: 24),
+            spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
+          ],
+          'B' => [
+            spaced(const GiftPerks(), top: wide ? 72 : 40),
+            spaced(form, top: wide ? null : 48),
+            spaced(const TimelineSection()),
+            spaced(const UniversGrid()),
+            spaced(const GiftHowItWorks()),
+            spaced(const GiftFaq()),
+            spaced(const OffSeasonQuestion(), top: 24),
+            spaced(const RecipientAlertSection()),
+            spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand()), top: 32),
+          ],
+          'C' => [
+            spaced(const OffSeasonRibbon(), top: wide ? 72 : 40),
+            spaced(const GiftPerks(), top: wide ? 72 : 40),
+            spaced(form, top: wide ? null : 48),
+            spaced(const UniversExplorer()),
+            spaced(const GiftHowItWorks()),
+            spaced(const GiftFaq()),
+            spaced(const OffSeasonQuestion(), top: 24),
+            spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
+            spaced(
+              const PublicGrid(
+                child: ProgrammeAlert(
+                  dark: true,
+                  title: 'Vous avez reçu un bon ? On vous prévient dès que le programme 2027 sort.',
+                  detail: 'Un seul email, le jour où les premières dates sont ouvertes à la réservation.',
+                ),
+              ),
+              top: 32,
+            ),
+          ],
+          _ => [
+            spaced(const GiftPerks(), top: wide ? 72 : 40),
+            spaced(form, top: wide ? null : 48),
+            spaced(const GiftHowItWorks()),
+            spaced(GiftProgramme(payable: payable)),
+            spaced(const GiftFaq()),
+            spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
+          ],
+        },
       ],
     );
   }
@@ -173,6 +253,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   /// The line under the amounts: what the amount lets offer on the programme.
   String _coverage(GiftVoucherPurchase purchase, List<Ramble>? upcoming, List<Ramble>? payable, int amount) {
     final fromBalade = purchase.offersTheBalade ? upcoming?.where((ramble) => ramble.id == purchase.rambleId).firstOrNull : null;
+    if (_variant != 'actuel' && fromBalade == null) return coverage2026(amount);
     return coverageText(payable, amount, balade: fromBalade?.title);
   }
 
@@ -191,6 +272,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         Text('Votre bon, tel qu\'il sera imprimé', style: text.labelMedium?.copyWith(color: Charte.muted)),
         const SizedBox(height: 12),
         VoucherPreview(amount: amount ?? defaultSuggestedAmount, faded: amount == null, fromLine: purchase.fromLine, message: purchase.message),
+        if (_variant == 'C') VoucherIdeas(amount: amount ?? defaultSuggestedAmount),
       ],
     );
 
@@ -267,6 +349,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           decoration: const InputDecoration(labelText: 'Votre message', alignLabelWithHint: true),
           validator: (_) => _apiError('message'),
         ),
+        if (_variant == 'C') NotifyBeneficiaryField(beneficiary: purchase.beneficiary),
         const SizedBox(height: 20),
         group('Vos coordonnées'),
         TextFormField(

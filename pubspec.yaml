@@ -54,6 +54,7 @@ flutter:
   assets:
     - assets/images/
     - assets/illustrations/
+    - assets/prototype/saison2026/ # PROTOTYPE hors-saison, à jeter
     - assets/fonts/OFL-Lato.txt
     - assets/fonts/OFL-Lora.txt
     - assets/fonts/OFL-ZillaSlab.txt
