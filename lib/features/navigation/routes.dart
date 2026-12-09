@@ -206,7 +206,7 @@ GoRouter router(AuthedUser? loggedUser, {String initialLocation = '/', Listenabl
             ),
             GoRoute(
               path: "solde",
-              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: const GiftVoucherBalancePage()),
+              pageBuilder: (context, state) => _buildPageWithDefaultTransition(context: context, state: state, child: GiftVoucherBalancePage(showNewsletter: state.uri.fragment == GiftVoucherBalancePage.newsletterAnchor)),
             ),
           ],
         ),

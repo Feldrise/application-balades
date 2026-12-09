@@ -77,4 +77,17 @@ void main() {
       });
     });
   }
+
+  for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
+    testWidgets('the link of the voucher email, /bon-cadeau/solde#newsletter, shows the subscription form $name', (tester) async {
+      final api = FakeApi();
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: '/bon-cadeau/solde#newsletter', size: size);
+
+        final button = _within(_signupOnPage(), find.text('M\'inscrire'));
+        expect(tester.getRect(button).bottom, inInclusiveRange(0, size.height), reason: 'scrolled down to the form');
+        expectNoOverflow(tester);
+      });
+    });
+  }
 }
