@@ -1,6 +1,7 @@
 import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_balance_lookup.dart';
 import 'package:balade/features/navigation/public/public.dart';
+import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/themes/charte.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -45,6 +46,8 @@ class GiftVoucherBalancePage extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: UnderlinedLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),
                   ),
+                  SizedBox(height: wide ? 56 : 40),
+                  const NewsletterSignup(),
                 ],
               ),
             ),

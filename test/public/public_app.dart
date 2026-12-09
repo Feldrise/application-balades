@@ -1,5 +1,6 @@
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/navigation/routes.dart';
+import 'package:balade/features/newsletter/newsletter_service.dart';
 import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
@@ -29,6 +30,7 @@ Future<void> pumpPublicApp(WidgetTester tester, {required FakeApi api, required 
       overrides: [
         reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle))),
         giftVouchersServiceProvider.overrideWithValue(GiftVouchersService(client: MockClient(api.handle))),
+        newsletterServiceProvider.overrideWithValue(NewsletterService(client: MockClient(api.handle))),
         cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(
