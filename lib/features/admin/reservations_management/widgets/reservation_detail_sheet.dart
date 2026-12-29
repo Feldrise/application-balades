@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
@@ -7,10 +8,11 @@ import 'package:balade/features/admin/reservations_management/widgets/recredit_d
 import 'package:balade/features/admin/reservations_management/widgets/reservation_edit_dialog.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
+import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -44,7 +46,6 @@ class _ReservationDetail extends ConsumerWidget {
     final isAdmin = permission?.isAdmin() == true;
     final canEdit = isAdmin || permission?.canUpdateRegistrationDetails() == true || canChangeReservationStatus(permission);
     final canDelete = isAdmin || permission?.canManageRegistration() == true;
-    final paid = isReservationPaid(reservation);
 
     void changed() {
       Navigator.of(context).pop();
@@ -58,23 +59,25 @@ class _ReservationDetail extends ConsumerWidget {
           children: [
             ReservationStatusBadge(status: reservation.status),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.muted)),
-            ),
+            Expanded(child: Text(formatReservationPayment(reservation), style: theme.textTheme.bodyMedium)),
             BookerContactButtons(reservation: reservation),
           ],
         ),
         if (reservation.contactPhone?.isNotEmpty ?? false) Text(reservation.contactPhone!, style: theme.textTheme.bodySmall),
         if (reservation.ramble != null) ...[
           const SizedBox(height: 12),
-          Text('BALADE', style: theme.textTheme.labelSmall),
+          const _Part('Balade'),
           const SizedBox(height: 4),
           Text(reservation.ramble!.title, style: theme.textTheme.bodyMedium),
-          if (reservation.ramble!.date != null) Text(DateFormat("d MMMM yyyy · HH'h'mm", 'fr').format(reservation.ramble!.date!.toLocal()), style: theme.textTheme.bodySmall),
+          if (reservation.ramble!.date != null)
+            Text(
+              '${DateFormat('d MMMM yyyy', 'fr').format(reservation.ramble!.date!.toLocal())}, ${hourOf(reservation.ramble!.date!.toLocal())}',
+              style: theme.textTheme.bodySmall,
+            ),
         ],
         const SizedBox(height: 12),
-        Text('PARTICIPANTS · ${reservation.participants.length}', style: theme.textTheme.labelSmall),
-        for (final participant in reservation.participants) ManagedParticipantRow(participant: participant),
+        _Part('Participants, ${reservation.participants.length}'),
+        for (final participant in reservation.participants) ManagedParticipantRow(participant: participant, dense: false),
         if (_PaymentParts.hasParts(reservation)) ...[
           const SizedBox(height: 12),
           _PaymentParts(
@@ -83,7 +86,7 @@ class _ReservationDetail extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 12),
-        Text('DATES', style: theme.textTheme.labelSmall),
+        const _Part('Dates'),
         const SizedBox(height: 4),
         Text('Réservée le ${df.format(reservation.createdAt)}', style: theme.textTheme.bodySmall),
         if (reservation.confirmationDeadline != null) Text('À confirmer avant le ${df.format(reservation.confirmationDeadline!)}', style: theme.textTheme.bodySmall),
@@ -105,7 +108,7 @@ class _ReservationDetail extends ConsumerWidget {
                   );
                   if (saved != null && context.mounted) changed();
                 },
-                icon: const Icon(Icons.edit_outlined, size: 18),
+                icon: const Icon(LucideIcons.pencil),
                 label: const Text('Modifier'),
               ),
             if (onOpenRamble != null)
@@ -114,14 +117,14 @@ class _ReservationDetail extends ConsumerWidget {
                   Navigator.of(context).pop();
                   onOpenRamble!();
                 },
-                icon: const Icon(Icons.assignment_outlined, size: 18),
+                icon: const Icon(LucideIcons.clipboardList),
                 label: const Text('Ouvrir la feuille de balade'),
               ),
             if (canDelete)
               TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: ManagementColors.cancelled),
+                style: TextButton.styleFrom(foregroundColor: Valeurs.couleurErreur, iconColor: Valeurs.couleurErreur),
                 onPressed: () => _delete(context, ref, changed),
-                icon: const Icon(Icons.delete_outline, size: 18),
+                icon: const Icon(LucideIcons.trash2),
                 label: const Text('Supprimer'),
               ),
           ],
@@ -133,7 +136,10 @@ class _ReservationDetail extends ConsumerWidget {
   /// Recredits the use once the guide chose the amount, and reloads the reservation.
   Future<void> _recredit(BuildContext context, ReservationGiftVoucherUse use, VoidCallback changed) async {
     final messenger = ScaffoldMessenger.of(context);
-    final recredited = await showDialog<int>(context: context, builder: (context) => RecreditDialog(reservation: reservation, use: use));
+    final recredited = await showDialog<int>(
+      context: context,
+      builder: (context) => RecreditDialog(reservation: reservation, use: use),
+    );
     if (recredited == null || !context.mounted) return;
     messenger.showSnackBar(SnackBar(content: Text('${formatMoney(recredited)} recrédités sur le bon')));
     changed();
@@ -147,11 +153,7 @@ class _ReservationDetail extends ConsumerWidget {
         content: Text('Supprimer la réservation de ${bookerName(reservation)} ? Les places qu\'elle occupe iront à la liste d\'attente.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Retour')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ManagementColors.cancelled),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
-          ),
+          FilledButton(style: dangerButtonStyle, onPressed: () => Navigator.of(context).pop(true), child: const Text('Supprimer')),
         ],
       ),
     );
@@ -167,6 +169,16 @@ class _ReservationDetail extends ConsumerWidget {
       messenger.showSnackBar(SnackBar(content: Text('Erreur : ${adminReservationErrorMessage(e)}')));
     }
   }
+}
+
+/// The name of a part of the detail.
+class _Part extends StatelessWidget {
+  const _Part(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(header: true, child: Text(label, style: Theme.of(context).textTheme.titleMedium));
 }
 
 /// What the reservation paid by card, by gift voucher and by offered voucher, apart, with the uses of the vouchers.
@@ -198,7 +210,7 @@ class _PaymentParts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('PAIEMENT', style: theme.textTheme.labelSmall),
+        const _Part('Paiement'),
         if (reservation.amountPaidByCard > 0) part('Carte bancaire', reservation.amountPaidByCard),
         if (reservation.amountPaidByGiftVoucher > 0) part('Bon cadeau', reservation.amountPaidByGiftVoucher),
         if (reservation.amountPaidByOfferedVoucher > 0) part('Bon offert', reservation.amountPaidByOfferedVoucher),

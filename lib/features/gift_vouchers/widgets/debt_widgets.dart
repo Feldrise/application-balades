@@ -1,13 +1,14 @@
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
+import 'package:balade/features/navigation/public/status_text.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 final debtDay = DateFormat('dd/MM/yyyy');
 
-/// The label of a section of the gift voucher debts, e.g. « À REVERSER ».
+/// The title of a section of the gift voucher debts, e.g. « Reversements reçus ».
 class DebtSectionLabel extends StatelessWidget {
   const DebtSectionLabel(this.label, {super.key, this.note});
 
@@ -18,14 +19,17 @@ class DebtSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      padding: const EdgeInsets.only(top: Valeurs.espace16, bottom: Valeurs.espace8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: Charte.shadowGreen, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
-          if (note != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted))),
+          Semantics(
+            header: true,
+            child: Text(label, style: text.titleMedium?.copyWith(fontSize: Valeurs.texte17)),
+          ),
+          if (note != null) Text(note!, style: text.labelSmall),
         ],
       ),
     );
@@ -37,7 +41,10 @@ String debtLineDetail(GiftVoucherDebtLine line) => [
   if (line.isAdjustment) 'Recrédit après reversement',
   if (line.rambleDate != null) debtDay.format(line.rambleDate!.toLocal()),
   if (line.code.isNotEmpty) line.code,
-].join(' · ');
+].join(', ');
+
+/// The red of what is taken back.
+Color? _negative(int amount) => amount < 0 ? Valeurs.couleurErreur : null;
 
 /// A line of what is owed: its balade, what it is, and its amount, negative for an adjustment.
 class DebtLineTile extends StatelessWidget {
@@ -47,32 +54,29 @@ class DebtLineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    return ManagementRow(
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.rambleTitle, style: theme.textTheme.bodyMedium),
-                Text(debtLineDetail(line), style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted)),
+                Text(line.rambleTitle, style: TableText.cell(context)),
+                Text(debtLineDetail(line), style: TableText.detail(context)),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Text(formatMoney(line.amount), style: theme.textTheme.bodyMedium?.copyWith(color: line.amount < 0 ? ManagementColors.cancelled : null)),
+          const SizedBox(width: Valeurs.espace8),
+          Text(formatMoney(line.amount), style: TableText.cell(context)?.copyWith(color: _negative(line.amount))),
         ],
       ),
     );
   }
 }
 
-/// What a collector owes a guide, or what offered vouchers paid him: [title], the total and the lines.
+/// What a collector owes a guide, or what offered vouchers paid them: [title], the total and the lines.
 class GuideBalancePanel extends StatelessWidget {
-  const GuideBalancePanel({super.key, required this.title, required this.balance, this.subtitle, this.action});
+  const GuideBalancePanel({super.key, required this.title, required this.balance, this.subtitle, this.action, this.waits = false});
 
   final String title;
   final String? subtitle;
@@ -81,31 +85,40 @@ class GuideBalancePanel extends StatelessWidget {
   /// Under the total, e.g. the button recording a payout.
   final Widget? action;
 
+  /// Whether the total waits to be paid out: « À reverser », in yellow.
+  final bool waits;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: ManagementPanel(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(bottom: Valeurs.espace12),
+      child: ManagementTable(
+        rows: [
+          ManagementRow(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-                    const SizedBox(width: 8),
-                    Text(
-                      formatMoney(balance.total),
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: balance.total < 0 ? ManagementColors.cancelled : null),
-                    ),
+                    Expanded(child: Text(title, style: TableText.name(context))),
+                    const SizedBox(width: Valeurs.espace8),
+                    Text(formatMoney(balance.total), style: TableText.name(context)?.copyWith(color: _negative(balance.total))),
                   ],
                 ),
-                if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted)),
-                if (action != null) Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: Alignment.centerLeft, child: action)),
+                if (subtitle != null) Text(subtitle!, style: TableText.detail(context)),
+                if (waits || action != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Valeurs.espace8),
+                    child: Wrap(
+                      spacing: Valeurs.espace12,
+                      runSpacing: Valeurs.espace8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (waits) const StatusText('À reverser', tone: StatusTone.yours, dense: true),
+                        ?action,
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -128,37 +141,29 @@ class PayoutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final uses = payout.lines.length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+    return ManagementRow(
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                Text(
-                  'Virement du ${debtDay.format(payout.paidOn)} · $uses ligne${uses > 1 ? 's' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted),
-                ),
+                Text(title, style: TableText.name(context)),
+                Text('Virement du ${debtDay.format(payout.paidOn)}, $uses ligne${uses > 1 ? 's' : ''}', style: TableText.detail(context)),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Valeurs.espace8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                formatMoney(payout.amount),
-                style: theme.textTheme.bodyMedium?.copyWith(decoration: payout.isCancelled ? TextDecoration.lineThrough : null),
-              ),
+              Text(formatMoney(payout.amount), style: TableText.cell(context)?.copyWith(decoration: payout.isCancelled ? TextDecoration.lineThrough : null)),
               if (payout.isCancelled)
-                Text('Annulé', style: theme.textTheme.labelSmall?.copyWith(color: ManagementColors.cancelled, fontWeight: FontWeight.w700))
+                const StatusText('Annulé', tone: StatusTone.over, dense: true)
               else if (onCancel != null)
                 TextButton(
-                  style: TextButton.styleFrom(foregroundColor: ManagementColors.cancelled, visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                  style: TextButton.styleFrom(foregroundColor: Valeurs.couleurErreur, padding: EdgeInsets.zero),
                   onPressed: onCancel,
                   child: const Text('Annuler'),
                 ),

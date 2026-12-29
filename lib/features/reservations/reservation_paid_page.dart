@@ -1,15 +1,14 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/widgets/gift_voucher_payment_field.dart';
-import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
+import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
-import 'package:balade/features/reservations/reservation_booked_page.dart';
 import 'package:balade/features/reservations/reservation_details_page.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,15 +47,8 @@ class ReservationPaidPage extends ConsumerWidget {
     return ref
         .watch(reservationProvider(reservationId))
         .when(
-          loading: () => const TunnelPage(
-            children: [SizedBox(height: 240, child: Center(child: CircularProgressIndicator()))],
-          ),
-          error: (_, _) => TunnelPage(
-            children: [
-              BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
-              const TunnelNotice('Impossible de charger cette réservation.', kind: NoticeKind.error),
-            ],
-          ),
+          loading: () => const TunnelPage(children: [PublicLoading()]),
+          error: (_, _) => const ReservationFailed(),
           data: (reservation) => _Paid(reservation: reservation, payment: payment),
         );
   }
@@ -70,73 +62,56 @@ class _Paid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final wide = PublicLayout.isWide(context);
-    final text = Theme.of(context).textTheme;
     final ramble = ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull;
     final date = (reservation.ramble?.date ?? ramble?.date)?.toLocal();
     final byCard = payment?.byCard;
+    final help = Theme.of(context).textTheme.bodySmall;
 
-    final ticket = ReservationTicket(
-      main: BookedRamble(
-        reservation: reservation,
-        ramble: ramble,
-        date: date,
-        who: '${participantsCount(reservation.participants.length)} : ${reservation.participants.map((p) => p.firstName).join(', ')}',
-      ),
-      stub: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StubLine(label: 'Réservation', value: 'n°\u00a0${reservation.id}'),
-          const SizedBox(height: 12),
-          StubLine(label: 'Total', value: formatReservationAmount(reservation), strong: true),
-          for (final use in payment?.vouchers ?? const <GiftVoucherUse>[]) ...[
-            const SizedBox(height: 6),
-            Text(giftVoucherUsedText(use), style: text.bodySmall?.copyWith(color: Charte.shadowGreen)),
-          ],
-          if (byCard != null && byCard > 0) ...[
-            const SizedBox(height: 6),
-            Text('Payé par carte : ${formatMoney(byCard)}', style: text.bodySmall?.copyWith(color: Charte.ochreText)),
-          ],
-        ],
-      ),
-    );
-
-    return TunnelPage(
+    return PublicPage(
       title: 'Merci, c\'est payé',
-      maxWidth: 1000,
       children: [
-        TunnelTitle(
-          title: 'Merci, c\'est payé',
-          intro: date == null ? 'Votre réservation est réglée.' : 'Votre réservation est réglée. Rendez-vous le ${dateAndHour(date).toLowerCase()}.',
-        ),
-        SizedBox(height: wide ? 36 : 24),
-        if (wide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+        PublicGrid(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: ticket),
-              const SizedBox(width: 24),
-              ExcludeSemantics(child: Image.asset('assets/illustrations/femme-panier.webp', height: 200)),
+              PublicOpening(
+                words: PageHeading(
+                  title: 'Merci, c\'est payé',
+                  lead: date == null
+                      ? 'Votre réservation est réglée.'
+                      : 'Votre réservation est réglée. Rendez-vous le ${dayInSentence(date)} à ${hourOf(date)}.',
+                ),
+                scene: const Scene(living: Living.deer, pose: Pose.dos, height: 270),
+              ),
+              PublicColumns(
+                asideFirst: true,
+                aside: ReservationTicket(
+                  reservation: reservation,
+                  ramble: ramble,
+                  total: 'Total',
+                  after: [
+                    for (final use in payment?.vouchers ?? const <GiftVoucherUse>[]) Text(giftVoucherUsedText(use), style: help),
+                    if (byCard != null && byCard > 0) AmountLine(label: 'Payé par carte', amount: formatMoney(byCard)),
+                  ],
+                ),
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (ramble != null) ...[MeetingPanel(ramble: ramble), const SizedBox(height: Valeurs.espace24)],
+                    Wrap(
+                      spacing: Valeurs.espace24,
+                      runSpacing: Valeurs.espace12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        OutlinedButton(onPressed: () => context.go('/mes-reservations/${reservation.id}'), child: const Text('Voir ma réservation')),
+                        UnderlinedLink(label: 'Offrir une balade à quelqu\'un', onTap: () => context.go('/bon-cadeau')),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
-          )
-        else
-          ticket,
-        if (ramble != null) ...[
-          SizedBox(height: wide ? 32 : 24),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: MeetingPanel(ramble: ramble, date: date),
           ),
-        ],
-        const SizedBox(height: 28),
-        Wrap(
-          spacing: 24,
-          runSpacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FilledButton(onPressed: () => context.go('/mes-reservations/${reservation.id}'), child: const Text('Voir ma réservation')),
-            UnderlinedLink(label: 'Offrir une balade à quelqu\'un', onTap: () => context.go('/bon-cadeau')),
-          ],
         ),
       ],
     );

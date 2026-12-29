@@ -1,3 +1,8 @@
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
+import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/themes/valeurs.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/core/widgets/loading_overlay.dart';
 import 'package:balade/features/guides/dialogs/edit_guide_dialog.dart';
@@ -24,95 +29,85 @@ class GuideSmallCard extends StatelessWidget {
           future: GuidesService.instance.fetchGuide(guideId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: Loading());
             }
 
             if (snapshot.hasError || !snapshot.hasData) {
-              return Text('Error: ${snapshot.error}');
+              return const Text('Impossible de charger ce guide.');
             }
 
             final Guide guide = snapshot.data!;
 
-            return Row(
+            final text = Theme.of(context).textTheme;
+            final certification = guide.certificationLevel;
+            final who = Row(
               children: [
-                // Avatar
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                  backgroundColor: Valeurs.couleurFond,
                   backgroundImage: guide.avatar != null && guide.avatar!.isNotEmpty ? NetworkImage("$kBaseUrl/uploads/guide/$guideId/${guide.avatar!}") : null,
-                  child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(Icons.person, color: Theme.of(context).colorScheme.primary, size: 20) : null,
+                  child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(LucideIcons.user, color: Theme.of(context).colorScheme.primary, size: 20) : null,
                 ),
-
-                const SizedBox(width: 12),
-
-                // Guide info
-                Flexible(
+                const SizedBox(width: Valeurs.espace12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        '${guide.firstName} ${guide.lastName}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                        overflow: TextOverflow.ellipsis,
+                      CleanBreaks(
+                        child: Text('${guide.firstName} ${guide.lastName}', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       ),
-                      const SizedBox(height: 2),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (guide.certificationLevel != null) ...[
-                            Icon(kCertificationLevelIcons[guide.certificationLevel!], size: 14, color: Theme.of(context).colorScheme.primary),
-                            const SizedBox(width: 4),
-                            Text(
-                              kCertificationLevelLabels[guide.certificationLevel!] ?? '',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                      if (certification != null)
+                        Row(
+                          children: [
+                            Icon(kCertificationLevelIcons[certification], size: 16, color: Theme.of(context).colorScheme.primary),
+                            const SizedBox(width: Valeurs.espace4),
+                            Flexible(
+                              child: Text(
+                                kCertificationLevelLabels[certification] ?? '',
+                                style: text.labelSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                              ),
                             ),
                           ],
-                          if (guide.specialties != null && guide.specialties!.isNotEmpty) ...[
-                            if (guide.certificationLevel != null) const Text(' • '),
-                            Expanded(
-                              child: Text(guide.specialties!, style: Theme.of(context).textTheme.bodySmall, overflow: TextOverflow.ellipsis),
-                            ),
-                          ],
-                        ],
-                      ),
+                        ),
+                      if (guide.specialties != null && guide.specialties!.isNotEmpty) Text(guide.specialties!, style: text.labelSmall),
                     ],
                   ),
                 ),
-
-                const Expanded(child: SizedBox()),
-
-                // Edit button
-                if (onGuideEdited != null) ...[
-                  IconButton(
-                    onPressed: () async {
-                      final result = await showDialog(
-                        context: context,
-                        builder: (context) => LoadingOverlay(child: EditGuideDialog(guideId: guideId)),
-                      );
-                      if (result == true && onGuideEdited != null) {
-                        onGuideEdited!();
-                      }
-                    },
-                    icon: const Icon(Icons.edit_outlined),
-                    iconSize: 18,
-                    tooltip: 'Modifier ce guide',
-                    style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-
-                // Remove button
-                if (onRemove != null)
-                  IconButton(
-                    onPressed: onRemove,
-                    icon: const Icon(Icons.close),
-                    iconSize: 18,
-                    tooltip: 'Retirer ce guide',
-                    style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                  ),
               ],
             );
+            final gestures = [
+              if (onGuideEdited != null)
+                IconButton(
+                  onPressed: () async {
+                    final result = await showDialog(
+                      context: context,
+                      builder: (context) => LoadingOverlay(child: EditGuideDialog(guideId: guideId)),
+                    );
+                    if (result == true && onGuideEdited != null) {
+                      onGuideEdited!();
+                    }
+                  },
+                  icon: const Icon(LucideIcons.pencil),
+                  tooltip: 'Modifier ce guide',
+                ),
+              if (onRemove != null) IconButton(onPressed: onRemove, icon: const Icon(LucideIcons.x), tooltip: 'Retirer ce guide'),
+            ];
+            // With a large text, the buttons go under the name rather than squeezing it
+            return narrowForText(context)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      who,
+                      Row(mainAxisAlignment: MainAxisAlignment.end, children: gestures),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: who),
+                      ...gestures,
+                    ],
+                  );
           },
         ),
       ),

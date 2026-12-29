@@ -8,6 +8,7 @@ import '../management/management_app.dart';
 import '../public/public_app.dart' show expectNoOverflow;
 import 'gift_voucher_api.dart';
 import 'voucher_payment_api.dart';
+import '../support/fonts.dart';
 
 /// The reservation 1 of Claire, of 24\u00a0€, paid entirely by the gift voucher ****-****-****-PQRS.
 Map<String, Object?> _paidByVoucher() => {
@@ -25,7 +26,11 @@ Map<String, Object?> _paidByVoucher() => {
 
 /// The fake API of the guide recrediting the uses of gift vouchers on the reservations served, as the API does.
 class _RecreditApi extends FakeApi {
-  _RecreditApi({this.recreditRefusal}) : super(rambles: [balade(1, inDays: 6, title: 'Champignons de Paimpont')], reservations: [_paidByVoucher()]);
+  _RecreditApi({this.recreditRefusal})
+    : super(
+        rambles: [balade(1, inDays: 6, title: 'Champignons de Paimpont')],
+        reservations: [_paidByVoucher()],
+      );
 
   /// When set, the API refuses the recredit with this answer.
   final http.Response? recreditRefusal;
@@ -68,6 +73,8 @@ Future<void> _openClaire(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('the guide recredits part of a use of a gift voucher, the most he can being told', (tester) async {
     final api = _RecreditApi();
     await withFakeApi(api, () async {

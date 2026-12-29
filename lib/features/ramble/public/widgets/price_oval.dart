@@ -1,68 +1,47 @@
 import 'dart:math' as math;
 
 import 'package:balade/features/ramble/public/ramble_facts.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
-/// « dès 12 € » in the green oval of the logo, the amount in yellow, slightly tilted, as on the gift voucher.
-/// [caption] is the small word above the amount, in ink and lower case: « dès » when the balade has several tariffs, « ex. » for an
-/// example amount.
+/// « dès 12 € » in the oval of the logo, flat green, the amount in yellow, slightly tilted: a reminder that catches the
+/// eye, once per page, in a ticket or beside a voucher. The amount is always written in ink too, next to it. [caption]
+/// is the small word above, « dès » when the balade has several tariffs. Read out in one go.
 class PriceOval extends StatelessWidget {
-  const PriceOval({super.key, required this.amount, this.caption, this.width = 92});
+  const PriceOval({super.key, required this.amount, this.caption, this.scale = 1});
 
   final double amount;
   final String? caption;
-  final double width;
 
-  /// A green outline all around the yellow amount, so that it stands out on the whole gradient of the oval.
-  static const _outline = [
-    Shadow(color: Charte.shadowGreen, offset: Offset(1, 1)),
-    Shadow(color: Charte.shadowGreen, offset: Offset(-1, 1)),
-    Shadow(color: Charte.shadowGreen, offset: Offset(1, -1)),
-    Shadow(color: Charte.shadowGreen, offset: Offset(-1, -1)),
-    Shadow(color: Charte.shadowGreen, offset: Offset(1.5, 1.5)),
-  ];
+  /// Its size in the drawing of a voucher, where everything follows the width; 1 on a page.
+  final double scale;
 
   @override
   Widget build(BuildContext context) {
     final label = euros(amount);
+    const style = TextStyle(fontFamily: Valeurs.policeTexte, height: 1.1);
     return Semantics(
       label: [?caption, label].join(' '),
       excludeSemantics: true,
       child: Transform.rotate(
-        angle: 0.07,
+        angle: -6 * math.pi / 180,
         child: Container(
-          width: width,
-          height: width * 0.64,
-          padding: EdgeInsets.symmetric(horizontal: width * 0.12, vertical: width * 0.08),
-          decoration: const BoxDecoration(gradient: Charte.accentGradient, borderRadius: BorderRadius.all(Radius.elliptical(100, 64))),
+          constraints: BoxConstraints(minWidth: 104 * scale, minHeight: 68 * scale),
+          padding: EdgeInsets.symmetric(horizontal: Valeurs.espace16 * scale, vertical: Valeurs.espace8 * scale),
+          decoration: const ShapeDecoration(color: Valeurs.couleurOvale, shape: OvalBorder()),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // The caption keeps a legible size: only the amount shrinks to fit the oval.
               if (caption != null)
                 Text(
                   caption!,
-                  maxLines: 1,
-                  softWrap: false,
-                  textScaler: TextScaler.noScaling,
-                  style: TextStyle(fontFamily: Charte.lato, fontSize: math.max(11, width * 0.12), fontWeight: FontWeight.w900, color: Charte.ink, height: 1.1),
+                  style: style.copyWith(fontSize: Valeurs.texte14 * scale, fontWeight: FontWeight.w900, color: Valeurs.couleurSurface),
                 ),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: Charte.lato,
-                      fontSize: width * 0.27,
-                      fontWeight: FontWeight.w900,
-                      color: Charte.yellow,
-                      height: 1,
-                      shadows: _outline,
-                    ),
-                  ),
-                ),
+              Text(
+                label,
+                softWrap: false,
+                style: style.copyWith(fontSize: Valeurs.texte26 * scale, fontWeight: FontWeight.w900, color: Valeurs.couleurJaune),
               ),
             ],
           ),

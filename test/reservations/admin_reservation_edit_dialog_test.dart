@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import '../support/fields.dart';
 
 const _json = {
   'id': 12,
@@ -37,12 +38,18 @@ Ramble _ramble() => Ramble(
   type: 'champignons',
   difficulty: 'facile',
   date: DateTime.now().add(const Duration(days: 30)),
-  prices: const [RamblePrice(label: 'Adulte', amount: 12.5), RamblePrice(label: 'Enfant', amount: 6)],
+  prices: const [
+    RamblePrice(label: 'Adulte', amount: 12.5),
+    RamblePrice(label: 'Enfant', amount: 6),
+  ],
 );
 
 class _SignedIn extends AuthenticationNotifier {
   _SignedIn() {
-    state = const AuthedUser(user: User(1, email: 'admin@example.com'), token: 'abc');
+    state = const AuthedUser(
+      user: User(1, email: 'admin@example.com'),
+      token: 'abc',
+    );
   }
 }
 
@@ -73,7 +80,10 @@ Future<List<http.Request>> _pump(WidgetTester tester, Future<http.Response> Func
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => showDialog<void>(context: context, builder: (_) => ReservationEditDialog(reservation: Reservation.fromJson(_json))),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => ReservationEditDialog(reservation: Reservation.fromJson(_json)),
+              ),
               child: const Text('open'),
             ),
           ),
@@ -92,8 +102,8 @@ void main() {
 
     expect(find.text('Réservation de Claire Martin'), findsOneWidget);
     expect(find.text('claire@example.com'), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'Prénom'), findsNWidgets(2));
-    expect(find.widgetWithText(TextField, 'Nom'), findsNWidgets(2));
+    expect(managementField('Prénom'), findsNWidgets(2));
+    expect(managementField('Nom'), findsNWidgets(2));
     expect(find.text('Adulte'), findsOneWidget);
     expect(find.text('Enfant'), findsOneWidget);
   });
@@ -101,7 +111,7 @@ void main() {
   testWidgets('corrects a participant by sending only what changed', (tester) async {
     final requests = await _pump(tester, (_) async => http.Response(jsonEncode(_json), 200));
 
-    await tester.enterText(find.widgetWithText(TextField, 'Prénom').last, 'Léo');
+    await tester.enterText(managementField('Prénom').last, 'Léo');
     await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
     await tester.pumpAndSettle();
 
@@ -136,7 +146,7 @@ void main() {
   testWidgets('keeps the dialog open and tells why when the API refuses', (tester) async {
     await _pump(tester, (_) async => http.Response(jsonEncode({'error': 'the reservation is cancelled', 'reason': 'reservation_cancelled'}), 409));
 
-    await tester.enterText(find.widgetWithText(TextField, 'Prénom').last, 'Léo');
+    await tester.enterText(managementField('Prénom').last, 'Léo');
     await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
     await tester.pumpAndSettle();
 

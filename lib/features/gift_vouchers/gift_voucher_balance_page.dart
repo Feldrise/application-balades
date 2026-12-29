@@ -1,8 +1,8 @@
-import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
+import 'package:balade/core/motion.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_balance_lookup.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/newsletter/newsletter_signup.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,32 +28,15 @@ class _GiftVoucherBalancePageState extends State<GiftVoucherBalancePage> {
   @override
   void initState() {
     super.initState();
-    if (widget.showNewsletter) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final target = _newsletter.currentContext;
-        if (target != null && target.mounted) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
-      });
-    }
+    if (widget.showNewsletter) bringIntoView(_newsletter);
   }
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
-    final text = Theme.of(context).textTheme;
-
-    final heading = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Le solde de votre bon', style: text.headlineLarge?.copyWith(fontSize: wide ? 34 : 25)),
-        const SizedBox(height: 10),
-        Text('Saisissez le code inscrit sur le bon pour connaître son solde et sa date de validité.', style: text.bodyLarge?.copyWith(color: Charte.muted)),
-      ],
-    );
-
     return PublicPage(
       title: 'Le solde de votre bon',
       children: [
-        SizedBox(height: wide ? 56 : 28),
+        SizedBox(height: PublicLayout.top(context)),
         PublicGrid(
           child: Align(
             alignment: Alignment.topLeft,
@@ -62,16 +45,18 @@ class _GiftVoucherBalancePageState extends State<GiftVoucherBalancePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // No illustration: the footer carries the man with binoculars
-                  heading,
-                  const SizedBox(height: 24),
-                  const VoucherBalanceLookup(),
-                  const SizedBox(height: 24),
+                  const PageHeading(
+                    title: 'Le solde de votre bon',
+                    lead: 'Saisissez le code inscrit sur le bon pour connaître son solde et sa date de validité.',
+                  ),
+                  const SizedBox(height: Valeurs.espace24),
+                  const PublicBlock(child: VoucherBalanceLookup()),
+                  const SizedBox(height: Valeurs.espace8),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: UnderlinedLink(label: 'Offrir un bon cadeau', onTap: () => context.go('/bon-cadeau')),
                   ),
-                  SizedBox(height: wide ? 56 : 40),
+                  const SizedBox(height: Valeurs.espace48),
                   NewsletterSignup(key: _newsletter),
                 ],
               ),

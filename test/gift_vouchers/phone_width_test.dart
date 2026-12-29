@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../management/management_app.dart';
 import '../public/public_app.dart';
 import 'gift_voucher_api.dart';
+import '../support/fields.dart';
 
 /// Every screen of the gift vouchers, at 390 px, with the longest content they may show: none overflows (App-32).
 /// The screens reached by a journey (payment of a reservation, recredit, success of a purchase) are checked at 390 px
@@ -163,8 +164,8 @@ void main() {
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/bon-cadeau/solde', size: phone);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Code du bon'), 'ABCD-EFGH-JKMN-PQRS');
-      final button = find.widgetWithText(FilledButton, 'Voir le solde');
+      await tester.enterText(fieldNamed('Code du bon'), 'ABCD-EFGH-JKMN-PQRS');
+      final button = find.widgetWithText(OutlinedButton, 'Voir le solde');
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);

@@ -1,125 +1,107 @@
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
+import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// The balade on its feuille: Modifier and Dupliquer, then the practical information, the tarifs and the description.
+/// The balade on its feuille: Modifier and Dupliquer, then the practical information, the tarifs and the
+/// description, and apart, the way to cancel it.
 class SheetRamblePanel extends ConsumerWidget {
-  const SheetRamblePanel({super.key, required this.ramble, required this.canEdit, required this.canDuplicate});
+  const SheetRamblePanel({super.key, required this.ramble, required this.canEdit, required this.canDuplicate, this.onCancel});
 
   final Ramble ramble;
   final bool canEdit;
   final bool canDuplicate;
 
+  /// Asks to cancel the balade; null when the account cannot, or when it is done.
+  final VoidCallback? onCancel;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final guides = ramble.guides.map((g) => [g.firstName, g.lastName].whereType<String>().join(' ').trim()).where((n) => n.isNotEmpty).join(', ');
-    final duration = ramble.estimatedDuration;
     final documents = ramble.additionalDocumentsUrl;
 
     return ManagementPanel(
+      divided: false,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: const EdgeInsets.all(Valeurs.espace16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text('La balade', style: theme.textTheme.titleMedium)),
-                  RambleStatusLabel(ramble: ramble),
-                ],
+              Semantics(
+                header: true,
+                child: Text('La balade', style: theme.textTheme.titleMedium?.copyWith(fontSize: Valeurs.texte17)),
               ),
               if (canEdit || canDuplicate) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: Valeurs.espace8),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: Valeurs.espace8,
+                  runSpacing: Valeurs.espace8,
                   children: [
-                    if (canEdit)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
-                        onPressed: () => context.go('/admin/modifier-balade/${ramble.id}'),
-                        icon: const Icon(Icons.edit, size: 16),
-                        label: const Text('Modifier'),
-                      ),
-                    if (canDuplicate)
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                        onPressed: () => duplicateRamble(context, ref, ramble),
-                        icon: const Icon(Icons.copy, size: 16),
-                        label: const Text('Dupliquer'),
-                      ),
+                    if (canEdit) FilledButton(onPressed: () => context.go('/admin/modifier-balade/${ramble.id}'), child: const Text('Modifier')),
+                    if (canDuplicate) OutlinedButton(onPressed: () => duplicateRamble(context, ref, ramble), child: const Text('Dupliquer')),
                   ],
                 ),
+              ],
+              _Fact('État', child: RambleStatusLabel(ramble: ramble)),
+              if (ramble.isCancelled)
+                _Fact('Motif de l\'annulation', value: ramble.cancellationReason?.isNotEmpty == true ? ramble.cancellationReason! : 'Sans motif'),
+              if (guides.isNotEmpty) _Fact(ramble.guides.length > 1 ? 'Guides' : 'Guide', value: guides),
+              if (ramble.location?.isNotEmpty == true) _Fact('Lieu', value: ramble.location!),
+              if (ramble.meetingPoint?.isNotEmpty == true) _Fact('Rendez-vous', value: ramble.meetingPoint!),
+              if (ramble.durationText != null) _Fact('Durée', value: ramble.durationText!),
+              _Fact('Difficulté', value: rambleDifficultyLabels[ramble.difficulty] ?? ramble.difficulty),
+              _Fact('Capacité', value: ramble.maxParticipants == null ? 'Sans limite' : '${ramble.maxParticipants} places'),
+              _Fact('Tarifs', value: ramble.prices.isEmpty ? 'Gratuit' : ramble.prices.map((p) => '${p.label} ${formatEuros(p.amount)}').join('\n')),
+              if (ramble.equipmentNeeded?.isNotEmpty == true) _Fact('Équipement', value: ramble.equipmentNeeded!),
+              if (ramble.prerequisites?.isNotEmpty == true) _Fact('Conditions', value: ramble.prerequisites!),
+              if (documents?.isNotEmpty == true)
+                UnderlinedLink(
+                  label: 'Documents complémentaires',
+                  onTap: () => launchUrl(Uri.parse(documents!), mode: LaunchMode.externalApplication),
+                ),
+              if (ramble.description?.isNotEmpty == true) _Fact('Description', value: ramble.description!),
+              if (onCancel != null) ...[
+                const Divider(height: Valeurs.espace32),
+                UnderlinedLink(label: 'Annuler la balade', color: Valeurs.couleurErreur, acts: true, onTap: onCancel),
               ],
             ],
           ),
         ),
-        if (ramble.isCancelled) _Fact('Annulée', ramble.cancellationReason?.isNotEmpty == true ? ramble.cancellationReason! : 'Sans motif'),
-        if (guides.isNotEmpty) _Fact(ramble.guides.length > 1 ? 'Guides' : 'Guide', guides),
-        if (ramble.location?.isNotEmpty == true) _Fact('Lieu', ramble.location!),
-        if (ramble.meetingPoint?.isNotEmpty == true) _Fact('Rendez-vous', ramble.meetingPoint!),
-        if (duration != null) _Fact('Durée', '${duration.inHours}h${duration.inMinutes.remainder(60).toString().padLeft(2, '0')}'),
-        _Fact('Difficulté', rambleDifficultyLabels[ramble.difficulty] ?? ramble.difficulty),
-        _Fact('Capacité', ramble.maxParticipants == null ? 'Sans limite' : '${ramble.maxParticipants} places'),
-        _Fact('Tarifs', ramble.prices.isEmpty ? 'Gratuit' : ramble.prices.map((p) => '${p.label} · ${formatEuros(p.amount)}').join('\n')),
-        if (ramble.equipmentNeeded?.isNotEmpty == true) _Fact('Équipement', ramble.equipmentNeeded!),
-        if (ramble.prerequisites?.isNotEmpty == true) _Fact('Conditions', ramble.prerequisites!),
-        if (documents?.isNotEmpty == true)
-          ManagementRow(
-            onTap: () => launchUrl(Uri.parse(documents!), mode: LaunchMode.externalApplication),
-            child: Row(
-              children: [
-                const Icon(Icons.description_outlined, size: 18, color: Charte.shadowGreen),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text('Documents complémentaires', style: theme.textTheme.labelLarge?.copyWith(color: Charte.shadowGreen)),
-                ),
-                const Icon(Icons.open_in_new, size: 16, color: Charte.shadowGreen),
-              ],
-            ),
-          ),
-        if (ramble.description?.isNotEmpty == true)
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('DESCRIPTION', style: theme.textTheme.labelSmall),
-                const SizedBox(height: 6),
-                Text(ramble.description!, style: theme.textTheme.bodyMedium),
-              ],
-            ),
-          ),
       ],
     );
   }
 }
 
+/// Something to know about the balade: what it is, then its [value], or a [child] of another kind.
 class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value);
+  const _Fact(this.label, {this.value, this.child});
 
   final String label;
-  final String value;
+  final String? value;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 104, child: Text(label, style: theme.textTheme.bodySmall)),
-          Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
-        ],
+      padding: const EdgeInsets.only(top: Valeurs.espace8),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: text.labelSmall),
+            child ?? Text(value!, style: text.bodyMedium),
+          ],
+        ),
       ),
     );
   }

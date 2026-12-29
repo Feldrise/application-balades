@@ -1,3 +1,6 @@
+import 'package:balade/features/navigation/public/choice_button.dart';
+import 'package:balade/features/navigation/public/status_text.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/core/widgets/loading_overlay.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -8,7 +11,7 @@ import 'package:balade/features/guides/dialogs/add_guide_dialog.dart';
 import 'package:balade/features/guides/dialogs/edit_guide_dialog.dart';
 import 'package:balade/features/guides/guides_service.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,71 +83,50 @@ class _AdminGuidesPageState extends ConsumerState<AdminGuidesPage> {
       return const AdminAccessDeniedPage();
     }
 
-    final gutter = ManagementBreakpoints.gutter(context);
-
-    return Column(
+    return ManagementScrollPage(
+      onRefresh: _loadGuides,
+      header: ManagementPageHeader(
+        title: 'Guides',
+        actions: [FilledButton.icon(onPressed: _addGuide, icon: const Icon(LucideIcons.plus), label: const Text('Nouveau guide'))],
+        below: ManagementSearchField(
+          label: 'Rechercher un guide',
+          onChanged: (value) {
+            _search = value;
+            _loadGuides();
+          },
+        ),
+      ),
       children: [
-        ManagementPageHeader(
-          title: 'Guides',
-          subtitle: _isLoading || _error != null ? null : '${_guides.length} ${_guides.length > 1 ? 'guides' : 'guide'}',
-          actions: [ManagementHeaderButton(label: 'Nouveau guide', icon: Icons.add, onPressed: _addGuide)],
-          bottom: ManagementHeaderSearchField(
-            hint: 'Rechercher un guide',
-            onChanged: (value) {
-              _search = value;
-              _loadGuides();
-            },
-          ),
+        Wrap(
+          spacing: Valeurs.espace8,
+          runSpacing: Valeurs.espace8,
+          children: [
+            for (final (label, value) in [('Tous', null), ('Actifs', true), ('Inactifs', false)])
+              ChoiceButton(
+                label: label,
+                background: Valeurs.couleurSurface,
+                selected: _activeFilter == value,
+                onTap: () {
+                  setState(() => _activeFilter = value);
+                  _loadGuides();
+                },
+              ),
+          ],
         ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: _loadGuides,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 32),
-              children: [
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final (label, value) in [('Tous', null), ('Actifs', true), ('Inactifs', false)])
-                      ChoiceChip(
-                        label: Text(label),
-                        selected: _activeFilter == value,
-                        onSelected: (_) {
-                          setState(() => _activeFilter = value);
-                          _loadGuides();
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(48),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (_error != null)
-                  ManagementPanel(
-                    children: [
-                      ManagementEmptyState(
-                        icon: Icons.cloud_off,
-                        title: 'Impossible de charger les guides',
-                        message: 'Vérifiez votre connexion puis réessayez.',
-                        action: FilledButton(onPressed: _loadGuides, child: const Text('Réessayer')),
-                      ),
-                    ],
-                  )
-                else if (_guides.isEmpty)
-                  const ManagementPanel(
-                    children: [ManagementEmptyState(icon: Icons.groups_outlined, title: 'Aucun guide trouvé', message: 'Aucun guide ne correspond à cette recherche.')],
-                  )
-                else
-                  ManagementPanel(
-                    children: [for (final guide in _guides) _GuideRow(guide: guide, onTap: () => _editGuide(guide.id))],
-                  ),
-              ],
-            ),
+        const SizedBox(height: Valeurs.espace16),
+        if (_isLoading)
+          const ManagementLoading()
+        else if (_error != null)
+          ManagementLoadError(title: 'Impossible de charger les guides', retry: _loadGuides)
+        else if (_guides.isEmpty)
+          const ManagementPanel(
+            children: [ManagementEmptyState(title: 'Aucun guide trouvé', message: 'Essayez un autre nom, ou « Tous ».')],
+          )
+        else
+          ManagementTable(
+            caption: '${_guides.length} ${_guides.length > 1 ? 'guides' : 'guide'}',
+            rows: [for (final guide in _guides) _GuideRow(guide: guide, onTap: () => _editGuide(guide.id))],
           ),
-        ),
       ],
     );
   }
@@ -166,7 +148,6 @@ class _GuideRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final name = guideDisplayName(guide);
     final hasAvatar = guide.avatar != null && guide.avatar!.isNotEmpty;
     final specialties = guide.specialties?.trim() ?? '';
@@ -177,57 +158,34 @@ class _GuideRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: Charte.paleGreen,
-            foregroundColor: Charte.shadowGreen,
+            backgroundColor: Valeurs.couleurFond,
+            foregroundColor: Valeurs.couleurVert,
             backgroundImage: hasAvatar ? NetworkImage('$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar!}') : null,
             child: hasAvatar
                 ? null
                 : (guide.firstName.isEmpty
-                      ? const Icon(Icons.person_outline, size: 20)
-                      : Text(guide.firstName[0].toUpperCase(), style: theme.textTheme.titleSmall?.copyWith(color: Charte.shadowGreen))),
+                      ? const Icon(LucideIcons.user, size: 20)
+                      : Text(guide.firstName[0].toUpperCase(), style: TableText.name(context)?.copyWith(color: Valeurs.couleurVert))),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Valeurs.espace12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   name,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: guide.firstName.isEmpty && guide.lastName.isEmpty ? Charte.muted : null,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  style: TableText.name(context)?.copyWith(color: guide.firstName.isEmpty && guide.lastName.isEmpty ? Valeurs.couleurTexteSecond : null),
                 ),
-                Text(guide.email, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (specialties.isNotEmpty) Text(specialties, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                CellText(guide.email, style: TableText.detail(context)),
+                if (specialties.isNotEmpty) CellText(specialties, style: TableText.detail(context)),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          _ActiveBadge(isActive: guide.isActive),
-          const Icon(Icons.chevron_right, color: Charte.muted),
+          const SizedBox(width: Valeurs.espace8),
+          StatusText(guide.isActive ? 'Actif' : 'Inactif', tone: guide.isActive ? StatusTone.good : StatusTone.plain, dense: true),
+          const SizedBox(width: Valeurs.espace8),
+          const Icon(LucideIcons.chevronRight, color: Valeurs.couleurTexteSecond),
         ],
-      ),
-    );
-  }
-}
-
-class _ActiveBadge extends StatelessWidget {
-  const _ActiveBadge({required this.isActive});
-
-  final bool isActive;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive ? ManagementColors.confirmed : ManagementColors.draft;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(4)),
-      child: Text(
-        isActive ? 'Actif' : 'Inactif',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
       ),
     );
   }

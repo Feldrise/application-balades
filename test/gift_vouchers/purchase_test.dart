@@ -11,6 +11,7 @@ import '../management/management_app.dart';
 import '../public/public_app.dart';
 import '../support/fake_card_payments.dart';
 import 'gift_voucher_api.dart';
+import '../support/fields.dart';
 
 /// Sunday 29 November 2026.
 final _today = DateTime(2026, 11, 29, 8);
@@ -63,15 +64,15 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _enter(WidgetTester tester, String label, String text) async {
-  final field = find.widgetWithText(TextFormField, label);
+  final field = fieldNamed(label);
   await tester.ensureVisible(field);
   await tester.enterText(field, text);
   await tester.pumpAndSettle();
 }
 
 Future<void> _fillBuyer(WidgetTester tester) async {
-  await _enter(tester, 'Votre nom *', 'Alice Martin');
-  await _enter(tester, 'Votre email *', 'alice@example.com');
+  await _enter(tester, 'Votre nom', 'Alice Martin');
+  await _enter(tester, 'Votre email', 'alice@example.com');
 }
 
 /// The back of the browser or of the phone.
@@ -128,7 +129,7 @@ void main() {
 
       testWidgets('the help of each field of the form is read whole, never cut', (tester) async {
         await _onPage(size: size, tester, (api) async {
-          for (final help in ['Écrit sur le bon : « de la part de … »', 'Le bon vous y est envoyé, à vous de le transmettre']) {
+          for (final help in ['Écrit sur le bon : «\u00a0de la part de …\u00a0»', 'Le bon vous y est envoyé, à vous de le transmettre']) {
             final paragraph = tester.renderObject<RenderParagraph>(find.text(help));
             expect(paragraph.didExceedMaxLines, isFalse, reason: help);
           }
@@ -139,13 +140,20 @@ void main() {
         final cards = FakeCardPayments();
         await _onPage(size: size, cards: cards, tester, (api) async {
           await _tap(tester, _amount('70\u00a0€'));
-          await _enter(tester, 'Pour qui ?', 'Léa');
-          await _enter(tester, 'Votre message', 'Joyeux anniversaire !');
+          await _enter(tester, 'Pour qui ? (facultatif)', 'Léa');
+          await _enter(tester, 'Votre message (facultatif)', 'Joyeux anniversaire !');
           await _fillBuyer(tester);
           await _tap(tester, _cta('Payer 70\u00a0€'));
 
           expect(api.purchases, [
-            {'buyer_name': 'Alice Martin', 'buyer_email': 'alice@example.com', 'amount': 7000, 'beneficiary_name': 'Léa', 'message': 'Joyeux anniversaire !', 'newsletter': false},
+            {
+              'buyer_name': 'Alice Martin',
+              'buyer_email': 'alice@example.com',
+              'amount': 7000,
+              'beneficiary_name': 'Léa',
+              'message': 'Joyeux anniversaire !',
+              'newsletter': false,
+            },
           ]);
           expect(find.text('Plus qu\'à payer'), findsOneWidget);
           expect(find.text('Pour Léa, de la part de Alice Martin'), findsOneWidget);
@@ -185,7 +193,9 @@ void main() {
             await _tap(tester, _amount('Autre'));
             await _enter(tester, 'Montant en euros', '35');
             expect(
-              find.text('Avec 35\u00a0€, de quoi offrir environ 3 places adultes au tarif le plus courant (10\u00a0€). Les tarifs vont de 10\u00a0€ à 40\u00a0€ par adulte selon la balade.'),
+              find.text(
+                'Avec 35\u00a0€, de quoi offrir environ 3 places adultes au tarif le plus courant (10\u00a0€). Les tarifs vont de 10\u00a0€ à 40\u00a0€ par adulte selon la balade.',
+              ),
               findsOneWidget,
             );
           },
@@ -196,7 +206,12 @@ void main() {
         await _onPage(
           size: size,
           location: '/bon-cadeau?montant=12&balade=6',
-          makeApi: (rambles) => GiftVoucherApi(rambles: [...rambles, _priced(6, 'Les lichens', inDays: 6, prices: [12])]),
+          makeApi: (rambles) => GiftVoucherApi(
+            rambles: [
+              ...rambles,
+              _priced(6, 'Les lichens', inDays: 6, prices: [12]),
+            ],
+          ),
           tester,
           (api) async {
             expect(find.widgetWithText(TextFormField, '12'), findsOneWidget);
@@ -216,7 +231,7 @@ void main() {
 
       testWidgets('the payment and the thanks are pages of their own, going back finding the voucher as composed', (tester) async {
         await _onPage(size: size, location: '/bon-cadeau?montant=25&balade=4', tester, (api) async {
-          await _enter(tester, 'Pour qui ?', 'Léa');
+          await _enter(tester, 'Pour qui ? (facultatif)', 'Léa');
           await _fillBuyer(tester);
           await _tap(tester, _cta('Payer 25\u00a0€'));
           expect(currentLocation(tester), '/bon-cadeau/paiement');
@@ -255,7 +270,7 @@ void main() {
       testWidgets('without a collector, only the form gives way to a notice', (tester) async {
         await _onPage(size: size, makeApi: (rambles) => GiftVoucherApi(rambles: rambles, available: false), tester, (api) async {
           expect(find.textContaining('L\'achat de bons cadeaux est momentanément indisponible'), findsOneWidget);
-          expect(find.widgetWithText(TextFormField, 'Votre nom *'), findsNothing);
+          expect(fieldNamed('Votre nom'), findsNothing);
           expect(find.textContaining('Passer au paiement'), findsNothing);
           for (final section in ['Offrez une balade nature, ils choisiront la date', 'Comment ça marche ?', 'Questions fréquentes', 'Consultez son solde']) {
             expect(find.text(section), findsOneWidget, reason: section);
@@ -323,9 +338,9 @@ void main() {
 
   testWidgets('the preview of the voucher follows the beneficiary, the buyer and the message as typed', (tester) async {
     await _onPage(tester, (api) async {
-      await _enter(tester, 'Pour qui ?', 'Léa');
-      await _enter(tester, 'Votre nom *', 'Victor');
-      await _enter(tester, 'Votre message', 'Bonne balade !');
+      await _enter(tester, 'Pour qui ? (facultatif)', 'Léa');
+      await _enter(tester, 'Votre nom', 'Victor');
+      await _enter(tester, 'Votre message (facultatif)', 'Bonne balade !');
 
       expect(find.text('Pour Léa, de la part de Victor'), findsOneWidget);
       expect(find.text('« Bonne balade ! »'), findsOneWidget);
@@ -364,7 +379,7 @@ void main() {
 
   testWidgets('the name and a valid email are required', (tester) async {
     await _onPage(tester, (api) async {
-      await _enter(tester, 'Votre email *', 'alice');
+      await _enter(tester, 'Votre email', 'alice');
       await _tap(tester, _cta('Payer 40\u00a0€'));
 
       expect(find.text('Indiquez votre nom'), findsOneWidget);
@@ -376,8 +391,8 @@ void main() {
   for (final email in ['alice+cadeau@example.com', 'alice@example.photography']) {
     testWidgets('any email the API accepts is accepted, as $email', (tester) async {
       await _onPage(tester, (api) async {
-        await _enter(tester, 'Votre nom *', 'Alice Martin');
-        await _enter(tester, 'Votre email *', email);
+        await _enter(tester, 'Votre nom', 'Alice Martin');
+        await _enter(tester, 'Votre email', email);
         await _tap(tester, _cta('Payer 40\u00a0€'));
 
         expect(api.purchases.single['buyer_email'], email);
@@ -442,10 +457,10 @@ void main() {
   testWidgets('the texts printed on the voucher stop at what fits its page, the message with a counter', (tester) async {
     await _onPage(tester, (api) async {
       expect(find.text('0/300'), findsOneWidget, reason: 'the message tells how much is left');
-      await _enter(tester, 'Votre nom *', 'n' * 70);
-      await _enter(tester, 'Votre email *', 'alice@example.com');
-      await _enter(tester, 'Pour qui ?', 'b' * 70);
-      await _enter(tester, 'Votre message', 'm' * 350);
+      await _enter(tester, 'Votre nom', 'n' * 70);
+      await _enter(tester, 'Votre email', 'alice@example.com');
+      await _enter(tester, 'Pour qui ? (facultatif)', 'b' * 70);
+      await _enter(tester, 'Votre message (facultatif)', 'm' * 350);
       expect(find.text('300/300'), findsOneWidget);
       await _tap(tester, _cta('Payer 40\u00a0€'));
 
@@ -460,7 +475,11 @@ void main() {
     });
   });
 
-  for (final (field, label, limit) in [('buyer_name', 'Votre nom *', 60), ('beneficiary_name', 'Pour qui ?', 60), ('message', 'Votre message', 300)]) {
+  for (final (field, label, limit) in [
+    ('buyer_name', 'Votre nom', 60),
+    ('beneficiary_name', 'Pour qui ? (facultatif)', 60),
+    ('message', 'Votre message (facultatif)', 300),
+  ]) {
     testWidgets('a $field refused as too long by the API is told on its field', (tester) async {
       await _onPage(
         makeApi: (rambles) => GiftVoucherApi(
@@ -472,7 +491,7 @@ void main() {
           await _fillBuyer(tester);
           await _tap(tester, _cta('Payer 40\u00a0€'));
 
-          expect(find.descendant(of: find.widgetWithText(TextFormField, label), matching: find.text('$limit caractères au plus.')), findsOneWidget);
+          expect(find.descendant(of: fieldNamed(label), matching: find.text('$limit caractères au plus.')), findsOneWidget);
           expect(find.textContaining('Une erreur est survenue'), findsNothing);
         },
       );
@@ -484,7 +503,7 @@ void main() {
       await _onPage(size: size, tester, (api) async {
         final box = find.widgetWithText(CheckboxListTile, 'M\'inscrire à la newsletter qui annonce les balades');
         expect(tester.widget<CheckboxListTile>(box).value, isFalse);
-        expect(tester.getTopLeft(box).dy, greaterThan(tester.getTopLeft(find.widgetWithText(TextFormField, 'Votre email *')).dy));
+        expect(tester.getTopLeft(box).dy, greaterThan(tester.getTopLeft(fieldNamed('Votre email')).dy));
 
         await _fillBuyer(tester);
         await _tap(tester, box);
@@ -517,4 +536,14 @@ void main() {
       });
     });
   }
+
+  testWidgets('the names tell what to write and how long they can be', (tester) async {
+    final api = GiftVoucherApi();
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/bon-cadeau', size: phone);
+      expect(find.text('Prénom ou nom'), findsOneWidget);
+      expect(find.text('0/60'), findsNWidgets(2));
+      expect(find.text('0/300'), findsOneWidget);
+    });
+  });
 }

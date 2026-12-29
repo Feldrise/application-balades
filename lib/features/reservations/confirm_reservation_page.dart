@@ -1,6 +1,8 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
+import 'package:balade/features/reservations/booking_progress.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/confirm_reservation_provider.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
@@ -8,7 +10,7 @@ import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
 import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,25 +35,11 @@ class ConfirmReservationPage extends ConsumerWidget {
     }
     final reservation = ref.watch(reservationProvider(reservationId));
     return reservation.when(
-      loading: () => const _Loading(),
-      error: (_, _) => TunnelPage(
-        children: [
-          BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
-          const TunnelNotice('Impossible de charger cette réservation.', kind: NoticeKind.error),
-        ],
-      ),
+      loading: () => const TunnelPage(children: [PublicLoading()]),
+      error: (_, _) => const ReservationFailed(),
       data: (reservation) => _ConfirmForm(reservation: reservation),
     );
   }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) => const TunnelPage(
-    children: [SizedBox(height: 240, child: Center(child: CircularProgressIndicator()))],
-  );
 }
 
 class _ConfirmForm extends ConsumerStatefulWidget {
@@ -100,81 +88,89 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
     if (confirmed.payment != null) {
       context.go(reservationPaymentLocation(_reservation.id), extra: confirmed.payment);
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(confirmed.paymentUnavailable ? 'Réservation confirmée. $kPaymentUnavailableMessage' : 'Réservation confirmée')));
+      showBriefMessage(
+        ScaffoldMessenger.of(context),
+        confirmed.paymentUnavailable ? 'Réservation confirmée. $kPaymentUnavailableMessage' : 'Réservation confirmée',
+      );
       context.go('/mes-reservations/${_reservation.id}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
     final confirmation = ref.watch(_confirmation);
     final notifier = ref.read(_confirmation.notifier);
     final coming = notifier.coming(_reservation);
     final total = coming.fold(0, (sum, p) => sum + (p.priceAmount * 100).round());
-    final text = Theme.of(context).textTheme;
     final ramble = ref.watch(reservationRambleProvider(_reservation.rambleId)).valueOrNull;
     final pays = (ramble?.paymentEnabled ?? false) && total > 0;
     final date = (_reservation.ramble?.date ?? ramble?.date)?.toLocal();
     final deadline = confirmationDeadline(_reservation)?.toLocal();
     final missingPrices = coming.any((p) => p.priceMissing);
-    final onPressed = confirmation.isSubmitting || missingPrices ? null : _confirm;
-    final button = CallToActionButton(label: pays ? 'Confirmer et payer ${formatMoney(total)}' : 'Confirmer', expand: !wide, onPressed: onPressed);
-
-    final main = <Widget>[
-      for (final participant in _reservation.participants)
-        _ParticipantCheck(
-          participant: participant,
-          comes: !confirmation.away.contains(participant.id),
-          onTap: () => notifier.toggle(_reservation, participant),
-        ),
-      const Filet(),
-      AmountLine(label: pays ? 'À payer' : 'Total', amount: formatMoney(total), strong: true),
-      if (missingPrices) ...[
-        const SizedBox(height: 12),
-        const TunnelNotice(
-          'Le tarif de certains participants est inconnu : précisez-le depuis votre réservation avant de confirmer.',
-          kind: NoticeKind.warning,
-        ),
-        ActionLink('Préciser les tarifs', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
-      ],
-      if (confirmation.error != null) ...[const SizedBox(height: 12), TunnelNotice(confirmation.error!, kind: NoticeKind.error)],
-      const SizedBox(height: 20),
-      if (!wide) ...[button, const SizedBox(height: 14)],
-      if (deadline != null)
-        TunnelNotice(
-          'Sans confirmation avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, la réservation est annulée et ses places libérées.',
-          kind: NoticeKind.warning,
-        ),
-    ];
+    final title = date == null ? 'Qui vient\u00a0?' : 'Qui vient le ${_dayOfMonth(date)}\u00a0?';
+    const gap = SizedBox(height: Valeurs.espace24);
 
     return TunnelPage(
-      title: date == null ? 'Qui vient\u00a0?' : 'Qui vient le ${_dayOfMonth(date)}\u00a0?',
+      title: title,
       children: [
         BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
-        TunnelTitle(
-          title: date == null ? 'Qui vient\u00a0?' : 'Qui vient le ${_dayOfMonth(date)}\u00a0?',
-          intro: 'Décochez ceux qui ne viennent plus${pays ? ' : vous ne payez que pour les présents' : ''}.',
-        ),
-        SizedBox(height: wide ? 32 : 20),
-        TwoColumns(
-          main: main,
-          aside: TunnelPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        PageHeading(title: title, lead: 'Décochez ceux qui ne viennent plus${pays ? ' : vous ne payez que pour les présents' : ''}.'),
+        gap,
+        PublicColumns(
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PublicBlock(
+                child: Column(
                   children: [
-                    RambleThumb(ramble: ramble, width: 96, height: 72),
-                    const SizedBox(width: 14),
-                    Expanded(child: Text(_reservation.ramble?.title ?? ramble?.title ?? 'Balade', style: text.titleLarge)),
+                    for (final participant in _reservation.participants)
+                      _ParticipantCheck(
+                        participant: participant,
+                        comes: !confirmation.away.contains(participant.id),
+                        onTap: () => notifier.toggle(_reservation, participant),
+                      ),
                   ],
                 ),
-                if (date != null) ...[const SizedBox(height: 12), Text(dateAndHour(date), style: text.bodyMedium)],
-                if (wide) ...[const SizedBox(height: 18), SizedBox(width: double.infinity, child: button)],
+              ),
+              if (missingPrices) ...[
+                gap,
+                Message(
+                  'Le tarif de certains participants est inconnu : précisez-le depuis votre réservation avant de confirmer.',
+                  kind: MessageKind.warning,
+                  action: UnderlinedLink(label: 'Préciser les tarifs', onTap: () => context.go('/mes-reservations/${_reservation.id}')),
+                ),
+              ],
+              if (confirmation.error != null) ...[gap, Message(confirmation.error!, kind: MessageKind.error)],
+              if (deadline != null) ...[
+                gap,
+                Message(
+                  'Sans confirmation avant le ${dayAndMonth(deadline)} à ${hourOf(deadline)}, la réservation est annulée et ses places libérées.',
+                  kind: MessageKind.warning,
+                ),
+              ],
+            ],
+          ),
+          aside: Ticket(
+            top: TicketRamble(
+              title: _reservation.ramble?.title ?? ramble?.title ?? 'Votre balade',
+              date: date,
+              place: meetingPointOf(ramble) ?? _reservation.ramble?.location,
+              ramble: ramble,
+            ),
+            stub: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AmountLine(label: pays ? 'À payer' : 'Total', amount: formatMoney(total), strong: true),
+                const SizedBox(height: Valeurs.espace16),
+                CallToActionButton(
+                  label: confirmation.isSubmitting
+                      ? 'Confirmation en cours…'
+                      : pays
+                      ? 'Confirmer et payer ${formatMoney(total)}'
+                      : 'Confirmer',
+                  expand: true,
+                  onPressed: confirmation.isSubmitting || missingPrices ? null : _confirm,
+                ),
               ],
             ),
           ),
@@ -198,13 +194,17 @@ class _ParticipantCheck extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final tariff = participant.priceMissing ? 'Tarif à préciser' : formatParticipantTariff(participant);
-    return CheckboxListTile(
-      contentPadding: EdgeInsets.zero,
-      controlAffinity: ListTileControlAffinity.leading,
-      value: comes,
-      onChanged: (_) => onTap(),
-      title: Text('${participant.firstName} ${participant.lastName}${participant.isBooker ? ' (vous)' : ''}', style: text.bodyLarge),
-      subtitle: Text(comes ? tariff : 'ne vient plus', style: text.bodySmall?.copyWith(color: comes ? Charte.muted : Charte.darkRed)),
+    return FocusRing(
+      child: CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        checkboxScaleFactor: 24 / 18,
+        horizontalTitleGap: Valeurs.espace12,
+        value: comes,
+        onChanged: (_) => onTap(),
+        title: Text('${participant.firstName} ${participant.lastName}${participant.isBooker ? ' (vous)' : ''}', style: text.titleMedium),
+        subtitle: Text(comes ? tariff : 'ne vient plus', style: text.bodyLarge?.copyWith(color: comes ? Valeurs.couleurEncre : Valeurs.couleurErreur)),
+      ),
     );
   }
 }

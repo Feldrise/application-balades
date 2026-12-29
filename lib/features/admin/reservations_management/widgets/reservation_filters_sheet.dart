@@ -1,7 +1,9 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/admin/reservations_management/models/admin_reservation_filter.dart';
-import 'package:date_field/date_field.dart';
+import 'package:balade/features/navigation/public/choice_button.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -63,6 +65,8 @@ class _FiltersFormState extends ConsumerState<_FiltersForm> {
     setState(() => _draft = _draft.copyWith(dateFrom: range?.$1, dateTo: range?.$2));
   }
 
+  Widget _period(ReservationPeriod period, {required bool chosen}) => ChoiceButton(label: period.label, selected: chosen, onTap: () => _setPeriod(chosen ? null : period));
+
   @override
   Widget build(BuildContext context) {
     final rambles = ref.watch(managedRamblesProvider).valueOrNull ?? const [];
@@ -73,43 +77,44 @@ class _FiltersFormState extends ConsumerState<_FiltersForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<int>(
-          isExpanded: true,
-          initialValue: knownRamble ? _draft.rambleId : null,
-          decoration: const InputDecoration(labelText: 'Balade', border: OutlineInputBorder()),
-          items: [
-            const DropdownMenuItem<int>(value: null, child: Text('Toutes les balades')),
-            for (final ramble in rambles)
-              DropdownMenuItem<int>(
-                value: ramble.id,
-                child: Text(
-                  ramble.date == null ? ramble.title : '${ramble.title} · ${DateFormat('dd/MM/yyyy').format(ramble.date!)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+        ManagementField(
+          label: 'Balade',
+          child: DropdownButtonFormField<int>(
+            style: Theme.of(context).textTheme.bodyLarge,
+            icon: const Icon(LucideIcons.chevronDown),
+            isExpanded: true,
+            initialValue: knownRamble ? _draft.rambleId : null,
+            items: [
+              const DropdownMenuItem<int>(value: null, child: Text('Toutes les balades')),
+              for (final ramble in rambles)
+                DropdownMenuItem<int>(
+                  value: ramble.id,
+                  child: Text(
+                    ramble.date == null ? ramble.title : '${ramble.title}, ${DateFormat('dd/MM/yyyy').format(ramble.date!)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-          ],
-          onChanged: (id) => setState(() => _draft = _draft.copyWith(rambleId: id)),
+            ],
+            onChanged: (id) => setState(() => _draft = _draft.copyWith(rambleId: id)),
+          ),
         ),
         const SizedBox(height: 16),
-        Text('PÉRIODE', style: Theme.of(context).textTheme.labelSmall),
+        Semantics(header: true, child: Text('Période', style: Theme.of(context).textTheme.titleMedium)),
         const SizedBox(height: 6),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final period in ReservationPeriod.values)
-              ChoiceChip(label: Text(period.label), selected: period.matches(_draft.dateFrom, _draft.dateTo, now), onSelected: (selected) => _setPeriod(selected ? period : null)),
-          ],
+          spacing: Valeurs.espace8,
+          runSpacing: Valeurs.espace8,
+          children: [for (final period in ReservationPeriod.values) _period(period, chosen: period.matches(_draft.dateFrom, _draft.dateTo, now))],
         ),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
-              child: DateTimeFormField(
+              child: ManagementDateField(
+                label: 'Du',
+                withTime: false,
                 key: ValueKey('from-${_draft.dateFrom}'),
-                decoration: const InputDecoration(labelText: 'Du', border: OutlineInputBorder(), isDense: true),
-                mode: DateTimeFieldPickerMode.date,
                 initialValue: _draft.dateFrom,
                 firstDate: DateTime(2020),
                 lastDate: DateTime(2035),
@@ -119,10 +124,10 @@ class _FiltersFormState extends ConsumerState<_FiltersForm> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: DateTimeFormField(
+              child: ManagementDateField(
+                label: 'Au',
+                withTime: false,
                 key: ValueKey('to-${_draft.dateTo}'),
-                decoration: const InputDecoration(labelText: 'Au', border: OutlineInputBorder(), isDense: true),
-                mode: DateTimeFieldPickerMode.date,
                 initialValue: _draft.dateTo,
                 firstDate: DateTime(2020),
                 lastDate: DateTime(2035),

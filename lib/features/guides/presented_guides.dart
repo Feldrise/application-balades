@@ -58,6 +58,9 @@ extension GuidePresentation on Guide {
 
   String get fullName => '$firstName $lastName';
 
+  /// The first name, once the full one has been read; always « Val Fortina » in full, to tell her from Valentin.
+  String get shortName => firstName == 'Val' ? fullName : firstName;
+
   /// The presentation written in the app, else the biography or the specialities given to the API.
   String get pitch => presentation?.pitch ?? (bio?.trim().isNotEmpty == true ? bio!.trim() : (specialties ?? '').trim());
 

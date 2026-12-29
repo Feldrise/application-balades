@@ -2,10 +2,14 @@ import 'dart:convert';
 
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'management_app.dart';
+import '../support/fields.dart';
+import '../support/fonts.dart';
 
 final _claire = reservation(
   1,
@@ -20,6 +24,8 @@ final _claire = reservation(
 );
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('on a phone, the feuille de balade opens on the participants of the reservations', (tester) async {
     final api = FakeApi(
       rambles: [balade(1, inDays: 3, title: 'Champignons de Paimpont')],
@@ -39,7 +45,7 @@ void main() {
     });
   });
 
-  testWidgets('at 390 px, the numbers strip wraps and shows every figure', (tester) async {
+  testWidgets('at 390 px, the figures wrap and shows every figure', (tester) async {
     final api = FakeApi(
       rambles: [balade(1, inDays: 3, max: 12)],
       reservations: [
@@ -51,14 +57,14 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: phone);
 
-      final strip = find.byType(NumbersStrip);
-      expect(find.descendant(of: strip, matching: find.text('3/12')), findsOneWidget);
-      expect(find.descendant(of: strip, matching: find.text('1/3')), findsOneWidget);
-      for (final label in ['places prises', 'présents', 'confirmées', 'à confirmer', 'annulées']) {
+      final strip = find.byType(NumbersLine);
+      expect(find.descendant(of: strip, matching: find.text('3/12 places prises')), findsOneWidget);
+      expect(find.descendant(of: strip, matching: find.text('1/3 présents')), findsOneWidget);
+      for (final label in ['3/12 places prises', '1/3 présents', '1 confirmée', '1 à confirmer', '1 annulée']) {
         final rect = tester.getRect(find.descendant(of: strip, matching: find.text(label)));
         expect(rect.right, lessThanOrEqualTo(phone.width), reason: '$label is not cut');
       }
-      expect(tester.getTopLeft(find.text('à confirmer')).dy, greaterThan(tester.getTopLeft(find.text('présents')).dy), reason: 'the strip wraps');
+      expect(tester.getTopLeft(find.text('1 à confirmer')).dy, greaterThan(tester.getTopLeft(find.text('1/3 présents')).dy), reason: 'the line wraps');
     });
   });
 
@@ -84,16 +90,26 @@ void main() {
       reservations: [
         reservation(1, status: 'cancelled', email: 'zoe@example.com', participants: [participant(4, 'Zoé', 'Petit', isBooker: true)]),
         reservation(2, status: 'waiting_list', email: 'max@example.com', participants: [participant(5, 'Max', 'Roux', isBooker: true)]),
-        reservation(3, hasMissingPrices: true, estimatedAmount: 0, email: 'ana@example.com', participants: [participant(6, 'Ana', 'Leroy', isBooker: true, priceMissing: true)]),
+        reservation(
+          3,
+          hasMissingPrices: true,
+          estimatedAmount: 0,
+          email: 'ana@example.com',
+          participants: [participant(6, 'Ana', 'Leroy', isBooker: true, priceMissing: true)],
+        ),
       ],
     );
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: phone);
 
       expect(find.text('tarif à préciser'), findsOneWidget);
-      final order = ['ATTENDUES · 1', 'ana@example.com', 'LISTE D\'ATTENTE · 1', 'max@example.com', 'ANNULÉES · 1', 'zoe@example.com'];
+      final order = ['Attendues, 1', 'ana@example.com', 'Liste d\'attente, 1', 'max@example.com', 'Annulées, 1', 'zoe@example.com'];
       for (var i = 1; i < order.length; i++) {
-        expect(tester.getTopLeft(find.text(order[i])).dy, greaterThan(tester.getTopLeft(find.text(order[i - 1])).dy), reason: '${order[i]} comes after ${order[i - 1]}');
+        expect(
+          tester.getTopLeft(find.text(order[i])).dy,
+          greaterThan(tester.getTopLeft(find.text(order[i - 1])).dy),
+          reason: '${order[i]} comes after ${order[i - 1]}',
+        );
       }
     });
   });
@@ -146,14 +162,17 @@ void main() {
       expect(find.text('Modifier'), findsOneWidget);
       expect(find.text('Dupliquer'), findsOneWidget);
       expect(find.text('claire@example.com'), findsNothing);
-      expect(find.text('Annuler la balade'), findsNothing, reason: 'destructive actions sit in the « ⋯ » menu');
     });
   });
 
   testWidgets('a duplicated balade keeps its zone: its form sends it without choosing it again', (tester) async {
     final api = FakeApi(
       rambles: [
-        balade(1, inDays: 3, zone: 'rennes').copyWith(meetingPoint: 'Parking de l\'étang', description: 'Une matinée en forêt.', prices: const [RamblePrice(label: 'Adulte', amount: 12)]),
+        balade(1, inDays: 3, zone: 'rennes').copyWith(
+          meetingPoint: 'Parking de l\'étang',
+          description: 'Une matinée en forêt.',
+          prices: const [RamblePrice(label: 'Adulte', amount: 12)],
+        ),
       ],
       reservations: [_claire],
     );
@@ -180,22 +199,47 @@ void main() {
     });
   });
 
-  testWidgets('« Annuler la balade » sits in the « ⋯ » menu and asks for confirmation before cancelling', (tester) async {
+  testWidgets('the « ⋯ » menu exports the participants and copies the e-mails of the bookers', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
     final api = FakeApi(rambles: [balade(1, inDays: 3)], reservations: [_claire]);
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: phone);
 
-      await tester.tap(find.byTooltip('Plus d\'actions'));
+      for (final action in ['Exporter les participants', 'Copier les e-mails']) {
+        await tester.tap(find.byTooltip('Plus d\'actions'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
+      expect(copied.first, contains('Léo,Martin,Enfant'));
+      expect(copied.last, 'claire@example.com');
+    });
+  });
+
+  testWidgets('« Annuler la balade » is a red link apart, under the balade, and asks for confirmation before cancelling', (tester) async {
+    final api = FakeApi(rambles: [balade(1, inDays: 3)], reservations: [_claire]);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: phone);
+
+      await tester.tap(find.text('Balade'));
       await tester.pumpAndSettle();
-      expect(find.text('Exporter les participants'), findsOneWidget);
-      await tester.tap(find.text('Annuler la balade'));
+      final link = find.text('Annuler la balade');
+      expect(tester.getTopLeft(link).dy, greaterThan(tester.getTopLeft(find.text('Tarifs')).dy));
+      expect(tester.widget<Text>(link).style?.color, Valeurs.couleurErreur);
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('seront prévenues par email'), findsOneWidget);
+      expect(find.textContaining('seront prévenues par e-mail'), findsOneWidget);
       expect(find.textContaining('aucun remboursement automatique'), findsOneWidget);
       expect(api.requests.where((r) => r.method == 'PUT'), isEmpty);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Motif d\'annulation *'), 'Alerte orage');
+      await tester.enterText(managementField('Motif de l\'annulation'), 'Alerte orage');
       await tester.tap(find.widgetWithText(FilledButton, 'Annuler la balade'));
       await tester.pumpAndSettle();
 
@@ -211,7 +255,7 @@ void main() {
       await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: desktop);
 
       expect(find.byType(SegmentedButton<Object>), findsNothing);
-      expect(find.text('PERSONNE QUI RÉSERVE'), findsOneWidget);
+      expect(find.text('Personne qui réserve'), findsOneWidget);
       expect(tester.getTopLeft(find.text('La balade')).dx, greaterThan(tester.getTopRight(find.text('claire@example.com')).dx));
       expect(tester.getTopLeft(find.text('La balade')).dy, lessThan(tester.getTopLeft(find.text('claire@example.com')).dy));
       expect(find.text('Tarifs'), findsOneWidget);
@@ -234,7 +278,7 @@ void main() {
         await tester.tap(find.text('Annulée'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Les places de ses 2 participants seront libérées'), findsOneWidget);
-        expect(find.textContaining('prévenue par email'), findsOneWidget);
+        expect(find.textContaining('prévenue par e-mail'), findsOneWidget);
         expect(find.textContaining('aucun remboursement automatique'), findsOneWidget, reason: 'the reservation is already paid');
 
         await tester.tap(find.widgetWithText(FilledButton, 'Annuler la réservation'));
@@ -243,7 +287,7 @@ void main() {
         final change = api.requests.singleWhere((r) => r.method == 'PUT');
         expect(change.url.path, endsWith('/reservations/admin/1/status'));
         expect(jsonDecode(change.body), {'status': 'cancelled', 'send_email': true});
-        expect(find.text('ANNULÉES · 1'), findsOneWidget, reason: 'the sheet reloads');
+        expect(find.text('Annulées, 1'), findsOneWidget, reason: 'the sheet reloads');
       });
     });
 
@@ -307,9 +351,20 @@ void main() {
         await tester.tap(find.text('Confirmée'));
         await tester.pumpAndSettle();
         expect(find.text('Les places sont libérées'), findsNothing);
-        expect(find.text('DATES'), findsOneWidget);
+        expect(find.text('Dates'), findsOneWidget);
         expect(find.text('Changer le statut'), findsNothing);
       });
+    });
+  });
+
+  testWidgets('the question before cancelling keeps a width one reads easily on desktop', (tester) async {
+    final api = FakeApi(rambles: [balade(1, inDays: 3)]);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: desktop);
+      await tester.tap(find.text('Annuler la balade'));
+      await tester.pumpAndSettle();
+      final box = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Material)).first;
+      expect(tester.getSize(box).width, lessThanOrEqualTo(560));
     });
   });
 }

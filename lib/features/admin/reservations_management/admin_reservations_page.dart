@@ -1,3 +1,6 @@
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/core/widgets/focus_ring.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
@@ -5,15 +8,16 @@ import 'package:balade/features/admin/reservations_management/widgets/bulk_actio
 import 'package:balade/features/admin/reservations_management/widgets/reservation_detail_sheet.dart';
 import 'package:balade/features/admin/reservations_management/widgets/reservation_filters_sheet.dart';
 import 'package:balade/features/admin/reservations_management/widgets/reservation_row.dart';
-import 'package:balade/features/admin/reservations_management/widgets/reservation_stat_chips.dart';
+import 'package:balade/features/admin/reservations_management/widgets/reservation_status_filter.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The reservations of the management area: a green header with the search and the stat chips that filter the list,
+/// The reservations of the management area: the search and the statuses that filter the list,
 /// rows on a phone and a tablet, a full table with bulk actions on desktop. A guide only sees the reservations of their balades.
 class AdminReservationsPage extends ConsumerStatefulWidget {
   const AdminReservationsPage({super.key});
@@ -82,35 +86,26 @@ class _AdminReservationsPageState extends ConsumerState<AdminReservationsPage> {
 
     return Column(
       children: [
-        ManagementPageHeader(
-          title: 'Réservations',
-          actions: [
-            if (!isPhone)
-              IconButton(
-                tooltip: 'Actualiser',
-                onPressed: _reload,
-                icon: const Icon(Icons.refresh, color: Colors.white70),
-              ),
-            if (isPhone)
-              IconButton(
-                tooltip: 'Exporter',
-                onPressed: _export,
-                icon: const Icon(Icons.download, color: Colors.white),
-              )
-            else
-              ManagementHeaderButton(label: 'Exporter', icon: Icons.download, onPressed: _export),
-          ],
-          bottom: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        Expanded(
+          child: ManagementScrollPage(
+            onRefresh: () async => _reload(),
+            header: ManagementPageHeader(
+              title: 'Réservations',
+              icons: [
+                if (isPhone)
+                  IconButton(tooltip: 'Exporter', onPressed: _export, icon: const Icon(LucideIcons.download))
+                else
+                  IconButton(tooltip: 'Actualiser', onPressed: _reload, icon: const Icon(LucideIcons.refreshCw)),
+              ],
+              actions: [if (!isPhone) OutlinedButton.icon(onPressed: _export, icon: const Icon(LucideIcons.download), label: const Text('Exporter'))],
+              below: ManagementSearchField(label: 'Personne qui réserve, e-mail, balade', controller: _search, onChanged: _onSearchChanged),
+            ),
             children: [
-              ManagementHeaderSearchField(hint: 'Personne qui réserve, email, balade', controller: _search, onChanged: _onSearchChanged),
-              const SizedBox(height: 10),
-              const ReservationStatChips(),
+              const ReservationStatusFilter(),
+              const SizedBox(height: Valeurs.espace8),
+              _Content(onOpen: _open, onReload: _reload, onSort: _onSort, onFilters: _openFilters, onClearFilters: _clearFilters, desktop: isDesktop),
             ],
           ),
-        ),
-        Expanded(
-          child: _Content(onOpen: _open, onReload: _reload, onSort: _onSort, onFilters: _openFilters, onClearFilters: _clearFilters, table: isDesktop),
         ),
         if (isDesktop) const BulkActionsToolbar(),
       ],
@@ -119,113 +114,149 @@ class _AdminReservationsPageState extends ConsumerState<AdminReservationsPage> {
 }
 
 class _Content extends ConsumerWidget {
-  const _Content({required this.onOpen, required this.onReload, required this.onSort, required this.onFilters, required this.onClearFilters, required this.table});
+  const _Content({
+    required this.onOpen,
+    required this.onReload,
+    required this.onSort,
+    required this.onFilters,
+    required this.onClearFilters,
+    required this.desktop,
+  });
 
   final ValueChanged<Reservation> onOpen;
   final VoidCallback onReload;
   final ValueChanged<String> onSort;
   final VoidCallback onFilters;
   final VoidCallback onClearFilters;
-  final bool table;
+
+  /// The bulk actions and the sorts of a desktop screen: in the headings of the table, or above the rows that take its
+  /// place with a large text.
+  final bool desktop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(adminReservationsProvider);
     final reservations = state.reservations;
 
-    if (state.isLoading && reservations.isEmpty) return const Center(child: CircularProgressIndicator());
+    if (state.isLoading && reservations.isEmpty) return const ManagementLoading();
 
     if (state.error != null) {
-      return Center(
-        child: ManagementEmptyState(
-          icon: Icons.cloud_off,
-          title: 'Impossible de charger les réservations',
-          message: state.error,
-          action: FilledButton(onPressed: onReload, child: const Text('Réessayer')),
-        ),
-      );
+      return ManagementLoadError(title: 'Impossible de charger les réservations', message: state.error!, retry: onReload);
     }
 
-    final gutter = ManagementBreakpoints.gutter(context);
-    final selectable = table && canBulkReservations(ref);
+    final table = ManagementBreakpoints.hasTable(context);
+    final selectable = desktop && canBulkReservations(ref);
     final bulk = selectable ? ref.watch(bulkActionsProvider) : null;
     final notifier = ref.read(bulkActionsProvider.notifier);
     final activeFilters = activeSheetFilters(state.filters);
+    final total = state.pagination.total;
 
     void changed(Reservation updated) {
       ref.read(adminReservationsProvider.notifier).refreshReservation(updated);
       onReload();
     }
 
-    final allSelected = reservations.isNotEmpty && reservations.every((r) => bulk?.selectedReservationIds.contains(r.id) ?? false);
-    final selectAll = selectable
-        ? Checkbox(
-            key: const ValueKey('select-all-reservations'),
-            value: allSelected,
-            onChanged: (_) => allSelected ? notifier.clearSelection() : notifier.selectAll([for (final r in reservations) r.id]),
-          )
-        : null;
+    final filters = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (state.isLoading)
+          const Padding(
+            padding: EdgeInsets.only(right: Valeurs.espace12),
+            child: Loading.small(),
+          ),
+        TextButton.icon(
+          onPressed: onFilters,
+          icon: const Icon(LucideIcons.slidersHorizontal),
+          label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres, $activeFilters'),
+        ),
+      ],
+    );
 
-    return RefreshIndicator(
-      onRefresh: () async => onReload(),
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 32),
+    if (reservations.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Align(alignment: Alignment.centerRight, child: filters),
+          const SizedBox(height: Valeurs.espace8),
+          ManagementPanel(
             children: [
-              Expanded(child: Text('${state.pagination.total} réservation${state.pagination.total > 1 ? 's' : ''}', style: Theme.of(context).textTheme.bodySmall)),
-              if (state.isLoading)
-                const Padding(
-                  padding: EdgeInsets.only(right: 12),
-                  child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                ),
-              TextButton.icon(
-                onPressed: onFilters,
-                style: TextButton.styleFrom(foregroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
-                icon: const Icon(Icons.tune, size: 18),
-                label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres · $activeFilters'),
+              ManagementEmptyState(
+                title: 'Aucune réservation',
+                message: state.filters.hasActiveFilters
+                    ? 'Aucune réservation ne correspond à ces filtres.'
+                    : 'Les réservations apparaîtront ici dès qu\'une personne aura réservé.',
+                action: state.filters.hasActiveFilters ? OutlinedButton(onPressed: onClearFilters, child: const Text('Effacer les filtres')) : null,
               ),
             ],
           ),
-          if (reservations.isEmpty)
-            ManagementPanel(
-              children: [
-                ManagementEmptyState(
-                  icon: Icons.assignment_outlined,
-                  title: 'Aucune réservation',
-                  message: state.filters.hasActiveFilters
-                      ? 'Aucune réservation ne correspond à ces filtres.'
-                      : 'Les réservations apparaîtront ici dès qu\'une personne aura réservé.',
-                  action: state.filters.hasActiveFilters ? OutlinedButton(onPressed: onClearFilters, child: const Text('Effacer les filtres')) : null,
-                ),
-              ],
-            )
-          else
-            ManagementPanel(
-              children: [
-                if (table) ReservationTableHeader(selection: selectAll, sortBy: state.sort.sortBy, sortAscending: state.sort.sortAscending, onSort: onSort),
-                for (final reservation in reservations)
-                  if (table)
-                    ReservationTableRow(
-                      reservation: reservation,
-                      selection: selectable
-                          ? Checkbox(
-                              key: ValueKey('select-reservation-${reservation.id}'),
-                              value: bulk!.selectedReservationIds.contains(reservation.id),
-                              onChanged: (_) => notifier.toggleSelection(reservation.id),
-                            )
-                          : null,
-                      selected: bulk?.selectedReservationIds.contains(reservation.id) ?? false,
-                      onOpen: () => onOpen(reservation),
-                      onChanged: changed,
-                    )
-                  else
-                    ReservationRow(reservation: reservation, onOpen: () => onOpen(reservation), onChanged: changed),
-              ],
-            ),
-          if (state.pagination.totalPages > 1) _Pagination(pagination: state.pagination),
         ],
+      );
+    }
+
+    final allSelected = reservations.every((r) => bulk?.selectedReservationIds.contains(r.id) ?? false);
+    Widget sortable(String label, String key) =>
+        SortableHeading(label: label, active: state.sort.sortBy == key, ascending: state.sort.sortAscending, onSort: () => onSort(key));
+    final first = selectable ? 1 : 0;
+    final selectAll = FocusRing(
+      gap: -FocusRing.width,
+      child: Checkbox(
+        key: const ValueKey('select-all-reservations'),
+        semanticLabel: 'Choisir toutes les réservations',
+        value: allSelected,
+        onChanged: (_) => allSelected ? notifier.clearSelection() : notifier.selectAll([for (final r in reservations) r.id]),
       ),
+    );
+    final byBooker = sortable('Personne qui réserve', 'contact_email');
+    final byStatus = sortable('Statut', 'status');
+    Widget selection(Reservation reservation) => FocusRing(
+      gap: -FocusRing.width,
+      child: Checkbox(
+        key: ValueKey('select-reservation-${reservation.id}'),
+        semanticLabel: 'Choisir la réservation de ${bookerName(reservation)}',
+        value: bulk!.selectedReservationIds.contains(reservation.id),
+        onChanged: (_) => notifier.toggleSelection(reservation.id),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ManagementTable(
+          caption: '$total réservation${total > 1 ? 's' : ''}',
+          trailing: filters,
+          columns: table ? reservationColumns(selectable: selectable) : null,
+          headings: {if (selectable) 0: selectAll, first: byBooker, first + 3: byStatus},
+          rows: [
+            if (desktop && !table)
+              Wrap(
+                spacing: Valeurs.espace24,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [if (selectable) selectAll else const SizedBox.shrink(), byBooker, byStatus],
+              ),
+            for (final reservation in reservations)
+              if (table)
+                ReservationTableRow(
+                  reservation: reservation,
+                  selection: selectable ? selection(reservation) : null,
+                  selected: bulk?.selectedReservationIds.contains(reservation.id) ?? false,
+                  onOpen: () => onOpen(reservation),
+                  onChanged: changed,
+                )
+              else if (selectable)
+                Row(
+                  children: [
+                    selection(reservation),
+                    Expanded(
+                      child: ReservationRow(reservation: reservation, onOpen: () => onOpen(reservation), onChanged: changed),
+                    ),
+                  ],
+                )
+              else
+                ReservationRow(reservation: reservation, onOpen: () => onOpen(reservation), onChanged: changed),
+          ],
+        ),
+        if (state.pagination.totalPages > 1) _Pagination(pagination: state.pagination),
+      ],
     );
   }
 }
@@ -240,20 +271,20 @@ class _Pagination extends ConsumerWidget {
     final notifier = ref.read(adminReservationsProvider.notifier);
     final token = ref.read(authenticationProvider)?.token;
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: Valeurs.espace8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
             tooltip: 'Page précédente',
             onPressed: pagination.hasPreviousPage ? () => notifier.previousPage(token: token) : null,
-            icon: const Icon(Icons.chevron_left),
+            icon: const Icon(LucideIcons.chevronLeft),
           ),
-          Text('Page ${pagination.page} sur ${pagination.totalPages}', style: Theme.of(context).textTheme.bodySmall),
+          Text('Page ${pagination.page} sur ${pagination.totalPages}', style: Theme.of(context).textTheme.labelSmall),
           IconButton(
             tooltip: 'Page suivante',
             onPressed: pagination.hasNextPage ? () => notifier.nextPage(token: token) : null,
-            icon: const Icon(Icons.chevron_right),
+            icon: const Icon(LucideIcons.chevronRight),
           ),
         ],
       ),

@@ -1,8 +1,11 @@
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
+import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:balade/features/ramble/ramble_permissions.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,24 +57,13 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
   Widget build(BuildContext context) {
     final sheet = ref.watch(rambleSheetProvider(widget.rambleId));
     return sheet.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Column(
-        children: [
-          ManagementPageHeader(
-            title: 'Feuille de balade',
-            leading: IconButton(tooltip: 'Balades', onPressed: () => context.go('/admin'), icon: const Icon(Icons.arrow_back)),
-          ),
-          Expanded(
-            child: Center(
-              child: ManagementEmptyState(
-                icon: Icons.cloud_off,
-                title: 'Impossible de charger la balade',
-                message: 'Vérifiez votre connexion puis réessayez.',
-                action: FilledButton(onPressed: _reload, child: const Text('Réessayer')),
-              ),
-            ),
-          ),
-        ],
+      loading: () => const Center(child: Loading()),
+      error: (error, _) => ManagementScrollPage(
+        header: ManagementPageHeader(
+          title: 'Feuille de balade',
+          back: BackLink(label: 'Balades', onTap: () => context.go('/admin')),
+        ),
+        children: [ManagementLoadError(title: 'Impossible de charger la balade', retry: _reload)],
       ),
       data: _buildSheet,
     );
@@ -85,93 +77,71 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
     final canDuplicate = canEdit && canCreateBalade(permission, ref.watch(isFunctionalGuideProvider));
     final canCancel = !ramble.isCancelled && canDeleteRamble(permission, ramble, guideId);
     final presence = _presence = canMarkPresence(permission, ramble, guideId) ? ref.watch(presenceSyncProvider(widget.rambleId)) : null;
-    final desktop = ManagementBreakpoints.isDesktop(context);
-    final gutter = ManagementBreakpoints.gutter(context);
+    final desktop = ManagementBreakpoints.hasTable(context);
 
     final reservations = SheetReservations(sheet: sheet, wide: desktop, onChanged: _reload, presence: presence);
-    final ramblePanel = SheetRamblePanel(ramble: ramble, canEdit: canEdit, canDuplicate: canDuplicate);
+    final ramblePanel = SheetRamblePanel(
+      ramble: ramble,
+      canEdit: canEdit,
+      canDuplicate: canDuplicate,
+      onCancel: canCancel
+          ? () async {
+              if (await cancelRambleWithConfirmation(context, ref, ramble)) _reload();
+            }
+          : null,
+    );
 
-    return Column(
-      children: [
-        SheetHeader(
-          ramble: ramble,
-          actions: [
-            PopupMenuButton<String>(
-              tooltip: 'Plus d\'actions',
-              icon: const Icon(Icons.more_horiz),
-              onSelected: (action) async {
-                switch (action) {
-                  case 'export':
-                    exportParticipants(context, sheet.reservations);
-                  case 'emails':
-                    copyBookerEmails(context, sheet.reservations);
-                  case 'cancel':
-                    if (await cancelRambleWithConfirmation(context, ref, ramble)) _reload();
-                }
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(
-                  value: 'export',
-                  child: ListTile(leading: Icon(Icons.download), title: Text('Exporter les participants')),
-                ),
-                const PopupMenuItem(
-                  value: 'emails',
-                  child: ListTile(leading: Icon(Icons.alternate_email), title: Text('Copier les emails')),
-                ),
-                if (canCancel) ...[
-                  const PopupMenuDivider(),
-                  const PopupMenuItem(
-                    value: 'cancel',
-                    child: ListTile(
-                      leading: Icon(Icons.event_busy, color: ManagementColors.cancelled),
-                      title: Text('Annuler la balade', style: TextStyle(color: ManagementColors.cancelled)),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () => ref.refresh(rambleSheetProvider(widget.rambleId).future),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 32),
-              children: [
-                SheetNumbers(sheet: sheet, presence: presence),
-                const SizedBox(height: 12),
-                if (desktop)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 2, child: reservations),
-                      const SizedBox(width: 16),
-                      Expanded(child: ramblePanel),
-                    ],
-                  )
-                else ...[
-                  SegmentedButton<_Tab>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
-                      selectedBackgroundColor: Charte.shadowGreen,
-                      selectedForegroundColor: Colors.white,
-                      backgroundColor: Charte.surface,
-                      side: const BorderSide(color: Charte.line),
-                    ),
-                    segments: [
-                      ButtonSegment(value: _Tab.participants, label: Text('Participants (${sheet.placesTaken})')),
-                      const ButtonSegment(value: _Tab.ramble, label: Text('Balade')),
-                    ],
-                    selected: {_tab},
-                    onSelectionChanged: (selection) => setState(() => _tab = selection.first),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_tab == _Tab.participants) reservations else ramblePanel,
-                ],
-              ],
-            ),
+    return ManagementScrollPage(
+      onRefresh: () => ref.refresh(rambleSheetProvider(widget.rambleId).future),
+      header: SheetHeader(
+        ramble: ramble,
+        numbers: SheetNumbers(sheet: sheet, presence: presence),
+        icons: [
+          PopupMenuButton<String>(
+            tooltip: 'Plus d\'actions',
+            icon: const Icon(LucideIcons.ellipsis),
+            onSelected: (action) => switch (action) {
+              'export' => exportParticipants(context, sheet.reservations),
+              _ => copyBookerEmails(context, sheet.reservations),
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'export',
+                child: ListTile(leading: Icon(LucideIcons.download), title: Text('Exporter les participants')),
+              ),
+              PopupMenuItem(
+                value: 'emails',
+                child: ListTile(leading: Icon(LucideIcons.mail), title: Text('Copier les e-mails')),
+              ),
+            ],
           ),
-        ),
+        ],
+      ),
+      children: [
+        if (desktop)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // The keyboard goes through one column, then the other
+              Expanded(child: FocusTraversalGroup(child: reservations)),
+              const SizedBox(width: Valeurs.espace24),
+              SizedBox(width: 336, child: FocusTraversalGroup(child: ramblePanel)),
+            ],
+          )
+        else ...[
+          SegmentedButton<_Tab>(
+            showSelectedIcon: false,
+            direction: narrowForText(context) ? Axis.vertical : Axis.horizontal,
+            segments: [
+              ButtonSegment(value: _Tab.participants, label: Text('Participants, ${sheet.placesTaken}')),
+              const ButtonSegment(value: _Tab.ramble, label: Text('Balade')),
+            ],
+            selected: {_tab},
+            onSelectionChanged: (selection) => setState(() => _tab = selection.first),
+          ),
+          const SizedBox(height: Valeurs.espace16),
+          if (_tab == _Tab.participants) reservations else ramblePanel,
+        ],
       ],
     );
   }

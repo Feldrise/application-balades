@@ -1,14 +1,15 @@
-import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
 import '../public/public_app.dart';
 import 'gift_voucher_api.dart';
+import '../support/fields.dart';
 
 Future<void> _lookUp(WidgetTester tester, String code) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Code du bon'), code);
-  final button = find.widgetWithText(FilledButton, 'Voir le solde');
+  await tester.enterText(fieldNamed('Code du bon'), code);
+  final button = find.widgetWithText(OutlinedButton, 'Voir le solde');
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
@@ -18,7 +19,7 @@ Future<void> _lookUp(WidgetTester tester, String code) async {
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     for (final (status, label, balance, usable) in [
-      ('active', 'Actif', 3000, true),
+      ('active', 'Valable', 3000, true),
       ('expired', 'Expiré', 3000, false),
       ('exhausted', 'Épuisé', 0, false),
       ('cancelled', 'Annulé', 0, false),
@@ -37,7 +38,7 @@ void main() {
           expect(find.text(balance == 0 ? 'Solde 0\u00a0€' : 'Solde 30\u00a0€'), findsOneWidget);
           expect(find.text('sur 50\u00a0€ au départ'), findsOneWidget);
           expect(find.textContaining('30 novembre 2027'), findsOneWidget);
-          expect(find.widgetWithText(FilledButton, 'Choisir une balade'), usable ? findsOneWidget : findsNothing);
+          expect(find.widgetWithText(OutlinedButton, 'Choisir une balade'), usable ? findsOneWidget : findsNothing);
           expectNoOverflow(tester);
         });
       });
@@ -50,7 +51,7 @@ void main() {
       await pumpPublicApp(tester, api: api, location: '/bon-cadeau/solde', size: phone);
       await _lookUp(tester, 'ABCD-EFGH-JKMN-PQRS');
 
-      final choose = find.widgetWithText(FilledButton, 'Choisir une balade');
+      final choose = find.widgetWithText(OutlinedButton, 'Choisir une balade');
       await tester.ensureVisible(choose);
       await tester.pumpAndSettle();
       await tester.tap(choose);
@@ -67,7 +68,7 @@ void main() {
       await _lookUp(tester, ' abcd efgh-jkmnPQRS ');
 
       expect(api.lookups.single['code'], ' abcd efgh-jkmnPQRS ');
-      expect(find.text('Actif'), findsOneWidget);
+      expect(find.text('Valable'), findsOneWidget);
     });
   });
 

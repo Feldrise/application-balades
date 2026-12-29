@@ -1,5 +1,7 @@
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
@@ -25,7 +27,7 @@ void main() {
           await withFakeApi(api, () async {
             await pumpPublicApp(tester, api: api, location: gone, size: size);
 
-            expect(find.text('Cette page n\'existe pas'), findsOneWidget);
+            expect(find.text('Cette page est introuvable'), findsOneWidget);
             expect(find.textContaining('À venir'), findsNothing);
             await tester.tap(find.widgetWithText(CallToActionButton, 'Voir les balades'));
             await tester.pumpAndSettle();
@@ -80,7 +82,7 @@ void main() {
   });
 
   group('on a phone, the burger', () {
-    testWidgets('opens a full screen menu without the desktop links', (tester) async {
+    testWidgets('opens the menu under the bar, without the desktop links', (tester) async {
       final api = FakeApi(rambles: [balade(1, inDays: 10)]);
       await withFakeApi(api, () async {
         await pumpPublicApp(tester, api: api, location: '/', size: phone);
@@ -108,27 +110,31 @@ void main() {
       });
     });
 
-    testWidgets('keeps the Espace guide, signing in and the contact at the bottom, clear of the creator', (tester) async {
-      final api = FakeApi(rambles: [balade(1, inDays: 10)]);
-      await withFakeApi(api, () async {
-        await pumpPublicApp(tester, api: api, location: '/', size: phone);
-        await tester.tap(find.byTooltip('Menu'));
-        await tester.pumpAndSettle();
+    for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
+      ('a second touch', (tester) => tester.tap(find.byTooltip('Menu'))),
+      ('Escape', (tester) => tester.sendKeyEvent(LogicalKeyboardKey.escape)),
+      ('a touch beside it', (tester) => tester.tapAt(Offset(phone.width / 2, phone.height - 10))),
+    ]) {
+      testWidgets('closes the menu with $how, saying each time whether it is open', (tester) async {
+        final api = FakeApi(rambles: [balade(1, inDays: 10)]);
+        final semantics = tester.ensureSemantics();
+        await withFakeApi(api, () async {
+          await pumpPublicApp(tester, api: api, location: '/', size: phone);
+          expect(tester.getSemantics(find.byTooltip('Menu')), isSemantics(isExpanded: false));
 
-        Rect rect(String text) => tester.getRect(find.descendant(of: _menu, matching: find.text(text)));
-        final bottom = tester.getRect(_menu).bottom;
-        final creator = tester.getRect(
-          find.descendant(of: _menu, matching: find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName.contains('creatrice'))),
-        );
-        final gift = rect('Offrir un bon cadeau');
-        for (final link in ['Vous êtes guide ? Espace guide', 'Se connecter', 'contact@baladeecologique.com']) {
-          expect(rect(link).top, greaterThan(gift.bottom + 150), reason: '$link is anchored at the bottom, not right after the yellow button');
-          expect(rect(link).overlaps(creator), isFalse, reason: '$link is not covered by the creator');
-        }
-        expect(rect('contact@baladeecologique.com').bottom, greaterThan(bottom - 60));
-        expectNoOverflow(tester);
+          await tester.tap(find.byTooltip('Menu'));
+          await tester.pumpAndSettle();
+          expect(_menu, findsOneWidget);
+          expect(tester.getSemantics(find.byTooltip('Menu')), isSemantics(isExpanded: true));
+
+          await close(tester);
+          await tester.pumpAndSettle();
+          expect(_menu, findsNothing);
+          expect(currentLocation(tester), '/');
+        });
+        semantics.dispose();
       });
-    });
+    }
 
     for (final (entry, route) in [
       ('Les balades', '/balades'),
@@ -239,16 +245,18 @@ void main() {
     });
   }
 
-  testWidgets('the public pages read in Lora, unlike the Espace guide', (tester) async {
+  testWidgets('the public pages and the Espace guide read in Lato, their titles in Zilla Slab', (tester) async {
     final api = FakeApi(rambles: [balade(1, inDays: 10)]);
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/', user: admin, size: desktop);
-      expect(Theme.of(tester.element(find.text('Voir les balades'))).textTheme.bodyMedium?.fontFamily, 'Lora');
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(Theme.of(tester.element(find.text('Voir les balades'))).textTheme.bodyMedium?.fontFamily, 'Lato');
+      expect(Theme.of(tester.element(find.text('Voir les balades'))).textTheme.displayLarge?.fontFamily, 'Zilla Slab');
+      expect(find.byType(ManagementMenu), findsNothing);
 
       await tester.tap(find.descendant(of: _topBar, matching: find.text('Administration')));
       await tester.pumpAndSettle();
-      expect(Theme.of(tester.element(find.byType(NavigationRail))).textTheme.bodyMedium?.fontFamily, 'Lato');
+      expect(Theme.of(tester.element(find.byType(ManagementMenu))).textTheme.bodyMedium?.fontFamily, 'Lato');
+      expect(Theme.of(tester.element(find.byType(ManagementMenu))).textTheme.displayLarge?.fontFamily, 'Zilla Slab');
     });
   });
 }

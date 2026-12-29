@@ -7,15 +7,14 @@ import 'package:balade/features/ramble/public_ramble_details_page/ramble_page_pr
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/booking_panel.dart';
 import 'package:balade/features/ramble/public_ramble_details_page/widgets/ramble_story.dart';
 import 'package:balade/features/ramble/rambles_service.dart';
-import 'package:balade/themes/charte.dart';
-import 'package:flutter/gestures.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The page of a balade `/balades/:id`: the theme, zone and duration, the title and the guides, then the booking
-/// panel (right after the title on a phone, fixed on the right on desktop), then the balade, the practical information
-/// and the guides.
+/// The page of a balade `/balades/:id`: the title, when, where and with whom, the cover, the balade, the practical
+/// information and the guides, with its ticket on the right on desktop, right after the title on a phone.
 class PublicRambleDetailsPage extends ConsumerWidget {
   const PublicRambleDetailsPage({super.key, required this.rambleId});
 
@@ -26,41 +25,38 @@ class PublicRambleDetailsPage extends ConsumerWidget {
     final page = ref.watch(rambleWithDatesProvider(rambleId));
     return page.when(
       skipLoadingOnRefresh: false,
-      loading: () => const PublicPage(
+      loading: () => PublicPage(
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 80),
-            child: Center(child: CircularProgressIndicator()),
-          ),
+          SizedBox(height: PublicLayout.top(context)),
+          const PublicGrid(child: PublicLoading()),
         ],
       ),
       error: (error, _) => PublicPage(
+        title: error is RambleNotFound ? 'Balade introuvable' : null,
         children: [
-          const SizedBox(height: 56),
+          SizedBox(height: PublicLayout.top(context)),
           PublicGrid(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (error is RambleNotFound) ...[
-                  Text('Cette balade est introuvable', style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 8),
-                  const Text('Elle a peut-être été retirée du programme.'),
-                ] else ...[
-                  Text('La balade n\'a pas pu être chargée', style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 8),
-                  Text(rambleLoadErrorMessage(error)),
-                ],
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton(onPressed: () => ref.invalidate(rambleWithDatesProvider(rambleId)), child: const Text('Réessayer')),
-                    OutlinedButton(onPressed: () => context.go('/balades'), child: const Text('Toutes les balades')),
-                  ],
-                ),
-              ],
-            ),
+            child: error is RambleNotFound
+                ? const EmptyState(
+                    living: Living.wagtail,
+                    pose: Pose.loupe,
+                    title: 'Cette balade est introuvable',
+                    message: 'Elle a peut-être été retirée du programme.',
+                    action: _AllRamblesButton(),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BackLink(label: 'Toutes les balades', onTap: () => context.go('/balades')),
+                      const SizedBox(height: Valeurs.espace8),
+                      Message(
+                        rambleLoadErrorMessage(error),
+                        title: 'La balade n\'a pas pu être chargée',
+                        kind: MessageKind.error,
+                        action: OutlinedButton(onPressed: () => ref.invalidate(rambleWithDatesProvider(rambleId)), child: const Text('Réessayer')),
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -69,44 +65,67 @@ class PublicRambleDetailsPage extends ConsumerWidget {
   }
 }
 
-/// The title of the page, then when and where in one green line, « Dimanche 20 décembre à 14h30, Concoret », then
-/// the guides with their portraits and full names.
+class _AllRamblesButton extends StatelessWidget {
+  const _AllRamblesButton();
+
+  @override
+  Widget build(BuildContext context) => CallToActionButton(label: 'Toutes les balades', onPressed: () => context.go('/balades'));
+}
+
+/// The way back, the title of the page, then when and where in one line, « Dimanche 20 décembre à 14h30, Concoret »,
+/// then the guides with their portraits and full names.
 class _Head extends StatelessWidget {
-  const _Head({required this.ramble, required this.wide});
+  const _Head({required this.ramble});
 
   final Ramble ramble;
-  final bool wide;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final date = ramble.localDate;
     final place = ramble.location?.trim() ?? '';
     final lead = [if (date != null) '${dayLong(date)} à ${ramble.hourText}', if (place.isNotEmpty) place].join(', ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          headingLevel: 1,
-          child: Text(ramble.title, style: text.displaySmall?.copyWith(fontSize: wide ? 44 : 30)),
-        ),
-        if (lead.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(
-            capitalized(lead),
-            style: text.headlineSmall?.copyWith(fontSize: wide ? 22 : 19, color: Charte.shadowGreen),
-          ),
-        ],
-        const SizedBox(height: 16),
-        GuidesLine(guides: ramble.guides, fullNames: true, size: wide ? 36 : 32, style: text.labelLarge?.copyWith(fontSize: 15)),
+        BackLink(label: 'Toutes les balades', onTap: () => context.go('/balades')),
+        PageHeading(title: ramble.title),
+        if (lead.isNotEmpty) ...[const SizedBox(height: Valeurs.espace12), Text(capitalized(lead), style: Theme.of(context).textTheme.bodyLarge)],
+        if (ramble.guides.isNotEmpty) ...[const SizedBox(height: Valeurs.espace12), GuidesLine(guides: ramble.guides)],
       ],
     );
   }
 }
 
-/// On a phone: the cover with a round back button, the title, the booking panel, the story; the booking bar shows at
-/// the bottom of the screen once the panel has left it.
+/// The character standing on the ticket, who looks through a magnifying glass at the photo on the left: only when there
+/// is a photo to look at, and a ticket to stand on.
+class _Onlooker extends StatelessWidget {
+  const _Onlooker({required this.ramble});
+
+  final Ramble ramble;
+
+  static const height = 124.0;
+
+  static bool shows(Ramble ramble) => ramble.coverUrl != null && canReserve(ramble);
+
+  @override
+  Widget build(BuildContext context) => const Center(child: Character(Pose.loupe, height: height, flipped: true));
+}
+
+/// The photo of the balade; without one, no room is kept for it.
+class _Cover extends StatelessWidget {
+  const _Cover({required this.ramble});
+
+  final Ramble ramble;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 16 / 9,
+    child: RambleCover(ramble: ramble, borderRadius: const BorderRadius.all(Radius.circular(Valeurs.coinBloc))),
+  );
+}
+
+/// On a phone: the title, the ticket, the cover, the story; the booking bar shows at the bottom of the screen once the
+/// ticket has left it.
 class _PhonePage extends StatefulWidget {
   const _PhonePage({required this.ramble, required this.dates});
 
@@ -153,45 +172,32 @@ class _PhonePageState extends State<_PhonePage> {
         controller: _scroll,
         bottomBar: _barShown ? BookingBar(ramble: ramble) : null,
         children: [
-          AspectRatio(
-            aspectRatio: 16 / 10,
-            child: Stack(
-              fit: StackFit.expand,
+          const SizedBox(height: Valeurs.espace12),
+          PublicGrid(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RambleCover(ramble: ramble),
-                Positioned(
-                  left: 12,
-                  top: 12,
-                  child: IconButton.filled(
-                    tooltip: 'Toutes les balades',
-                    style: IconButton.styleFrom(backgroundColor: Charte.surface, foregroundColor: Charte.shadowGreen),
-                    onPressed: () => context.go('/balades'),
-                    icon: const Icon(Icons.arrow_back),
-                  ),
+                _Head(ramble: ramble),
+                const SizedBox(height: Valeurs.espace24),
+                if (_Onlooker.shows(ramble)) _Onlooker(ramble: ramble),
+                KeyedSubtree(
+                  key: _panel,
+                  child: BookingPanel(ramble: ramble, dates: widget.dates),
                 ),
+                const SizedBox(height: Valeurs.espace24),
+                if (ramble.coverUrl != null) ...[_Cover(ramble: ramble), const SizedBox(height: Valeurs.espace24)],
+                RambleStory(ramble: ramble),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          PublicGrid(child: _Head(ramble: ramble, wide: false)),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: KeyedSubtree(
-              key: _panel,
-              child: BookingPanel(ramble: ramble, dates: widget.dates, wide: false),
-            ),
-          ),
-          const SizedBox(height: 44),
-          PublicGrid(child: RambleStory(ramble: ramble, wide: false)),
         ],
       ),
     );
   }
 }
 
-/// On desktop: « ← Toutes les balades », then the title, the cover and the story on the left, and the booking panel
-/// (400 px) on the right, which stays in view while reading and stops at the end of the content, before the footer.
+/// On desktop: the title over the whole width, the character on the right; then the cover and the story on the left,
+/// and on the right the ticket, which stays in view while reading and stops at the end of the content, before the footer.
 class _WidePage extends StatefulWidget {
   const _WidePage({required this.ramble, required this.dates});
 
@@ -203,21 +209,19 @@ class _WidePage extends StatefulWidget {
 }
 
 class _WidePageState extends State<_WidePage> {
-  static const _asideWidth = 400.0, _gap = 56.0, _asideMargin = 24.0;
+  static const _margin = Valeurs.espace24;
 
   final _scroll = ScrollController();
-  final _stack = GlobalKey();
   final _row = GlobalKey();
   final _aside = GlobalKey();
-  double _asideTop = 0;
-  double _asideHeight = 0;
-  bool _placed = false;
+
+  /// How far the ticket has gone down to follow the reader.
+  double _down = 0;
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_place);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _place());
+    _scroll.addListener(_follow);
   }
 
   @override
@@ -226,100 +230,82 @@ class _WidePageState extends State<_WidePage> {
     super.dispose();
   }
 
-  /// Keeps the panel in view, aligned on the content and above the end of it.
-  void _place() {
-    if (!mounted) return;
-    final stack = _stack.currentContext?.findRenderObject() as RenderBox?;
+  /// Keeps the ticket under the top bar, or its end in view when it is higher than the screen, and above the end of the
+  /// content. It stays in the scrolled page, so that the keyboard brings its links into view like any other.
+  void _follow() {
+    if (!mounted || !_scroll.hasClients) return;
     final row = _row.currentContext?.findRenderObject() as RenderBox?;
     final aside = _aside.currentContext?.findRenderObject() as RenderBox?;
-    if (stack == null || row == null || aside == null || !row.attached) return;
-    final rowTop = row.localToGlobal(Offset.zero, ancestor: stack).dy;
+    if (row == null || aside == null || !row.attached) return;
+    final top = RenderAbstractViewport.of(row).getOffsetToReveal(row, 0).offset;
+    final view = _scroll.position.viewportDimension;
     final height = aside.size.height;
-    final top = math.min(math.max(rowTop, _asideMargin), math.max(rowTop + row.size.height - height, rowTop));
-    if (top != _asideTop || height != _asideHeight || !_placed) {
-      setState(() {
-        _asideTop = top;
-        _asideHeight = height;
-        _placed = true;
-      });
-    }
-  }
-
-  /// The mouse wheel over the panel scrolls the page under it.
-  void _scrollPage(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent || !_scroll.hasClients) return;
-    final position = _scroll.position;
-    _scroll.jumpTo((position.pixels + event.scrollDelta.dy).clamp(position.minScrollExtent, position.maxScrollExtent));
+    final double wanted = height + 2 * _margin <= view ? _scroll.offset + _margin - top : _scroll.offset + view - _margin - height - top;
+    final down = wanted.clamp(0.0, math.max(0.0, row.size.height - height)).toDouble();
+    if (down != _down) setState(() => _down = down);
   }
 
   @override
   Widget build(BuildContext context) {
     final ramble = widget.ramble;
-    final width = MediaQuery.sizeOf(context).width;
-    final right = math.max(0.0, (width - PublicLayout.maxWidth) / 2) + PublicLayout.margin(context);
-    // Measures the panel again after each layout, e.g. when « Voir les N dates » opens
-    WidgetsBinding.instance.addPostFrameCallback((_) => _place());
+    // Again after each layout, e.g. when « Voir les N dates » opens
+    WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
 
-    return Stack(
-      key: _stack,
+    return PublicPage(
+      title: ramble.title,
+      controller: _scroll,
       children: [
-        PublicPage(
-          title: ramble.title,
-          controller: _scroll,
-          children: [
-            const SizedBox(height: 32),
-            PublicGrid(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => context.go('/balades'),
-                  icon: const Icon(Icons.arrow_back, size: 18),
-                  label: const Text('Toutes les balades'),
-                ),
+        const SizedBox(height: Valeurs.espace16),
+        PublicGrid(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Valeurs.espace24),
+                      child: _Head(ramble: ramble),
+                    ),
+                  ),
+                  const SizedBox(width: Valeurs.espace48),
+                  SizedBox(
+                    width: PublicColumns.asideWidth,
+                    child: _Onlooker.shows(ramble) ? _Onlooker(ramble: ramble) : null,
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 20),
-            PublicGrid(
-              child: Row(
+              Row(
                 key: _row,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Head(ramble: ramble, wide: true),
-                        const SizedBox(height: 28),
-                        AspectRatio(
-                          aspectRatio: 16 / 10,
-                          child: RambleCover(ramble: ramble, borderRadius: BorderRadius.circular(14)),
-                        ),
-                        const SizedBox(height: 48),
-                        RambleStory(ramble: ramble, wide: true),
-                      ],
+                    child: FocusTraversalGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (ramble.coverUrl != null) ...[_Cover(ramble: ramble), const SizedBox(height: Valeurs.espace24)],
+                          RambleStory(ramble: ramble),
+                        ],
+                      ),
                     ),
                   ),
-                  // The room of the panel, as high as it so that the footer never goes under it
-                  SizedBox(width: _gap + _asideWidth, height: _asideHeight),
+                  const SizedBox(width: Valeurs.espace48),
+                  // Moved straight inside the row, as high as the content: a box between them would stop the touches
+                  Transform.translate(
+                    offset: Offset(0, _down),
+                    child: SizedBox(
+                      key: _aside,
+                      width: PublicColumns.asideWidth,
+                      child: FocusTraversalGroup(
+                        child: BookingPanel(ramble: ramble, dates: widget.dates),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ],
-        ),
-        Positioned(
-          right: right,
-          top: _asideTop,
-          width: _asideWidth,
-          child: Opacity(
-            opacity: _placed ? 1 : 0,
-            child: Listener(
-              onPointerSignal: _scrollPage,
-              child: KeyedSubtree(
-                key: _aside,
-                child: BookingPanel(ramble: ramble, dates: widget.dates, wide: true),
-              ),
-            ),
+            ],
           ),
         ),
       ],

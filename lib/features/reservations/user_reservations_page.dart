@@ -1,3 +1,5 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
@@ -9,7 +11,7 @@ import 'package:balade/features/reservations/providers/reservation_providers.dar
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
 import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +20,7 @@ import 'package:go_router/go_router.dart';
 String confirmLocation(int reservationId) => '/mes-reservations/$reservationId/confirmer';
 
 /// « Mes réservations », sorted by what is left to do: « À faire maintenant » (to confirm or to pay, with the call),
-/// « À venir », then « Passées et annulées », in grey.
+/// « À venir », then « Passées et annulées ».
 class UserReservationsPage extends ConsumerWidget {
   const UserReservationsPage({super.key});
 
@@ -29,28 +31,25 @@ class UserReservationsPage extends ConsumerWidget {
       return const SignInInvite(title: 'Mes réservations', message: 'Connectez-vous pour voir vos réservations', redirection: '/mes-reservations');
     }
 
-    final wide = PublicLayout.isWide(context);
     final now = ref.watch(reservationClockProvider)();
     final reservations = ref.watch(bookerReservationsProvider);
 
     return TunnelPage(
       title: 'Mes réservations',
-      maxWidth: 860,
+      maxWidth: 848,
       children: [
-        TunnelTitle(title: 'Mes réservations', intro: 'Connecté avec ${authed.user.email}'),
-        SizedBox(height: wide ? 36 : 28),
+        SizedBox(height: PublicLayout.isWide(context) ? Valeurs.espace32 : Valeurs.espace12),
+        const PageHeading(title: 'Mes réservations'),
+        const SizedBox(height: Valeurs.espace8),
+        CleanBreaks(child: Text('Connecté avec ${authed.user.email}', style: Theme.of(context).textTheme.bodySmall)),
+        const SizedBox(height: Valeurs.espace32),
         reservations.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 60),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-          error: (_, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const TunnelNotice('Vos réservations n\'ont pas pu être chargées.', kind: NoticeKind.error),
-              const SizedBox(height: 12),
-              TextButton.icon(onPressed: () => ref.invalidate(userReservationsProvider), icon: const Icon(Icons.refresh), label: const Text('Réessayer')),
-            ],
+          loading: () => const PublicLoading(),
+          error: (_, _) => Message(
+            'Vérifiez votre connexion, puis réessayez.',
+            title: 'Vos réservations n\'ont pas pu être chargées',
+            kind: MessageKind.error,
+            action: OutlinedButton(onPressed: () => ref.invalidate(userReservationsProvider), child: const Text('Réessayer')),
           ),
           data: (all) {
             if (all.isEmpty) return const _NoReservation();
@@ -59,46 +58,22 @@ class UserReservationsPage extends ConsumerWidget {
             final todo = progress.where((p) => p.actionNeeded).toList();
             final upcoming = progress.where((p) => !p.actionNeeded && !p.isPast && !p.isCancelled).toList();
             final past = progress.where((p) => !p.actionNeeded && (p.isPast || p.isCancelled)).toList().reversed.toList();
+            // One yellow button per screen: for the first thing to do, the most urgent one, a confirmation before a payment
+            final first = todo.where((p) => p.canConfirmNow).firstOrNull ?? todo.firstOrNull;
 
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (todo.isNotEmpty) ...[
-                  const GroupLabel('À faire maintenant'),
-                  const SizedBox(height: 12),
-                  for (final item in todo) ...[
-                    TicketBox(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _ReservationRow(progress: item),
-                          const SizedBox(height: 12),
-                          Align(
-                            alignment: wide ? Alignment.centerRight : Alignment.centerLeft,
-                            child: _NextAction(progress: item),
-                          ),
-                        ],
+                for (final (title, items) in [('À faire maintenant', todo), ('À venir', upcoming), ('Passées et annulées', past)])
+                  if (items.isNotEmpty) ...[
+                    SectionHeading(title: title),
+                    for (final item in items)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Valeurs.espace24),
+                        child: _ReservationBlock(progress: item, first: item == first),
                       ),
-                    ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: Valeurs.espace48),
                   ],
-                  const SizedBox(height: 24),
-                ],
-                if (upcoming.isNotEmpty) ...[
-                  const GroupLabel('À venir'),
-                  const SizedBox(height: 8),
-                  for (final (i, item) in upcoming.indexed) ...[if (i > 0) const Filet() else const SizedBox(height: 8), _ReservationRow(progress: item)],
-                  const SizedBox(height: 40),
-                ],
-                if (past.isNotEmpty) ...[
-                  const GroupLabel('Passées et annulées', color: Charte.muted),
-                  const SizedBox(height: 8),
-                  for (final (i, item) in past.indexed) ...[
-                    if (i > 0) const Filet() else const SizedBox(height: 8),
-                    _ReservationRow(progress: item, dim: true),
-                  ],
-                ],
               ],
             );
           },
@@ -108,82 +83,98 @@ class UserReservationsPage extends ConsumerWidget {
   }
 }
 
-/// The call of a reservation to do now: confirm (and pay), or pay what is left.
+/// The call of a reservation to do now: confirm (and pay), or pay what is left. Yellow for the [first] of them only.
 class _NextAction extends StatelessWidget {
-  const _NextAction({required this.progress});
+  const _NextAction({required this.progress, required this.first});
 
   final BookingProgress progress;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
     final id = progress.reservation.id;
-    if (progress.canConfirmNow) {
-      return CallToActionButton(label: progress.pays ? 'Confirmer et payer' : 'Confirmer', onPressed: () => context.go(confirmLocation(id)));
-    }
-    return CallToActionButton(label: 'Payer ${formatMoney(progress.amountDue)}', onPressed: () => context.go(reservationPaymentLocation(id)));
+    final (label, location) = progress.canConfirmNow
+        ? (progress.pays ? 'Confirmer et payer' : 'Confirmer', confirmLocation(id))
+        : ('Payer ${formatMoney(progress.amountDue)}', reservationPaymentLocation(id));
+    void go() => context.go(location);
+    return first ? CallToActionButton(label: label, onPressed: go) : OutlinedButton(onPressed: go, child: Text(label));
   }
 }
 
-/// A reservation in the list: the cover with its date, the title, when and where, the status, who and how much, and
-/// what comes next. Opens the reservation.
-class _ReservationRow extends StatelessWidget {
-  const _ReservationRow({required this.progress, this.dim = false});
+/// A reservation in the list: the cover (not on a phone), the title, when and where, the status in words, who and how
+/// much, what comes next, and the call when there is something to do. Touching it opens the reservation, as
+/// its chevron tells.
+class _ReservationBlock extends StatefulWidget {
+  const _ReservationBlock({required this.progress, required this.first});
 
   final BookingProgress progress;
-  final bool dim;
+  final bool first;
+
+  @override
+  State<_ReservationBlock> createState() => _ReservationBlockState();
+}
+
+class _ReservationBlockState extends State<_ReservationBlock> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
+    final progress = widget.progress;
     final Reservation reservation = progress.reservation;
     final Ramble? ramble = progress.ramble;
     final date = progress.rambleDate;
-    final place = reservation.ramble?.location ?? ramble?.location ?? '';
-    final when = [if (date != null) '${capitalized(dayShort(date))} à ${hourOf(date)}', if (place.isNotEmpty) place].join(', ');
+    final place = meetingAndPlace(ramble?.meetingPoint, ramble?.location ?? reservation.ramble?.location);
+    final when = [if (date != null) '${dayAndMonth(date)} à ${hourOf(date)}', if (place.isNotEmpty) place].join(', ');
+    const gap = SizedBox(height: Valeurs.espace12);
 
-    return FocusRing(
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: () => context.go('/mes-reservations/${reservation.id}'),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RambleThumb(ramble: ramble, width: wide ? 132 : 100, height: wide ? 96 : 76, grey: dim),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      reservation.ramble?.title ?? ramble?.title ?? 'Balade',
-                      style: text.titleLarge?.copyWith(fontSize: wide ? 19 : 17, color: dim ? Charte.muted : Charte.ink),
-                    ),
-                    const SizedBox(height: 3),
-                    if (when.isNotEmpty) Text(when, style: text.bodySmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        BookingStatusPill(status: progress.status),
-                        Text('${participantsCount(reservation.participants.length)}, ${formatReservationAmount(reservation)}', style: text.bodySmall),
-                      ],
-                    ),
-                    if (!dim) ...[const SizedBox(height: 6), Text(progress.nextStep, style: text.bodyMedium?.copyWith(fontSize: 14))],
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          headingLevel: 3,
+          child: Text(
+            reservation.ramble?.title ?? ramble?.title ?? 'Balade',
+            style: text.titleLarge?.copyWith(decoration: _hovered ? TextDecoration.underline : null, decorationThickness: 1.5),
+          ),
+        ),
+        if (when.isNotEmpty) ...[gap, Text(when, style: text.bodyLarge)],
+        gap,
+        BookingStatusText(status: progress.status),
+        gap,
+        Text('${participantsCount(reservation.participants.length)}, ${formatReservationAmount(reservation)}', style: text.bodyLarge),
+        if (!progress.isCancelled) ...[gap, Text(progress.nextStep, style: text.bodyLarge)],
+        if (progress.actionNeeded) ...[gap, _NextAction(progress: progress, first: widget.first)],
+      ],
+    );
+
+    return PublicBlock(
+      padding: EdgeInsets.zero,
+      child: Semantics(
+        container: true,
+        link: true,
+        child: FocusRing(
+          borderRadius: BorderRadius.circular(Valeurs.coinBloc),
+          child: InkWell(
+            onTap: () => context.go('/mes-reservations/${reservation.id}'),
+            onHover: (hovered) => setState(() => _hovered = hovered),
+            borderRadius: BorderRadius.circular(Valeurs.coinBloc),
+            child: Padding(
+              padding: const EdgeInsets.all(Valeurs.espace24),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (PublicLayout.isWide(context)) ...[
+                    SizedBox(width: 128, height: 96, child: RambleCover(ramble: ramble)),
+                    const SizedBox(width: Valeurs.espace24),
                   ],
-                ),
+                  Expanded(child: words),
+                  const SizedBox(width: Valeurs.espace8),
+                  const Icon(LucideIcons.chevronRight),
+                ],
               ),
-              // The row opens the reservation: the chevron tells so, on a phone too.
-              Padding(
-                padding: EdgeInsets.only(top: wide ? 30 : 24, left: wide ? 8 : 4),
-                child: const Icon(Icons.chevron_right, color: Charte.muted),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -195,23 +186,12 @@ class _NoReservation extends StatelessWidget {
   const _NoReservation();
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          ExcludeSemantics(child: Image.asset('assets/illustrations/creatrice.webp', height: 150)),
-          const SizedBox(height: 12),
-          Text('Pas encore de réservation', style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(
-            'Choisissez une balade au programme : vous réservez sans payer.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.muted),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: () => context.go('/balades'), child: const Text('Voir le programme')),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => EmptyState(
+    living: Living.wagtail,
+    pose: Pose.loupe,
+    title: 'Pas encore de réservation',
+    message: 'Choisissez une balade au programme : vous réservez sans payer.',
+    isPage: false,
+    action: CallToActionButton(label: 'Voir les balades', onPressed: () => context.go('/balades')),
+  );
 }

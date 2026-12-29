@@ -1,12 +1,9 @@
-import 'package:balade/core/widgets/focus_ring.dart';
-import 'dart:math' as math;
-
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -21,294 +18,164 @@ String reserveLabel(Ramble ramble) => ramble.isFull ? 'Liste d\'attente' : 'Rés
 bool canReserve(Ramble ramble) => ramble.isUpcoming;
 
 /// « Sam 19 déc ».
-String _tileDay(DateTime date) => capitalized(DateFormat('EEE d MMM', 'fr').format(date).replaceAll('.', ''));
+String _shortDay(DateTime date) => capitalized(DateFormat('EEE d MMM', 'fr').format(date).replaceAll('.', ''));
 
-/// The booking panel of the balade page: every date of the balade (the one of the page selected), then when and
-/// where, « dès N € », the exact places left, the tariffs, whether a gift voucher is accepted, the call to book
-/// and the link to offer the balade.
+/// What is beside the balade: its ticket (when and where, the places left, « dès N € », the tariffs, the call to book),
+/// then when one pays and whether a gift voucher is accepted, the other dates of the balade, and the link to offer it.
+/// A balade that can no longer be booked has no ticket: it says why.
 class BookingPanel extends StatelessWidget {
-  const BookingPanel({super.key, required this.ramble, required this.dates, required this.wide});
+  const BookingPanel({super.key, required this.ramble, required this.dates});
 
   final Ramble ramble;
+
+  /// Every date of the balade, the one of the page included.
   final List<Ramble> dates;
 
-  /// On desktop, the dates wrap (6 at most, then « Voir les N dates »); on a phone, they scroll on one line.
-  final bool wide;
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final adult = ramble.adultPrice;
+    final others = [
+      for (final date in dates)
+        if (date.id != ramble.id && date.localDate != null) date,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (canReserve(ramble)) ...[
+          _RambleTicket(ramble: ramble),
+          const SizedBox(height: Valeurs.espace12),
+          Text(
+            bookingTiming(pays: ramble.paymentEnabled, rambleDate: ramble.date, full: ramble.isFull),
+            style: text.bodySmall,
+          ),
+          Text(ramble.paymentEnabled ? 'Bon cadeau accepté' : 'Bon cadeau non accepté sur cette balade', style: text.bodySmall),
+        ] else
+          _Closed(ramble: ramble),
+        if (others.isNotEmpty) ...[const SizedBox(height: Valeurs.espace12), _OtherDates(ramble: ramble, dates: others)],
+        if (canReserve(ramble) && ramble.paymentEnabled && adult != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: UnderlinedLink(
+              label: 'Offrir cette balade en bon cadeau',
+              onTap: () => context.go(offerBaladeLocation(rambleId: ramble.id, adultTariff: adult)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The ticket of a balade to book: the date first, the time, the place and the places left, beside the price that
+/// catches the eye; on the stub, the tariffs in ink and the call to book.
+class _RambleTicket extends StatelessWidget {
+  const _RambleTicket({required this.ramble});
+
+  final Ramble ramble;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final date = ramble.localDate;
     final from = ramble.fromPrice;
-    final adult = ramble.adultPrice;
-    final muted = text.bodyMedium?.copyWith(color: Charte.muted);
-    final bookable = canReserve(ramble);
+    final facts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (date != null) TicketDate(dayLong(date)),
+        Text(ramble.durationText == null ? ramble.hourText : '${ramble.hourText}, pendant ${ramble.durationText}', style: text.bodyLarge),
+        if (ramble.location?.isNotEmpty == true) Text(ramble.location!, style: text.bodyLarge),
+        if (ramble.isFull || ramble.isFew) PlacesText(ramble: ramble) else Text(ramble.placesText, style: text.bodyLarge),
+      ],
+    );
+    // A free balade has no oval: it is written, on the stub
+    final oval = from == null || from == 0 ? null : PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'dès' : null);
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(wide ? 24 : 18, 20, wide ? 24 : 18, 22),
-      decoration: BoxDecoration(
-        color: Charte.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Charte.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GroupLabel(dates.length > 1 ? 'Les dates' : 'La date'),
-          const SizedBox(height: 12),
-          _DatePicker(ramble: ramble, dates: dates, wraps: wide),
-          const SizedBox(height: 18),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-          Row(
+    return Ticket(
+      top: LayoutBuilder(
+        builder: (context, constraints) {
+          if (oval == null) return facts;
+          // With a large text, the oval goes under the words rather than squeezing them
+          if (constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 230) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                facts,
+                const SizedBox(height: Valeurs.espace16),
+                oval,
+              ],
+            );
+          }
+          return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (date != null) Text(dayLong(date), style: text.titleLarge?.copyWith(fontSize: wide ? 21 : 19)),
-                    const SizedBox(height: 4),
-                    Text(ramble.durationText == null ? ramble.hourText : '${ramble.hourText}, pendant ${ramble.durationText}', style: muted),
-                    if (ramble.location?.isNotEmpty == true) Text(ramble.location!, style: muted),
-                  ],
-                ),
-              ),
-              if (from != null) ...[
-                const SizedBox(width: 10),
-                PriceOval(amount: from, caption: ramble.prices.length > 1 ? 'dès' : null, width: wide ? 92 : 84),
-              ],
+              Expanded(child: facts),
+              const SizedBox(width: Valeurs.espace8),
+              oval,
             ],
-          ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: PlacesBadge(ramble: ramble, exact: true),
-          ),
-          if (ramble.prices.isNotEmpty) ...[const SizedBox(height: 8), _Tariffs(prices: ramble.prices)],
-          const SizedBox(height: 12),
-          if (bookable) ...[
-            _GiftVoucherLine(accepted: ramble.paymentEnabled),
-            const SizedBox(height: 16),
-            CallToActionButton(label: reserveLabel(ramble), expand: true, onPressed: () => context.go(reserveLocation(ramble))),
-            const SizedBox(height: 8),
-            Text(
-              bookingTiming(pays: ramble.paymentEnabled, rambleDate: ramble.date, full: ramble.isFull),
-              style: text.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-            if (ramble.paymentEnabled && adult != null) ...[
-              const SizedBox(height: 16),
-              const Divider(height: 1),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => context.go(offerBaladeLocation(rambleId: ramble.id, adultTariff: adult)),
-                  icon: const Icon(Icons.card_giftcard, size: 18),
-                  label: const Text('Offrir cette balade en bon cadeau'),
-                ),
-              ),
-            ],
-          ] else
-            _Closed(ramble: ramble),
+          );
+        },
+      ),
+      stub: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final price in ramble.prices) AmountLine(label: price.label, amount: price.amount == 0 ? 'Gratuit' : euros(price.amount)),
+          if (ramble.prices.isNotEmpty) const SizedBox(height: Valeurs.espace16),
+          CallToActionButton(label: reserveLabel(ramble), expand: true, onPressed: () => context.go(reserveLocation(ramble))),
         ],
       ),
     );
   }
 }
 
-/// The dates of the balade, the one of the page selected; each other one opens its page.
-class _DatePicker extends StatefulWidget {
-  const _DatePicker({required this.ramble, required this.dates, required this.wraps});
+/// « Aussi le »: the other dates of the balade, each opening its page, told when they are full or nearly so; the first
+/// ones around the date of the page, then « Voir les N dates ».
+class _OtherDates extends StatefulWidget {
+  const _OtherDates({required this.ramble, required this.dates});
 
   final Ramble ramble;
   final List<Ramble> dates;
-  final bool wraps;
 
   @override
-  State<_DatePicker> createState() => _DatePickerState();
+  State<_OtherDates> createState() => _OtherDatesState();
 }
 
-class _DatePickerState extends State<_DatePicker> {
-  static const _tileWidth = 104.0, _gap = 8.0, _shownWhenWrapped = 6;
+class _OtherDatesState extends State<_OtherDates> {
+  static const _shownAtFirst = 5;
 
-  final _strip = ScrollController();
   bool _all = false;
-
-  int get _selected => widget.dates.indexWhere((date) => date.id == widget.ramble.id);
-
-  @override
-  void initState() {
-    super.initState();
-    // On a phone, the strip opens on the date of the page, without scrolling the page itself
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_strip.hasClients || _selected <= 0) return;
-      _strip.jumpTo(math.min(_selected * (_tileWidth + _gap) - 24, _strip.position.maxScrollExtent));
-    });
-  }
-
-  @override
-  void dispose() {
-    _strip.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final dates = widget.dates;
-    if (!widget.wraps) {
-      return SingleChildScrollView(
-        controller: _strip,
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        child: Row(
-          children: [
-            for (final (i, date) in dates.indexed) ...[if (i > 0) const SizedBox(width: _gap), _tile(date)],
-          ],
-        ),
-      );
-    }
-
     var shown = dates;
-    if (!_all && dates.length > _shownWhenWrapped) {
-      final start = (_selected - 1).clamp(0, dates.length - _shownWhenWrapped);
-      shown = dates.sublist(start, start + _shownWhenWrapped);
+    if (!_all && dates.length > _shownAtFirst) {
+      final page = widget.ramble.localDate;
+      final after = page == null ? 0 : dates.where((date) => date.localDate!.isBefore(page)).length;
+      final start = (after - 1).clamp(0, dates.length - _shownAtFirst);
+      shown = dates.sublist(start, start + _shownAtFirst);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(spacing: _gap, runSpacing: _gap, children: [for (final date in shown) _tile(date)]),
-        if (dates.length > _shownWhenWrapped)
-          TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            onPressed: () => setState(() => _all = !_all),
-            child: Text(_all ? 'Moins de dates' : 'Voir les ${dates.length} dates'),
+        Semantics(header: true, headingLevel: 2, child: Text('Aussi le', style: Theme.of(context).textTheme.titleMedium)),
+        for (final date in shown)
+          UnderlinedLink(
+            inInk: true,
+            label: [
+              '${dayInSentence(date.localDate!)} à ${date.hourText}',
+              if (date.isFull) 'complet' else if (date.isFew) date.placesText.toLowerCase(),
+            ].join(', '),
+            onTap: () => context.go('/balades/${date.id}'),
           ),
-      ],
-    );
-  }
-
-  /// A date: the day, the time, and a yellow dot (few places) or a red one (full).
-  Widget _tile(Ramble date) {
-    final text = Theme.of(context).textTheme;
-    final selected = date.id == widget.ramble.id;
-    final day = date.localDate!;
-    final foreground = selected ? Charte.surface : Charte.ink;
-    final label = [_tileDay(day), date.hourText, if (date.isFull) 'complet' else if (date.isFew) 'peu de places'].join(', ');
-    return Semantics(
-      label: label,
-      button: true,
-      selected: selected,
-      excludeSemantics: true,
-      child: FocusRing(
-        borderRadius: BorderRadius.circular(12),
-        child: Material(
-          color: selected ? Charte.shadowGreen : Charte.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: selected ? null : () => context.go('/balades/${date.id}'),
-            child: Container(
-              width: _tileWidth,
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _tileDay(day),
-                    style: text.labelLarge?.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, color: foreground),
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.fade,
-                  ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      Text(date.hourText, style: text.labelMedium?.copyWith(color: selected ? Charte.surface : Charte.muted)),
-                      const Spacer(),
-                      if (date.isFull || date.isFew)
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: date.isFull ? Charte.darkRed : Charte.yellow,
-                            border: Border.all(color: selected ? Charte.surface : Colors.transparent),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The tariffs in rows: the label on the left, the amount on the right.
-class _Tariffs extends StatelessWidget {
-  const _Tariffs({required this.prices});
-
-  final List<RamblePrice> prices;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        for (final (i, price) in prices.indexed) ...[
-          if (i > 0) const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Expanded(child: Text(price.label, style: text.bodyMedium)),
-                const SizedBox(width: 12),
-                Text(
-                  euros(price.amount),
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: Charte.shadowGreen),
-                ),
-              ],
-            ),
-          ),
-        ],
+        if (dates.length > _shownAtFirst)
+          UnderlinedLink(label: _all ? 'Moins de dates' : 'Voir les ${dates.length + 1} dates', onTap: () => setState(() => _all = !_all), acts: true),
       ],
     );
   }
 }
 
-/// « Bon cadeau accepté » when the balade is paid online, « Bon cadeau non accepté sur cette balade » otherwise.
-class _GiftVoucherLine extends StatelessWidget {
-  const _GiftVoucherLine({required this.accepted});
-
-  final bool accepted;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(accepted ? Icons.card_giftcard : Icons.info_outline, size: 18, color: accepted ? Charte.iconGreen : Charte.muted),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            accepted ? 'Bon cadeau accepté' : 'Bon cadeau non accepté sur cette balade',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: accepted ? Charte.shadowGreen : Charte.muted),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Why the balade cannot be booked any more: cancelled (with its reason) or past.
+/// Why the balade cannot be booked any more: cancelled (with its reason, and the places and tariffs it had) or past.
 class _Closed extends StatelessWidget {
   const _Closed({required this.ramble});
 
@@ -318,25 +185,32 @@ class _Closed extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final reason = ramble.cancellationReason?.trim() ?? '';
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: ramble.isCancelled ? Charte.palePink : Charte.background, borderRadius: BorderRadius.circular(12)),
+    // Plain facts: nothing is left to hurry for, nor any waiting list
+    final left = ramble.placesLeft;
+    final places = left == null
+        ? 'Places illimitées'
+        : left <= 0
+        ? 'Complet'
+        : '$left place${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''}';
+    return PublicBlock(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            ramble.isCancelled ? 'Balade annulée' : 'Cette balade est passée',
-            style: text.titleSmall?.copyWith(color: ramble.isCancelled ? Charte.darkRed : Charte.ink),
-          ),
-          if (ramble.isCancelled && reason.isNotEmpty) ...[const SizedBox(height: 4), Text('Motif : $reason', style: text.bodyMedium)],
+          StatusText(ramble.isCancelled ? 'Balade annulée' : 'Cette balade est passée', tone: ramble.isCancelled ? StatusTone.over : StatusTone.plain),
+          if (ramble.isCancelled && reason.isNotEmpty) Text('Motif : $reason', style: text.bodyMedium),
+          if (ramble.isCancelled) ...[
+            const SizedBox(height: Valeurs.espace12),
+            Text(places, style: text.bodyLarge),
+            for (final price in ramble.prices) AmountLine(label: price.label, amount: price.amount == 0 ? 'Gratuit' : euros(price.amount)),
+          ],
         ],
       ),
     );
   }
 }
 
-/// The booking bar fixed at the bottom of a phone screen, once the booking panel has left it: the price, the date and
-/// the places, and the call to book.
+/// The booking bar fixed at the bottom of a phone screen, once the ticket has left it: the price, the date and the
+/// places, and the call to book.
 class BookingBar extends StatelessWidget {
   const BookingBar({super.key, required this.ramble});
 
@@ -344,49 +218,12 @@ class BookingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final from = ramble.fromPrice;
     final date = ramble.localDate;
-    return Container(
-      decoration: const BoxDecoration(
-        color: Charte.surface,
-        border: Border(top: BorderSide(color: Charte.line)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (from != null)
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          if (ramble.prices.length > 1) TextSpan(text: 'dès ', style: text.bodySmall),
-                          TextSpan(text: euros(from)),
-                        ],
-                      ),
-                      style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: Charte.shadowGreen),
-                    ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [if (date != null) '${_tileDay(date)} à ${ramble.hourText}', ramble.placesText.toLowerCase()].join(', '),
-                    style: text.labelMedium?.copyWith(color: ramble.isFull ? Charte.darkRed : Charte.muted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            CallToActionButton(label: reserveLabel(ramble), onPressed: () => context.go(reserveLocation(ramble))),
-          ],
-        ),
-      ),
+    return PublicBottomBar(
+      amount: from == null ? null : (from == 0 ? 'Gratuit' : '${ramble.prices.length > 1 ? 'dès ' : ''}${euros(from)}'),
+      caption: [if (date != null) '${_shortDay(date)} à ${ramble.hourText}', ramble.placesText.toLowerCase()].join(', '),
+      button: CallToActionButton(label: reserveLabel(ramble), onPressed: () => context.go(reserveLocation(ramble))),
     );
   }
 }

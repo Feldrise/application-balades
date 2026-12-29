@@ -35,24 +35,29 @@ Future<void> _tap(WidgetTester tester, Finder button) async {
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     testWidgets('the collector sees what he owes each guide, a negative total included, and apart the offered vouchers $name', (tester) async {
-      final api = _api(payouts: [payout(1, paidOn: '2026-12-01', amount: 3000), payout(2, guideName: 'Tom Durand', guideId: 9, paidOn: '2026-11-20', cancelled: true)]);
+      final api = _api(
+        payouts: [
+          payout(1, paidOn: '2026-12-01', amount: 3000),
+          payout(2, guideName: 'Tom Durand', guideId: 9, paidOn: '2026-11-20', cancelled: true),
+        ],
+      );
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin/bons-cadeaux', user: guide, size: size);
 
         await _tap(tester, find.text('Reversements'));
 
         expect(currentLocation(tester), '/admin/bons-cadeaux/reversements');
-        expect(find.text('À REVERSER'), findsOneWidget);
+        expect(find.text('À reverser'), findsOneWidget);
         expect(find.text('Val Morin'), findsWidgets);
         expect(find.text('40\u00a0€'), findsOneWidget);
         expect(find.textContaining('Plantes sauvages'), findsOneWidget);
         expect(find.text('Tom Durand'), findsWidgets);
         expect(find.text('-10\u00a0€'), findsWidgets);
         expect(find.textContaining('Recrédit après reversement'), findsOneWidget);
-        expect(find.textContaining('BONS OFFERTS'), findsOneWidget);
+        expect(find.textContaining('Bons offerts'), findsOneWidget);
         expect(find.textContaining('Hors total'), findsOneWidget);
         expect(find.textContaining('Balade du jeu concours'), findsOneWidget);
-        expect(find.text('HISTORIQUE DES REVERSEMENTS'), findsOneWidget);
+        expect(find.text('Historique des reversements'), findsOneWidget);
         expect(find.textContaining('01/12/2026'), findsOneWidget);
         expect(find.text('30\u00a0€'), findsOneWidget);
         expect(find.text('Annulé'), findsOneWidget);
@@ -80,7 +85,13 @@ void main() {
 
           await _tap(tester, find.widgetWithText(FilledButton, 'Enregistrer le reversement'));
 
-          expect(api.payoutsSent.single, {'collector_guide_id': 7, 'guide_id': 8, 'paid_on': '2026-12-05', 'use_ids': [1], 'adjustment_ids': []});
+          expect(api.payoutsSent.single, {
+            'collector_guide_id': 7,
+            'guide_id': 8,
+            'paid_on': '2026-12-05',
+            'use_ids': [1],
+            'adjustment_ids': [],
+          });
           expect(find.text('Reversement de 25\u00a0€ enregistré'), findsOneWidget);
           expect(currentLocation(tester), '/admin/bons-cadeaux/reversements');
           expectNoOverflow(tester);

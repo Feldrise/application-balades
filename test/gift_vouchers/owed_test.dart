@@ -14,7 +14,14 @@ Map<String, Object?> _owed() => {
   'due': [
     guideBalance(8, 'Val Morin', [debtLine(1, rambleTitle: 'Plantes sauvages', code: _masked), debtLine(2, kind: 'adjustment', amount: -500, code: _masked)]),
   ],
-  'payouts': [payout(1, paidOn: '2026-12-01', amount: 3000, lines: [debtLine(91, amount: 3000, code: _masked)])],
+  'payouts': [
+    payout(
+      1,
+      paidOn: '2026-12-01',
+      amount: 3000,
+      lines: [debtLine(91, amount: 3000, code: _masked)],
+    ),
+  ],
   'offered': [
     guideBalance(8, 'Val Morin', [debtLine(4, amount: 2000, rambleTitle: 'Balade du jeu concours', code: _masked)]),
   ],
@@ -44,10 +51,10 @@ void main() {
         expect(find.textContaining('ABCD'), findsNothing);
         expect(find.textContaining('Recrédit après reversement'), findsOneWidget);
         expect(find.text('-5\u00a0€'), findsOneWidget);
-        expect(find.text('REVERSEMENTS REÇUS'), findsOneWidget);
+        expect(find.text('Reversements reçus'), findsOneWidget);
         expect(find.textContaining('Virement du 01/12/2026'), findsOneWidget);
         expect(find.text('30\u00a0€'), findsOneWidget);
-        expect(find.text('PAYÉ PAR BONS OFFERTS'), findsOneWidget);
+        expect(find.text('Payé par bons offerts'), findsOneWidget);
         expect(find.textContaining('Hors reversements'), findsOneWidget);
         expect(find.textContaining('Balade du jeu concours'), findsOneWidget);
         expect(find.widgetWithText(TextButton, 'Annuler'), findsNothing, reason: 'a guide does not cancel a payout made to him');

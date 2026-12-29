@@ -4,8 +4,7 @@ import 'package:balade/features/reservations/providers/reservation_providers.dar
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
-import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,40 +79,24 @@ class _GiftVoucherPaymentFieldState extends ConsumerState<GiftVoucherPaymentFiel
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final wide = PublicLayout.isWide(context);
     final preview = _preview;
     final enabled = widget.enabled && !_busy;
 
-    return TunnelPanel(
+    return PublicBlock(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Vous avez un bon cadeau ?', style: text.titleLarge?.copyWith(color: Charte.ink)),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Il paie tout ou partie de ce qu\'il reste à payer ; ce qu\'il lui reste est gardé pour une autre fois.',
-                      style: text.bodyMedium?.copyWith(color: Charte.muted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              ExcludeSemantics(child: Image.asset('assets/illustrations/homme-jumelles.webp', height: wide ? 96 : 72)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          TextField(
+          const SectionHeading(title: 'Vous avez un bon cadeau ?'),
+          const SizedBox(height: Valeurs.espace8),
+          Text('Il paie tout ou partie de ce qu\'il reste à payer ; ce qu\'il lui reste est gardé pour une autre fois.', style: text.bodyLarge),
+          const SizedBox(height: Valeurs.espace16),
+          LabelledField(
+            label: 'Code du bon cadeau',
             controller: _code,
             enabled: enabled,
+            hint: 'XXXX-XXXX-XXXX-XXXX',
+            autocorrect: false,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'Code du bon cadeau', hintText: 'XXXX-XXXX-XXXX-XXXX'),
             onChanged: (_) {
               if (_preview != null || _error != null) {
                 setState(() {
@@ -124,27 +107,23 @@ class _GiftVoucherPaymentFieldState extends ConsumerState<GiftVoucherPaymentFiel
             },
             onSubmitted: enabled ? (_) => _check() : null,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: Valeurs.espace12),
           if (preview == null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: OutlinedButton(onPressed: enabled ? _check : null, child: const Text('Vérifier')),
-            )
+            OutlinedButton(onPressed: enabled ? _check : null, child: Text(_busy ? 'Vérification en cours…' : 'Vérifier le code'))
           else ...[
-            TunnelNotice(giftVoucherPreviewText(preview), icon: Icons.card_giftcard),
-            const SizedBox(height: 10),
+            Message(giftVoucherPreviewText(preview)),
+            const SizedBox(height: Valeurs.espace12),
             Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: Valeurs.espace24,
+              runSpacing: Valeurs.espace8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                TextButton(onPressed: enabled ? () => setState(() => _preview = null) : null, child: const Text('Annuler')),
-                FilledButton(onPressed: enabled ? () => _use(preview) : null, child: const Text('Utiliser ce bon')),
+                OutlinedButton(onPressed: enabled ? () => _use(preview) : null, child: const Text('Utiliser ce bon')),
+                UnderlinedLink(label: 'Annuler', onTap: enabled ? () => setState(() => _preview = null) : null, acts: true),
               ],
             ),
           ],
-          if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
-          if (_error != null) ...[const SizedBox(height: 10), TunnelNotice(_error!, kind: NoticeKind.error)],
+          if (_error != null) ...[const SizedBox(height: Valeurs.espace12), Message(_error!, kind: MessageKind.error)],
         ],
       ),
     );

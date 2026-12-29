@@ -1,6 +1,7 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/home/widgets/next_rambles.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

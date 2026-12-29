@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import 'management_app.dart';
+import '../support/fields.dart';
+import '../support/fonts.dart';
 
 Map<String, Object?> _ramble(String title, {String date = '2026-11-14T10:00:00Z'}) => {'title': title, 'date': date};
 
@@ -64,6 +66,8 @@ List<http.Request> _listings(FakeApi api) => [
 ];
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('on a phone', () {
     testWidgets('each reservation is a row with the booker, the balade and its date, the participants, the status and the payment', (tester) async {
       final api = _api();
@@ -75,7 +79,7 @@ void main() {
         }
         expect(find.text('Champignons de Paimpont'), findsNWidgets(3));
         expect(find.text('Plantes sauvages'), findsNWidgets(2));
-        expect(find.textContaining('14 nov.'), findsNWidgets(3));
+        expect(find.textContaining('14 nov, '), findsNWidgets(3));
         expect(find.text('Payé 24\u00a0€'), findsOneWidget, reason: 'paid in full');
         expect(find.text('Tarif à préciser'), findsOneWidget);
         expect(find.text('12\u00a0€'), findsNWidgets(3), reason: 'not paid: the amount');
@@ -90,14 +94,20 @@ void main() {
       });
     });
 
-    testWidgets('a green header carries the search and the stat chips, with their counts', (tester) async {
+    testWidgets('the search and the statuses, with their counts, are above the list', (tester) async {
       final api = _api();
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin/reservations', user: admin, size: phone);
 
         expect(find.text('Réservations'), findsWidgets);
-        for (final (key, count) in [('all', '5'), ('confirmed', '2'), ('pending', '1'), ('waiting_list', '1'), ('cancelled', '1')]) {
-          final chip = find.byKey(ValueKey('stat-chip-$key'));
+        for (final (key, count) in [
+          ('all', 'Toutes, 5'),
+          ('confirmed', 'Confirmées, 2'),
+          ('pending', 'À confirmer, 1'),
+          ('waiting_list', 'Liste d\'attente, 1'),
+          ('cancelled', 'Annulées, 1'),
+        ]) {
+          final chip = find.byKey(ValueKey('status-filter-$key'));
           expect(chip, findsOneWidget, reason: key);
           expect(
             find.descendant(of: chip, matching: find.text(count)),
@@ -106,17 +116,15 @@ void main() {
           );
           expect(tester.getRect(chip).right, lessThanOrEqualTo(phone.width), reason: '$key chip is not cut');
         }
-        expect(find.descendant(of: find.byKey(const ValueKey('stat-chip-pending')), matching: find.text('À confirmer')), findsOneWidget);
-        expect(find.descendant(of: find.byKey(const ValueKey('stat-chip-waiting_list')), matching: find.text('Liste d\'attente')), findsOneWidget);
       });
     });
 
-    testWidgets('a stat chip filters the list, « Toutes » brings everything back', (tester) async {
+    testWidgets('a status filters the list, « Toutes » brings everything back', (tester) async {
       final api = _api();
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin/reservations', user: admin, size: phone);
 
-        await tester.tap(find.byKey(const ValueKey('stat-chip-confirmed')));
+        await tester.tap(find.byKey(const ValueKey('status-filter-confirmed')));
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         expect(find.text('Claire Martin'), findsOneWidget);
@@ -125,12 +133,12 @@ void main() {
         expect(find.text('Zoé Petit'), findsNothing);
         expect(_listings(api).last.url.queryParametersAll['statuses'], ['confirmed']);
         expect(
-          find.descendant(of: find.byKey(const ValueKey('stat-chip-cancelled')), matching: find.text('1')),
+          find.descendant(of: find.byKey(const ValueKey('status-filter-cancelled')), matching: find.text('Annulées, 1')),
           findsOneWidget,
           reason: 'the other counts stay',
         );
 
-        await tester.tap(find.byKey(const ValueKey('stat-chip-all')));
+        await tester.tap(find.byKey(const ValueKey('status-filter-all')));
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         expect(find.text('Paul Durand'), findsOneWidget);
@@ -215,7 +223,7 @@ void main() {
         final put = api.requests.singleWhere((r) => r.method == 'PUT');
         expect(put.url.path, endsWith('/reservations/admin/2/status'));
         expect(jsonDecode(put.body), containsPair('status', 'cancelled'));
-        expect(find.descendant(of: find.byKey(const ValueKey('stat-chip-pending')), matching: find.text('0')), findsOneWidget);
+        expect(find.descendant(of: find.byKey(const ValueKey('status-filter-pending')), matching: find.text('À confirmer, 0')), findsOneWidget);
       });
     });
 
@@ -243,17 +251,17 @@ void main() {
   });
 
   group('on desktop', () {
-    testWidgets('the stats are on one row and the table shows every column, none cut', (tester) async {
+    testWidgets('the statuses are on one row and the table shows every column, none cut', (tester) async {
       final api = _api();
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin/reservations', user: admin, size: desktop);
 
         final tops = {
-          for (final key in ['all', 'confirmed', 'pending', 'waiting_list', 'cancelled']) tester.getTopLeft(find.byKey(ValueKey('stat-chip-$key'))).dy,
+          for (final key in ['all', 'confirmed', 'pending', 'waiting_list', 'cancelled']) tester.getTopLeft(find.byKey(ValueKey('status-filter-$key'))).dy,
         };
-        expect(tops, hasLength(1), reason: 'the stat chips share a line');
+        expect(tops, hasLength(1), reason: 'the statuses share a line');
 
-        for (final column in ['PERSONNE QUI RÉSERVE', 'BALADE', 'PARTICIPANTS', 'STATUT', 'PAIEMENT']) {
+        for (final column in ['Personne qui réserve', 'Balade', 'Participants', 'Statut', 'Paiement']) {
           final heading = find.text(column);
           expect(heading, findsOneWidget, reason: column);
           expect(tester.getRect(heading).right, lessThanOrEqualTo(desktop.width));
@@ -299,12 +307,12 @@ void main() {
 
         await tester.tap(find.text('Plus d\'options'));
         await tester.pumpAndSettle();
-        expect(find.text('Prévenir les personnes qui réservent par email'), findsNothing, reason: 'a status change always tells the booker');
+        expect(find.text('Prévenir les personnes qui réservent par e-mail'), findsNothing, reason: 'a status change always tells the booker');
         await tester.tap(find.text('Confirmer les réservations'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Annuler les réservations').last);
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Motif (optionnel)'), 'Météo');
+        await tester.enterText(managementField('Motif (facultatif)'), 'Météo');
         await tester.tap(find.widgetWithText(FilledButton, 'Appliquer'));
         await tester.pumpAndSettle();
 
@@ -336,7 +344,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final dialog = find.byType(AlertDialog);
-        expect(find.descendant(of: dialog, matching: find.widgetWithText(TextField, 'Prénom')), findsNWidgets(2));
+        expect(find.descendant(of: dialog, matching: managementField('Prénom')), findsNWidgets(2));
         expect(find.descendant(of: dialog, matching: find.text('Statut')), findsNothing);
         expect(find.descendant(of: dialog, matching: find.text('Confirmée')), findsNothing);
       });

@@ -1,9 +1,9 @@
 import 'package:balade/features/navigation/public/public.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart' show balade;
 import 'login_app.dart';
+import '../support/fields.dart';
 
 Future<void> _logIn(WidgetTester tester, String email) async {
   await enterEmail(tester, email);
@@ -56,7 +56,7 @@ void main() {
 
       expect(currentLocation(tester), '/connexion?redirection=%2Fadmin%2Fguides');
       expect(find.text('Administration'), findsNothing);
-      expect(find.widgetWithText(TextFormField, 'Adresse email'), findsOneWidget);
+      expect(fieldNamed('Adresse email'), findsOneWidget);
 
       await _logIn(tester, 'admin@example.com');
       expect(currentLocation(tester), '/admin/guides');

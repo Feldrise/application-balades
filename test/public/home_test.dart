@@ -1,10 +1,10 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/home/home_page.dart';
-import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import '../management/management_app.dart';
 import 'public_app.dart';
@@ -40,6 +40,16 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+/// Answers the programme with an error until told otherwise.
+class _FailingApi extends FakeApi {
+  _FailingApi(List<Ramble> rambles) : super(rambles: rambles);
+
+  bool fails = true;
+
+  @override
+  Future<http.Response> handle(http.Request request) async => fails && request.url.path.endsWith('/rambles') ? http.Response('{}', 500) : super.handle(request);
 }
 
 void main() {
@@ -112,10 +122,27 @@ void main() {
           expect(find.textContaining(RegExp(r'dès\s6\sans'), findRichText: true), findsOneWidget);
           expect(find.text('Offrez une balade, ils choisiront la date', findRichText: true), findsOneWidget);
 
-          await _tap(tester, find.descendant(of: find.byType(HomePage), matching: find.widgetWithText(CallToActionButton, 'Offrir un bon cadeau')));
+          await _tap(tester, find.descendant(of: find.byType(HomePage), matching: find.widgetWithText(OutlinedButton, 'Offrir un bon cadeau')));
           expect(currentLocation(tester), '/bon-cadeau');
         });
       });
     });
   }
+
+  testWidgets('without the programme, the home page tells the failure, keeps its other parts, and « Réessayer » loads it again', (tester) async {
+    await withClock(Clock.fixed(_today), () async {
+      final api = _FailingApi([_priced(balade(1, inDays: 3, title: 'Champignons de Paimpont'))]);
+      await withFakeApi(api, () async {
+        await pumpPublicApp(tester, api: api, location: '/', size: phone);
+        expect(find.text('Le programme n\'a pas pu être chargé'), findsOneWidget);
+        expect(find.textContaining('Trois guides'), findsOneWidget);
+        expect(find.textContaining('Pas de date au programme'), findsNothing, reason: 'nobody knows, the programme did not load');
+
+        api.fails = false;
+        await _tap(tester, find.widgetWithText(OutlinedButton, 'Réessayer'));
+        expect(find.text('Champignons de Paimpont'), findsOneWidget);
+        expect(find.text('Le programme n\'a pas pu être chargé'), findsNothing);
+      });
+    });
+  });
 }

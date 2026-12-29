@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/widget/ramble_form/ramble_form.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,10 @@ class _AddRamblePageState extends ConsumerState<AddRamblePage> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const ManagementPageHeader(title: 'Nouvelle balade', leading: ManagementBackButton()),
+        ManagementPageHeader(
+          title: 'Nouvelle balade',
+          back: BackLink(label: 'Balades', onTap: () => leaveManagementForm(context)),
+        ),
         Expanded(child: RambleForm(key: _formKey)),
         ManagementActionBar(
           actions: [

@@ -1,4 +1,5 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
+import 'package:balade/features/guides/presented_guides.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
@@ -105,12 +106,8 @@ class BookingProgress {
     );
   }
 
-  /// The step to do now: confirming, or going to the balade (the payment, without deadline, is not a step).
-  int? get currentStep => switch (_status) {
-    ReservationStatus.pending => 1,
-    ReservationStatus.confirmed => isPast ? null : 2,
-    ReservationStatus.waitingList || ReservationStatus.cancelled => null,
-  };
+  /// The step the booker can do today: confirming, once the confirmation is open. Nothing else waits for them.
+  int? get currentStep => canConfirmNow ? 1 : null;
 }
 
 /// The statuses of a reservation as its booker sees them, each with what is left to do.
@@ -145,7 +142,8 @@ String confirmationWindow(DateTime opening, DateTime deadline) => DateUtils.isSa
 
 /// The three dated steps of a reservation: booked without paying ([bookedToday]: being booked now), confirmed from
 /// [confirmationOpening] until [confirmationDeadline] (by default 3 days and 12 hours before the balade; the confirmation
-/// opens the payment, without deadline), then the meeting with the guides. Booked within 3 days of the balade, the
+/// opens the payment, without deadline), then the meeting with the guides. The first one is done, unless the reservation
+/// is still [toBook]. Booked within 3 days of the balade, the
 /// confirmation is immediate.
 List<TunnelStep> bookingSteps({
   required DateTime? rambleDate,
@@ -156,13 +154,14 @@ List<TunnelStep> bookingSteps({
   DateTime? confirmationOpening,
   DateTime? confirmationDeadline,
   bool bookedToday = false,
+  bool toBook = false,
   bool confirmed = false,
   bool met = false,
 }) {
   final opening = confirmationOpening ?? rambleDate?.subtract(kConfirmationPeriod);
   final deadline = confirmationDeadline ?? rambleDate?.subtract(kConfirmationDeadlineBeforeRamble);
   final immediate = bookedToday && opening != null && !now.isBefore(opening);
-  final names = guides.map((g) => g.firstName).toList();
+  final names = guides.map((g) => g.shortName).toList();
   final withGuides = names.isEmpty
       ? 'avec votre guide'
       : 'avec ${names.length == 1 ? names.single : '${names.sublist(0, names.length - 1).join(', ')} et ${names.last}'}';
@@ -170,7 +169,7 @@ List<TunnelStep> bookingSteps({
     (
       when: bookedToday ? 'Aujourd\'hui' : 'Réservée',
       what: bookedToday ? 'Vous réservez, sans rien payer.' : 'Vous avez réservé, sans rien payer.',
-      done: true,
+      done: !toBook,
     ),
     if (confirmed && !bookedToday)
       (when: 'Confirmée', what: 'Votre réservation est confirmée.${pays ? ' ${paymentTiming(pays: true, confirmed: true)}' : ''}', done: true)

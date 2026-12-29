@@ -1,3 +1,6 @@
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/features/navigation/public/message.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/dialogs/closable_dialog.dart';
 import 'package:balade/core/widgets/error_snackbar.dart';
 import 'package:balade/core/widgets/searchable_dropdown.dart';
@@ -39,9 +42,9 @@ class _EditGuideDialogState extends ConsumerState<EditGuideDialog> {
     try {
       await GuidesService.instance.linkUserToGuide(widget.guideId, userId, authorization: token);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Utilisateur lié avec succès. L\'utilisateur doit se reconnecter pour obtenir le rôle guide.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Utilisateur lié avec succès. L\'utilisateur doit se reconnecter pour obtenir le rôle guide.')));
       }
     } catch (e) {
       if (mounted) ErrorSnackbar.show(context, 'Erreur : $e');
@@ -59,27 +62,26 @@ class _EditGuideDialogState extends ConsumerState<EditGuideDialog> {
           title: 'Modifier un guide',
           actions: [
             TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
-            const SizedBox(width: 8),
             FilledButton.icon(
               onPressed: snapshot.hasData
                   ? () async {
                       await _formKey.currentState?.save();
                     }
                   : null,
-              icon: const Icon(Icons.save_outlined),
+              icon: const Icon(LucideIcons.save),
               label: const Text('Enregistrer'),
             ),
           ],
           child: Builder(
             builder: (context) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+                return const SizedBox(height: 200, child: Center(child: Loading()));
               }
 
               if (snapshot.hasError) {
                 return Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Erreur lors du chargement du guide: ${snapshot.error}', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  child: const Message('Vérifiez votre connexion puis réessayez.', title: 'Impossible de charger le guide', kind: MessageKind.error),
                 );
               }
 
@@ -124,7 +126,7 @@ class _EditGuideDialogState extends ConsumerState<EditGuideDialog> {
                         padding: const EdgeInsets.only(top: 8),
                         child: FilledButton.icon(
                           onPressed: _linkingUser || _selectedUser == null ? null : _linkUser,
-                          icon: _linkingUser ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.link),
+                          icon: _linkingUser ? const Loading.small() : const Icon(LucideIcons.link2),
                           label: const Text('Lier'),
                         ),
                       ),

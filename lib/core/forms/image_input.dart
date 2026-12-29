@@ -1,3 +1,6 @@
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/themes/valeurs.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -31,21 +34,22 @@ class _ImageInputState extends State<ImageInput> {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: BorderRadius.circular(Valeurs.coinVignette),
       ),
       height: widget.height,
       child: GestureDetector(
+        excludeFromSemantics: true,
         onTap: _pickImage,
         child: Stack(
           children: [
             Positioned.fill(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(Valeurs.coinVignette),
                 child: Builder(
                   builder: (context) {
                     if (_isLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(child: Loading());
                     }
 
                     if (widget.imageFile != null) {
@@ -54,7 +58,7 @@ class _ImageInputState extends State<ImageInput> {
 
                     return Image.network(
                       widget.networkImageUrl,
-                      errorBuilder: (context, error, stackTrace) => Icon(Icons.cloud_upload_outlined, color: Theme.of(context).colorScheme.surfaceContainer, size: 90),
+                      errorBuilder: (context, error, stackTrace) => Icon(LucideIcons.cloudUpload, color: Valeurs.couleurTexteSecond, size: 90),
                       fit: BoxFit.cover,
                     );
                   },

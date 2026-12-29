@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/api_error_message.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
@@ -5,7 +6,6 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/rambles_service.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
-import 'package:date_field/date_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,24 +63,26 @@ class _CancelRambleDialogState extends State<_CancelRambleDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: const Text('Annuler la balade ?'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Toutes les personnes qui ont réservé seront prévenues par email. '
+            'Toutes les personnes qui ont réservé seront prévenues par e-mail. '
             'La plateforme ne fait aucun remboursement automatique : celles qui ont déjà payé seront invitées à contacter le guide.',
           ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _reason,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: 'Motif d\'annulation *',
-              hintText: 'Indiqué aux personnes qui ont réservé',
-              border: const OutlineInputBorder(),
-              errorText: _missingReason ? 'Indiquez le motif de l\'annulation' : null,
+          ManagementField(
+            label: 'Motif de l\'annulation',
+            child: TextField(
+              controller: _reason,
+              maxLines: 3,
+              decoration: InputDecoration(
+                helperText: 'Indiqué aux personnes qui ont réservé.',
+                errorText: _missingReason ? 'Indiquez le motif de l\'annulation' : null,
+              ),
             ),
           ),
         ],
@@ -88,7 +90,7 @@ class _CancelRambleDialogState extends State<_CancelRambleDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Garder la balade')),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: ManagementColors.cancelled),
+          style: dangerButtonStyle,
           onPressed: () {
             final reason = _reason.text.trim();
             if (reason.isEmpty) return setState(() => _missingReason = true);
@@ -152,7 +154,7 @@ void exportParticipants(BuildContext context, List<Reservation> reservations) {
 void copyBookerEmails(BuildContext context, List<Reservation> reservations) {
   final emails = reservations.map((r) => r.contactEmail).toSet();
   Clipboard.setData(ClipboardData(text: emails.join(', ')));
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${emails.length} email(s) copié(s)')));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${emails.length} e-mail${emails.length > 1 ? 's copiés' : ' copié'}')));
 }
 
 /// Asks for the title and the date of the copy of [ramble]; pops them, or null when cancelled. It owns its text
@@ -179,29 +181,24 @@ class _DuplicateDialogState extends State<_DuplicateDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: Text('Dupliquer « ${widget.ramble.title} »'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
-            controller: _title,
-            decoration: const InputDecoration(labelText: 'Titre de la copie', border: OutlineInputBorder()),
+          ManagementField(
+            label: 'Titre de la copie',
+            child: TextField(controller: _title),
           ),
           const SizedBox(height: 16),
-          DateTimeFormField(
-            initialValue: _date,
-            dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-            decoration: const InputDecoration(labelText: 'Date de la balade', suffixIcon: Icon(Icons.calendar_today)),
-            mode: DateTimeFieldPickerMode.dateAndTime,
-            onChanged: (value) => _date = value,
-          ),
+          ManagementDateField(label: 'Date de la balade', initialValue: _date, onChanged: (value) => _date = value),
         ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).pop((_title.text.trim(), _date)),
-          icon: const Icon(Icons.copy),
+          icon: const Icon(LucideIcons.copy),
           label: const Text('Dupliquer'),
         ),
       ],

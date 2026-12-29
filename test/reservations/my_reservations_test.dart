@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -76,7 +77,8 @@ void main() {
           expect(_top(tester, 'Annulée'), greaterThan(past));
           expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
 
-          expect(_call('Payer 18,50\u00a0€'), findsOneWidget);
+          expect(find.byType(CallToActionButton), findsOneWidget, reason: 'one yellow button: the first thing to do');
+          expect(find.widgetWithText(OutlinedButton, 'Payer 18,50\u00a0€'), findsOneWidget);
           await _tap(tester, _call('Confirmer et payer'));
           expect(currentLocation(tester), '/mes-reservations/12/confirmer');
         },
@@ -124,7 +126,7 @@ void main() {
       bookings: [],
       check: () async {
         expect(find.text('Pas encore de réservation'), findsOneWidget);
-        await _tap(tester, find.widgetWithText(FilledButton, 'Voir le programme'));
+        await _tap(tester, find.widgetWithText(CallToActionButton, 'Voir les balades'));
         expect(currentLocation(tester), '/balades');
       },
     );
@@ -136,9 +138,27 @@ void main() {
       await pumpPublicApp(tester, api: api, location: '/mes-reservations', size: phone);
 
       expect(find.text('Connectez-vous pour voir vos réservations'), findsOneWidget);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Se connecter'));
+      await _tap(tester, find.widgetWithText(CallToActionButton, 'Se connecter'));
       expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations');
       expectNoOverflow(tester);
     });
+  });
+
+  testWidgets('a reservation says it opens, and where it goes: the meeting point and the place', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final api = BookerApi(
+      ramble: publicBalade(meetingPoint: 'Parking de l\'étang, devant le panneau'),
+      bookings: [bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850)],
+    );
+    await withClock(
+      Clock.fixed(DateTime(2026, 11, 20, 8)),
+      () => withFakeApi(api, () async {
+        await pumpManagementApp(tester, api: api, location: '/mes-reservations', user: booker, size: phone);
+        expect(find.textContaining('Parking de l\'étang, devant le panneau, Forêt de Paimpont'), findsOneWidget);
+        expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
+        expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Sortie champignons'))), isSemantics(isLink: true, isFocusable: true, hasTapAction: true));
+      }),
+    );
+    semantics.dispose();
   });
 }

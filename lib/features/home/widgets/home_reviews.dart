@@ -1,5 +1,5 @@
 import 'package:balade/features/navigation/public/public.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// A selection of Google reviews, written in the app: the first name and initial of the author, and the review,
@@ -20,97 +20,57 @@ const homeReviews = [
   ('Emmanuelle B.', 'Vera est une personne passionnée qui transmet son savoir avec intelligence et bienveillance. J\'en referai !'),
 ];
 
-/// The Google reviews beside a real photo of a gathering: « Ils sont venus », a large quotation with its stars and
-/// author, then three more side by side under a hairline. No cards, no watermark quotation mark.
+/// The Google reviews: « Ils sont venus », one in large in the police of the titles, then three more side by side. The
+/// words and their source, nothing else.
 class HomeReviews extends StatelessWidget {
   const HomeReviews({super.key});
-
-  static const _photo = 'assets/images/chanterelles-cueillette.webp';
 
   @override
   Widget build(BuildContext context) {
     final wide = PublicLayout.isWide(context);
-    final text = Theme.of(context).textTheme;
-    final (author, review) = homeReviews.first;
-    final who = text.labelLarge?.copyWith(fontSize: 15, color: Charte.muted);
-
-    final figure = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AspectRatio(
-          aspectRatio: 4 / 3,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Image.asset(_photo, fit: BoxFit.cover, semanticLabel: 'Des chanterelles dans la mousse'),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text('Chanterelles trouvées pendant une initiation à la cueillette.', style: text.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
-      ],
-    );
-    final others = [
-      for (final (author, review) in homeReviews.skip(1))
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('« $review »', style: text.bodyLarge?.copyWith(fontSize: 15.5, height: 1.55)),
-            const SizedBox(height: 8),
-            Text(author, style: who?.copyWith(fontSize: 14)),
-          ],
-        ),
-    ];
-    final words = Column(
+    final others = [for (final review in homeReviews.skip(1)) _Review(review)];
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeading(title: 'Ils sont venus'),
-        SizedBox(height: wide ? 22 : 16),
-        Text(
-          '« $review »',
-          style: text.bodyLarge?.copyWith(fontSize: wide ? 26 : 19, fontStyle: FontStyle.italic, height: 1.45),
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 10,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Semantics(
-              label: '5 étoiles sur 5',
-              excludeSemantics: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [for (var i = 0; i < 5; i++) const Icon(Icons.star_rounded, size: 18, color: Charte.ochre)],
-              ),
-            ),
-            Text('$author, avis Google', style: who),
-          ],
-        ),
-        SizedBox(height: wide ? 36 : 28),
-        const Divider(height: 1),
-        SizedBox(height: wide ? 24 : 20),
+        const SizedBox(height: Valeurs.espace16),
+        _Review(homeReviews.first, large: true),
+        const SizedBox(height: Valeurs.espace24),
         if (wide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (i, other) in others.indexed) ...[if (i > 0) const SizedBox(width: 28), Expanded(child: other)],
+              for (final (i, other) in others.indexed) ...[if (i > 0) const SizedBox(width: Valeurs.espace24), Expanded(child: other)],
             ],
           )
         else
-          for (final (i, other) in others.indexed) ...[if (i > 0) const SizedBox(height: 18), other],
+          for (final (i, other) in others.indexed) ...[if (i > 0) const SizedBox(height: Valeurs.espace24), other],
       ],
     );
+  }
+}
 
-    return PublicGrid(
-      child: wide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(flex: 5, child: figure),
-                const SizedBox(width: 64),
-                Expanded(flex: 7, child: words),
-              ],
-            )
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [figure, const SizedBox(height: 24), words]),
+class _Review extends StatelessWidget {
+  const _Review(this.review, {this.large = false});
+
+  final (String, String) review;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final (author, words) = review;
+    final style = !large ? text.bodyLarge : (PublicLayout.isWide(context) ? text.headlineMedium : text.titleLarge)?.copyWith(height: 1.3);
+    // The quotation and its author read together
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('«\u00a0$words\u00a0»', style: style),
+          const SizedBox(height: Valeurs.espace12),
+          Text('$author, avis Google', style: text.bodySmall),
+        ],
+      ),
     );
   }
 }

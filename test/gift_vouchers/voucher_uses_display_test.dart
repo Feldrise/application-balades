@@ -70,7 +70,7 @@ void main() {
       await tester.tap(find.text('Claire Martin'));
       await tester.pumpAndSettle();
 
-      expect(find.text('PAIEMENT'), findsOneWidget);
+      expect(find.text('Paiement'), findsOneWidget);
       expect(find.text('Carte bancaire'), findsOneWidget);
       expect(find.text('Bon cadeau'), findsOneWidget);
       expect(find.text('Bon offert'), findsOneWidget);

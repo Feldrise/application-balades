@@ -1,3 +1,4 @@
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/euros_input.dart';
@@ -70,11 +71,14 @@ class _RecreditDialogState extends ConsumerState<RecreditDialog> {
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
-            TextField(
-              key: const Key('recredit-amount'),
-              controller: _amount,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: 'Montant à recréditer', suffixText: '€', errorText: _invalid, errorMaxLines: 3),
+            ManagementField(
+              label: 'Montant à recréditer',
+              child: TextField(
+                key: const Key('recredit-amount'),
+                controller: _amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(suffixText: '€', errorText: _invalid),
+              ),
             ),
             if (_error != null) ...[const SizedBox(height: 12), Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))],
           ],

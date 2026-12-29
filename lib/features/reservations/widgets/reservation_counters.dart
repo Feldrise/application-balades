@@ -1,6 +1,9 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/dashed_shape.dart';
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// « Combien êtes-vous ? »: one +/− counter per tariff with its price, or a single « Personnes » counter. The counters
@@ -26,9 +29,10 @@ class DraftCounters extends StatelessWidget {
     }
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, price) in draft.prices.indexed) ...[
-          if (i > 0) const Divider(height: 1, color: Charte.line),
+          if (i > 0) const Divider(height: 1),
           _CounterRow(
             title: price.label,
             subtitle: formatEuros(price.amount),
@@ -54,31 +58,57 @@ class _CounterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: text.titleMedium),
-                if (subtitle != null) Text(subtitle!, style: text.bodySmall),
-              ],
+    final tariff = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: text.titleMedium),
+        if (subtitle != null) Text(subtitle!, style: text.bodyLarge),
+      ],
+    );
+    final counter = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _RoundButton(icon: LucideIcons.minus, tooltip: 'Retirer une personne ($title)', onTap: onDecrement),
+        Semantics(
+          liveRegion: true,
+          child: SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(40) + Valeurs.espace16,
+            child: Text(
+              '$count',
+              textAlign: TextAlign.center,
+              style: text.bodyLarge?.copyWith(fontSize: Valeurs.texte20, fontWeight: FontWeight.w900),
             ),
           ),
-          _RoundButton(icon: Icons.remove, tooltip: 'Retirer une personne ($title)', onTap: onDecrement),
-          SizedBox(
-            width: 44,
-            child: Text('$count', textAlign: TextAlign.center, style: text.titleLarge),
-          ),
-          _RoundButton(icon: Icons.add, tooltip: 'Ajouter une personne ($title)', onTap: onIncrement),
-        ],
+        ),
+        _RoundButton(icon: LucideIcons.plus, tooltip: 'Ajouter une personne ($title)', onTap: onIncrement),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Valeurs.espace12),
+      child: LayoutBuilder(
+        // With a large text, the counter goes under its tariff
+        builder: (context, constraints) => constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 240
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  tariff,
+                  const SizedBox(height: Valeurs.espace8),
+                  counter,
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: tariff),
+                  const SizedBox(width: Valeurs.espace16),
+                  counter,
+                ],
+              ),
       ),
     );
   }
 }
 
+/// A round button of a counter, outlined in dashes at the limit.
 class _RoundButton extends StatelessWidget {
   const _RoundButton({required this.icon, required this.tooltip, required this.onTap});
 
@@ -88,16 +118,25 @@ class _RoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return IconButton(
-      onPressed: onTap,
-      tooltip: tooltip,
-      icon: Icon(icon, size: 20),
-      style: IconButton.styleFrom(
-        foregroundColor: Charte.shadowGreen,
-        disabledForegroundColor: Charte.line,
-        side: BorderSide(color: enabled ? Charte.shadowGreen : Charte.line, width: 2),
-        fixedSize: const Size(40, 40),
+    T whenDisabled<T>(Set<WidgetState> states, T disabled, T enabled) => states.contains(WidgetState.disabled) ? disabled : enabled;
+    return FocusRing(
+      borderRadius: BorderRadius.circular(24),
+      child: IconButton(
+        onPressed: onTap,
+        tooltip: tooltip,
+        icon: Icon(icon, size: 22),
+        style:
+            IconButton.styleFrom(
+              foregroundColor: Valeurs.couleurVert,
+              disabledForegroundColor: Valeurs.couleurTexteSecond,
+              backgroundColor: Valeurs.couleurSurface,
+              fixedSize: const Size(48, 48),
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith(
+                (states) => BorderSide(color: whenDisabled(states, Valeurs.couleurTexteSecond, Valeurs.couleurVert), width: 2),
+              ),
+              shape: WidgetStateProperty.resolveWith((states) => whenDisabled<OutlinedBorder>(states, const DashedCircleBorder(), const CircleBorder())),
+            ),
       ),
     );
   }

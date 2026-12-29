@@ -1,9 +1,12 @@
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/features/navigation/public/message.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/guides/guides_service.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
-import 'package:balade/features/reservations/widgets/reservation_notices.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,23 +16,10 @@ class AdminSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ManagementPageHeader(title: 'Paramètres'),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(ManagementBreakpoints.gutter(context)),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: const _GiftVoucherCollectorSetting()),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return const ManagementScrollPage(
+      header: ManagementPageHeader(title: 'Paramètres'),
+      maxWidth: managementReadingWidth,
+      children: [_GiftVoucherCollectorSetting()],
     );
   }
 }
@@ -90,20 +80,19 @@ class _GiftVoucherCollectorSettingState extends ConsumerState<_GiftVoucherCollec
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Guide encaisseur des bons cadeaux', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text('Guide encaisseur des bons cadeaux', style: theme.textTheme.titleMedium?.copyWith(fontSize: Valeurs.texte17)),
               const SizedBox(height: 4),
               Text(
                 'Il encaisse sur son compte Stripe la vente de tous les bons cadeaux, puis reverse aux autres guides ce qui est utilisé sur leurs balades. '
                 'Seuls les guides avec le paiement en ligne peuvent l\'être. Les bons déjà vendus restent à l\'encaisseur qui les a encaissés.',
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 16),
               choice.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => ReservationNotice(
-                  icon: Icons.error_outline,
-                  color: theme.colorScheme.error,
-                  message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de charger les guides. Réessayez dans un instant.',
+                loading: () => const Center(child: Loading()),
+                error: (e, _) => Message(
+                  kind: MessageKind.error,
+                  e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de charger les guides. Réessayez dans un instant.',
                 ),
                 data: (choice) => _buildChoice(choice),
               ),
@@ -124,33 +113,35 @@ class _GiftVoucherCollectorSettingState extends ConsumerState<_GiftVoucherCollec
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<int?>(
-          key: const Key('gift-voucher-collector'),
-          initialValue: selected,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Guide encaisseur'),
-          items: [
-            const DropdownMenuItem<int?>(value: null, child: Text('Aucun guide encaisseur')),
-            for (final guide in paying)
-              DropdownMenuItem<int?>(
-                value: guide.id,
-                child: Text('${guide.firstName} ${guide.lastName}', overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: (id) => setState(() {
-            _chosen = id;
-            _changed = true;
-          }),
+        ManagementField(
+          label: 'Guide encaisseur',
+          child: DropdownButtonFormField<int?>(
+            style: Theme.of(context).textTheme.bodyLarge,
+            icon: const Icon(LucideIcons.chevronDown),
+            key: const Key('gift-voucher-collector'),
+            initialValue: selected,
+            isExpanded: true,
+            items: [
+              const DropdownMenuItem<int?>(value: null, child: Text('Aucun guide encaisseur')),
+              for (final guide in paying)
+                DropdownMenuItem<int?>(
+                  value: guide.id,
+                  child: Text('${guide.firstName} ${guide.lastName}', overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (id) => setState(() {
+              _chosen = id;
+              _changed = true;
+            }),
+          ),
         ),
-        if (selected == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Sans guide encaisseur, les bons cadeaux ne peuvent pas être achetés.')),
-        if (_error != null) ...[const SizedBox(height: 12), ReservationNotice(icon: Icons.error_outline, color: Theme.of(context).colorScheme.error, message: _error!)],
+        if (selected == null)
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('Sans guide encaisseur, les bons cadeaux ne peuvent pas être achetés.')),
+        if (_error != null) ...[const SizedBox(height: 12), Message(kind: MessageKind.error, _error!)],
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerRight,
-          child: FilledButton(
-            onPressed: _isSaving || !_changed ? null : _save,
-            child: _isSaving ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Enregistrer'),
-          ),
+          child: FilledButton(onPressed: _isSaving || !_changed ? null : _save, child: _isSaving ? const Loading.small() : const Text('Enregistrer')),
         ),
       ],
     );

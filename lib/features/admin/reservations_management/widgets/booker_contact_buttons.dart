@@ -1,5 +1,6 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,16 +18,14 @@ class BookerContactButtons extends StatelessWidget {
       children: [
         if (phone.isNotEmpty)
           IconButton(
-            visualDensity: VisualDensity.compact,
             tooltip: 'Appeler',
             onPressed: () => _open(context, Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[\s.]'), '')), 'Impossible de lancer l\'appel'),
-            icon: const Icon(Icons.call_outlined, size: 20, color: Charte.shadowGreen),
+            icon: const Icon(LucideIcons.phone, size: 20, color: Valeurs.couleurVert),
           ),
         IconButton(
-          visualDensity: VisualDensity.compact,
           tooltip: 'Écrire',
           onPressed: () => _open(context, Uri(scheme: 'mailto', path: reservation.contactEmail), 'Impossible d\'ouvrir le client mail'),
-          icon: const Icon(Icons.mail_outline, size: 20, color: Charte.shadowGreen),
+          icon: const Icon(LucideIcons.mail, size: 20, color: Valeurs.couleurVert),
         ),
       ],
     );

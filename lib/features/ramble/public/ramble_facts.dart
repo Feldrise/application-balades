@@ -12,7 +12,7 @@ extension RambleFacts on Ramble {
 
   bool get isFull => placesLeft != null && placesLeft! <= 0;
 
-  /// 3 places left or less: the threshold of the « Plus que N places » badge.
+  /// 3 places left or less: the threshold of « Plus que N places ».
   bool get isFew => placesLeft != null && placesLeft! > 0 && placesLeft! <= 3;
 
   /// « Plus que 3 places », « Complet, liste d'attente », or the exact count of places left.
@@ -49,8 +49,8 @@ String hourOf(DateTime date) => DateFormat("H'h'mm", 'fr').format(date).replaceA
 /// « Samedi 19 décembre ».
 String dayLong(DateTime date) => capitalized(DateFormat('EEEE d MMMM', 'fr').format(date));
 
-/// « Sam 19 déc », the date on the cover of a card.
-String dayStamp(DateTime date) => capitalized(DateFormat('EEE d MMM', 'fr').format(date).replaceAll('.', ''));
+/// « samedi 19 décembre », in a sentence.
+String dayInSentence(DateTime date) => DateFormat('EEEE d MMMM', 'fr').format(date);
 
 /// « 19 déc ».
 String dayShort(DateTime date) => DateFormat('d MMM', 'fr').format(date).replaceAll('.', '');
@@ -70,4 +70,12 @@ List<Ramble> datesOf(Ramble ramble, Iterable<Ramble> rambles) {
   ];
   if (!dates.any((other) => other.id == ramble.id)) dates.add(ramble);
   return dates..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)));
+}
+
+/// « Parking de l'étang, devant le panneau, Étang des Gayeulles, Rennes »: where to meet, then the [place] or the town,
+/// unless the meeting [point] already names it.
+String meetingAndPlace(String? point, String? place) {
+  final where = point?.trim() ?? '', town = place?.trim() ?? '';
+  if (where.isEmpty || town.isEmpty) return where + town;
+  return where.toLowerCase().contains(town.toLowerCase()) ? where : '$where, $town';
 }

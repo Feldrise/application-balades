@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'management_app.dart';
 
-Finder _inNavigation(String label) => find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text(label));
+Finder _inNavigation(String label) => find.descendant(of: find.byWidgetPredicate((w) => w is ManagementMenu), matching: find.text(label));
+
+ManagementMenuPlace _place(WidgetTester tester) => tester.widget<ManagementMenu>(find.byType(ManagementMenu)).place;
 
 void main() {
   testWidgets('on a phone, an admin gets a bottom navigation bar and a single header', (tester) async {
@@ -12,7 +14,7 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
-      final bottomBar = find.byType(NavigationBar);
+      final bottomBar = find.byType(ManagementMenu);
       expect(bottomBar, findsOneWidget);
       for (final label in ['Balades', 'Réservations', 'Guides']) {
         expect(find.descendant(of: bottomBar, matching: find.text(label)), findsOneWidget);
@@ -45,7 +47,8 @@ void main() {
       await tester.tap(_inNavigation('Réservations'));
       await tester.pumpAndSettle();
 
-      expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 1);
+      expect(currentLocation(tester), '/admin/reservations');
+      expect(tester.widget<ManagementMenu>(find.byType(ManagementMenu)).selected, 1);
       expect(find.text('Sortie champignons'), findsNothing);
     });
   });
@@ -55,10 +58,11 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: tablet);
 
-      expect(find.byType(NavigationBar), findsNothing);
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.extended, isFalse);
-      expect(rail.destinations, hasLength(3));
+      expect(_place(tester), ManagementMenuPlace.rail);
+      expect(find.descendant(of: find.byType(ManagementMenu), matching: find.byType(Text)), findsNothing);
+      for (final label in ['Balades', 'Réservations', 'Guides']) {
+        expect(find.byTooltip(label), findsOneWidget);
+      }
       expect(find.byTooltip('Voir le site public'), findsOneWidget);
       expect(find.byType(AppBar), findsNothing);
     });
@@ -69,8 +73,7 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin', user: guide, size: desktop);
 
-      expect(find.byType(NavigationBar), findsNothing);
-      expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended, isTrue);
+      expect(_place(tester), ManagementMenuPlace.side);
       for (final label in ['Balades', 'Réservations', 'Mon profil']) {
         expect(_inNavigation(label), findsOneWidget);
       }
@@ -88,7 +91,7 @@ void main() {
       await tester.tap(find.byTooltip('Voir le site public'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(ManagementMenu), findsNothing);
       expect(currentLocation(tester), '/');
     });
   });
@@ -114,9 +117,7 @@ void main() {
 
           expect(find.byType(AppBar), findsNothing);
           expect(find.byType(ManagementPageHeader), findsOneWidget);
-          final navigation = size == phone
-              ? tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations.map((d) => (d as NavigationDestination).label)
-              : tester.widget<NavigationRail>(find.byType(NavigationRail)).destinations.map((d) => (d.label as Text).data);
+          final navigation = tester.widget<ManagementMenu>(find.byType(ManagementMenu)).entries.map((e) => e.$2);
           expect(navigation, entries);
           expect(find.text('Sortie champignons'), findsOneWidget);
         });
