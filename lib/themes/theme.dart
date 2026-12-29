@@ -138,9 +138,6 @@ ThemeData _withText(ThemeData base, TextTheme text) => base.copyWith(
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(Valeurs.coinBouton))),
     ).copyWith(side: _outlinedOnceReached),
   ),
-  iconButtonTheme: IconButtonThemeData(
-    style: IconButton.styleFrom(minimumSize: const Size(48, 48)).copyWith(side: _outlinedOnceReached),
-  ),
   inputDecorationTheme: base.inputDecorationTheme.copyWith(
     hintStyle: text.bodyLarge?.copyWith(color: Valeurs.couleurTexteSecond),
     labelStyle: text.bodyLarge?.copyWith(color: Valeurs.couleurTexteSecond),
@@ -158,6 +155,9 @@ ThemeData _withText(ThemeData base, TextTheme text) => base.copyWith(
 ThemeData publicTheme(ThemeData base, {required bool wide}) => _withText(base, appTextTheme(wide: wide)).copyWith(
   // As large with a mouse as with a finger: Material would shrink the buttons on a computer
   visualDensity: VisualDensity.standard,
+  iconButtonTheme: IconButtonThemeData(
+    style: IconButton.styleFrom(minimumSize: const Size(48, 48)).copyWith(side: _outlinedOnceReached),
+  ),
   // The box itself starts on the edge of the text around it; the whole line can be touched
   checkboxTheme: base.checkboxTheme.copyWith(
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
