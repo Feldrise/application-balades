@@ -71,27 +71,36 @@ class SortableHeading extends StatelessWidget {
   final bool ascending;
   final VoidCallback onSort;
 
+  static const _clear = 6.0;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
       button: true,
       label: 'Trier par ${label.toLowerCase()}',
-      child: FocusRing(
-        gap: -FocusRing.width,
-        child: InkWell(
-          onTap: onSort,
-          child: ExcludeSemantics(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: Valeurs.pageCible, minWidth: Valeurs.pageCible),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: WholeWords(child: Text(label, style: TableText.heading(context))),
+      // The ring stays inside the table, that clips what goes past it, and clear of the words, still on the edge of their column
+      child: Transform.translate(
+        offset: const Offset(-_clear, 0),
+        child: FocusRing(
+          gap: -FocusRing.width,
+          child: InkWell(
+            onTap: onSort,
+            child: ExcludeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Valeurs.pageCible, minWidth: Valeurs.pageCible),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: _clear),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: WholeWords(child: Text(label, style: TableText.heading(context))),
+                      ),
+                      if (active) Icon(ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 16, color: Valeurs.couleurTexteSecond),
+                    ],
                   ),
-                  if (active) Icon(ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 16, color: Valeurs.couleurTexteSecond),
-                ],
+                ),
               ),
             ),
           ),
