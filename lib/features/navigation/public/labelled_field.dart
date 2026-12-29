@@ -89,6 +89,8 @@ class LabelledField extends StatelessWidget {
             autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             onChanged: onChanged,
             onFieldSubmitted: onSubmitted,
+            // Reached, the field shows with its name above and what is told under it, clear of the bar at the bottom of a phone
+            scrollPadding: EdgeInsets.fromLTRB(20, MediaQuery.textScalerOf(context).scale(48), 20, MediaQuery.textScalerOf(context).scale(104)),
             style: text.bodyLarge,
             decoration: InputDecoration(
               hintText: hint,

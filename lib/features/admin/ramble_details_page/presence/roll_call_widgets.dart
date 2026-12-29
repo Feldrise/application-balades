@@ -21,8 +21,6 @@ class PresenceCheckbox extends StatelessWidget {
       label: 'Présence de $name',
       checked: present,
       button: true,
-      excludeSemantics: true,
-      onTap: () => onChanged(!present),
       child: FocusRing(
         gap: -4,
         child: InkResponse(

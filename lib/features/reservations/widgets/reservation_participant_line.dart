@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -27,14 +28,16 @@ class ParticipantsFields extends StatelessWidget {
         Text('Prénom et nom de chacun, pour la liste du guide.', style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: Valeurs.espace8),
         if (canBeBooker)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            checkboxScaleFactor: 24 / 18,
-            horizontalTitleGap: Valeurs.espace12,
-            value: bookerComes,
-            onChanged: (value) => onChanged(0, isBooker: value ?? false),
-            title: Text('Je participe moi-même', style: Theme.of(context).textTheme.bodyLarge),
+          FocusRing(
+            child: CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              checkboxScaleFactor: 24 / 18,
+              horizontalTitleGap: Valeurs.espace12,
+              value: bookerComes,
+              onChanged: (value) => onChanged(0, isBooker: value ?? false),
+              title: Text('Je participe moi-même', style: Theme.of(context).textTheme.bodyLarge),
+            ),
           ),
         const SizedBox(height: Valeurs.espace8),
         for (final (i, participant) in draft.participants.indexed)

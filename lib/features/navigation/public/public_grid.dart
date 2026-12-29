@@ -47,7 +47,7 @@ class PublicGrid extends StatelessWidget {
 }
 
 /// The content and its aside, 368 px wide, side by side on desktop; one under the other on a phone, the aside first
-/// when [asideFirst]. [leading] puts the aside on the left, like the filters of the programme.
+/// when [asideFirst]. The keyboard goes through one, then the other. [leading] puts the aside on the left, like the filters of the programme.
 class PublicColumns extends StatelessWidget {
   const PublicColumns({super.key, required this.content, required this.aside, this.asideFirst = false, this.leading = false});
 
@@ -70,8 +70,11 @@ class PublicColumns extends StatelessWidget {
         ],
       );
     }
-    final side = SizedBox(width: asideWidth, child: aside);
-    final main = Expanded(child: content);
+    final side = SizedBox(
+      width: asideWidth,
+      child: FocusTraversalGroup(child: aside),
+    );
+    final main = Expanded(child: FocusTraversalGroup(child: content));
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

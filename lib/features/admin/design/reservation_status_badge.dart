@@ -44,8 +44,6 @@ class ReservationStatusBadge extends StatelessWidget {
       container: true,
       button: true,
       label: '$label, changer le statut',
-      onTap: onTap,
-      excludeSemantics: true,
       child: FocusRing(
         gap: 0,
         child: Material(
@@ -57,20 +55,22 @@ class ReservationStatusBadge extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: Valeurs.pageCible),
-              child: Padding(
-                // Without a background, the word starts on the edge of its column
-                padding: EdgeInsets.only(left: waiting ? Valeurs.espace8 : 0, right: Valeurs.espace4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(label, style: TableText.name(context)?.copyWith(color: tone.color)),
-                    ),
-                    const SizedBox(width: Valeurs.espace4),
-                    Icon(LucideIcons.chevronDown, size: 16, color: tone.color),
-                  ],
+            child: ExcludeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Valeurs.pageCible),
+                child: Padding(
+                  // Without a background, the word starts on the edge of its column
+                  padding: EdgeInsets.only(left: waiting ? Valeurs.espace8 : 0, right: Valeurs.espace4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(label, style: TableText.name(context)?.copyWith(color: tone.color)),
+                      ),
+                      const SizedBox(width: Valeurs.espace4),
+                      Icon(LucideIcons.chevronDown, size: 16, color: tone.color),
+                    ],
+                  ),
                 ),
               ),
             ),

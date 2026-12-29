@@ -281,13 +281,15 @@ class _WidePageState extends State<_WidePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Cover(ramble: ramble),
-                        const SizedBox(height: Valeurs.espace24),
-                        RambleStory(ramble: ramble),
-                      ],
+                    child: FocusTraversalGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _Cover(ramble: ramble),
+                          const SizedBox(height: Valeurs.espace24),
+                          RambleStory(ramble: ramble),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: Valeurs.espace48),
@@ -297,7 +299,9 @@ class _WidePageState extends State<_WidePage> {
                     child: SizedBox(
                       key: _aside,
                       width: PublicColumns.asideWidth,
-                      child: BookingPanel(ramble: ramble, dates: widget.dates),
+                      child: FocusTraversalGroup(
+                        child: BookingPanel(ramble: ramble, dates: widget.dates),
+                      ),
                     ),
                   ),
                 ],

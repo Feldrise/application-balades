@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_loop.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/layout/management_navigation.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
@@ -44,17 +45,25 @@ class ManagementLayout extends ConsumerWidget {
     final wide = ManagementBreakpoints.isDesktop(context);
     return Theme(
       data: managementTheme(Theme.of(context), wide: wide),
-      child: ManagementBreakpoints.isPhone(context)
-          ? Scaffold(body: content, bottomNavigationBar: menu(ManagementMenuPlace.bottom))
-          : Scaffold(
-              body: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  menu(wide ? ManagementMenuPlace.side : ManagementMenuPlace.rail),
-                  Expanded(child: content),
-                ],
+      child: FocusLoop(
+        child: ManagementBreakpoints.isPhone(context)
+            ? Scaffold(
+                body: FocusPart(order: 1, child: content),
+                bottomNavigationBar: FocusPart(order: 2, asWritten: true, child: menu(ManagementMenuPlace.bottom)),
+              )
+            : Scaffold(
+                // From right to left, so that the menu is painted after the page: the modal barrier of the page's route takes
+                // whatever is painted before it from screen readers
+                body: Row(
+                  textDirection: TextDirection.rtl,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: FocusPart(order: 2, child: content)),
+                    FocusPart(order: 1, asWritten: true, child: menu(wide ? ManagementMenuPlace.side : ManagementMenuPlace.rail)),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }

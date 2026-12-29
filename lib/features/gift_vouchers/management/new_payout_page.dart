@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -154,12 +155,15 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
         ManagementPanel(
           children: [
             for (final line in widget.balance.lines)
-              CheckboxListTile(
-                value: _checked(line),
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(line.rambleTitle),
-                subtitle: Text('${formatMoney(line.amount)}, ${debtLineDetail(line)}'),
-                onChanged: (checked) => setState(() => checked == true ? _unchecked.remove((line.kind, line.id)) : _unchecked.add((line.kind, line.id))),
+              FocusRing(
+                gap: -FocusRing.width,
+                child: CheckboxListTile(
+                  value: _checked(line),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(line.rambleTitle),
+                  subtitle: Text('${formatMoney(line.amount)}, ${debtLineDetail(line)}'),
+                  onChanged: (checked) => setState(() => checked == true ? _unchecked.remove((line.kind, line.id)) : _unchecked.add((line.kind, line.id))),
+                ),
               ),
           ],
         ),

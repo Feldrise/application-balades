@@ -122,7 +122,13 @@ class ManagementMenu extends StatelessWidget {
                           for (final i in line)
                             Expanded(
                               flex: widths[i].round(),
-                              child: _Entry(icon: entries[i].$1, label: entries[i].$2, current: i == selected, onTap: () => onSelected(i), layout: _EntryLayout.column),
+                              child: _Entry(
+                                icon: entries[i].$1,
+                                label: entries[i].$2,
+                                current: i == selected,
+                                onTap: () => onSelected(i),
+                                layout: _EntryLayout.column,
+                              ),
                             ),
                         ],
                       ),
@@ -167,8 +173,6 @@ class _Entry extends StatelessWidget {
       link: true,
       selected: current,
       label: label,
-      onTap: onTap,
-      excludeSemantics: true,
       child: FocusRing(
         borderRadius: corners,
         // On the white entry as on the green around it
@@ -180,31 +184,33 @@ class _Entry extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: Valeurs.pageCible),
-              child: switch (layout) {
-                _EntryLayout.icon => Center(heightFactor: 1, child: sign),
-                _EntryLayout.row => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Valeurs.espace12, vertical: Valeurs.espace4),
-                  child: Row(
-                    children: [
-                      sign,
-                      const SizedBox(width: Valeurs.espace12),
-                      Expanded(child: word()),
-                    ],
+            child: ExcludeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Valeurs.pageCible),
+                child: switch (layout) {
+                  _EntryLayout.icon => Center(heightFactor: 1, child: sign),
+                  _EntryLayout.row => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Valeurs.espace12, vertical: Valeurs.espace4),
+                    child: Row(
+                      children: [
+                        sign,
+                        const SizedBox(width: Valeurs.espace12),
+                        Expanded(child: word()),
+                      ],
+                    ),
                   ),
-                ),
-                _EntryLayout.column => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Valeurs.espace8),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      sign,
-                      word(align: TextAlign.center),
-                    ],
+                  _EntryLayout.column => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Valeurs.espace8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        sign,
+                        word(align: TextAlign.center),
+                      ],
+                    ),
                   ),
-                ),
-              },
+                },
+              ),
             ),
           ),
         ),

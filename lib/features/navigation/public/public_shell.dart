@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_loop.dart';
 import 'package:balade/features/navigation/public/public_grid.dart';
 import 'package:balade/features/navigation/public/public_top_bar.dart';
 import 'package:balade/themes/theme.dart';
@@ -71,67 +72,81 @@ class _PublicShellState extends State<PublicShell> {
         bindings: {if (menuOpen) const SingleActivator(LogicalKeyboardKey.escape): _escapeMenu},
         child: Material(
           color: Valeurs.couleurFond,
-          child: Stack(
-            children: [
-              Column(
-                // Laid out bottom-up so the bar is painted after the page: the modal barrier of the page's route blocks the
-                // semantics of whatever is painted before it, and screen readers would miss the bar
-                verticalDirection: VerticalDirection.up,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    // Horizontal strips (dates, chips, cards) also drag with a mouse or a trackpad, e.g. a narrow browser window
-                    child: ScrollConfiguration(
-                      behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-                      child: MediaQuery.removePadding(
-                        context: context,
-                        removeTop: true,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ExcludeFocus(
-                              excluding: menuOpen,
-                              child: ExcludeSemantics(
-                                excluding: menuOpen,
-                                child: Focus(focusNode: _content, child: widget.child),
-                              ),
-                            ),
-                            if (menuOpen) ...[
-                              GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: _closeMenu),
-                              Align(
-                                alignment: Alignment.topCenter,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  // Takes the focus once open, for Escape to close it and the next stop to be its first entry
-                                  child: Focus(
-                                    autofocus: true,
-                                    skipTraversal: true,
-                                    child: PublicMenu(path: widget.path, onClose: _closeMenu),
+          child: FocusLoop(
+            child: Stack(
+              children: [
+                Column(
+                  // Laid out bottom-up so the bar is painted after the page: the modal barrier of the page's route blocks the
+                  // semantics of whatever is painted before it, and screen readers would miss the bar
+                  verticalDirection: VerticalDirection.up,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: FocusPart(
+                        order: 3,
+                        // Horizontal strips (dates, chips, cards) also drag with a mouse or a trackpad, e.g. a narrow browser window
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+                          child: MediaQuery.removePadding(
+                            context: context,
+                            removeTop: true,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                ExcludeFocus(
+                                  excluding: menuOpen,
+                                  child: ExcludeSemantics(
+                                    excluding: menuOpen,
+                                    child: Focus(focusNode: _content, child: widget.child),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ],
+                                if (menuOpen) ...[
+                                  GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: _closeMenu),
+                                  Align(
+                                    alignment: Alignment.topCenter,
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      // Takes the focus once open, for Escape to close it and the next stop to be its first entry
+                                      child: Focus(
+                                        autofocus: true,
+                                        skipTraversal: true,
+                                        child: PublicMenu(path: widget.path, onClose: _closeMenu),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SafeArea(
-                    bottom: false,
-                    child: FocusTraversalGroup(
-                      policy: WidgetOrderTraversalPolicy(),
-                      child: PublicTopBar(path: widget.path, menuOpen: menuOpen, menuFocus: _menuButton, onMenu: () => setState(() => _menuOpen = !_menuOpen)),
+                    SafeArea(
+                      bottom: false,
+                      child: FocusPart(
+                        order: 2,
+                        asWritten: true,
+                        child: PublicTopBar(
+                          path: widget.path,
+                          menuOpen: menuOpen,
+                          menuFocus: _menuButton,
+                          onMenu: () => setState(() => _menuOpen = !_menuOpen),
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+                Positioned(
+                  top: -200,
+                  left: 0,
+                  child: FocusPart(
+                    order: 0,
+                    child: Focus(focusNode: _start, includeSemantics: false, child: const SizedBox(width: 1, height: 1)),
                   ),
-                ],
-              ),
-              Positioned(
-                top: -200,
-                left: 0,
-                child: Focus(focusNode: _start, includeSemantics: false, child: const SizedBox(width: 1, height: 1)),
-              ),
-              _SkipLink(onActivated: () => _content.traversalDescendants.firstOrNull?.requestFocus()),
-            ],
+                ),
+                _SkipLink(onActivated: () => _content.traversalDescendants.firstOrNull?.requestFocus()),
+              ],
+            ),
           ),
         ),
       ),
@@ -157,6 +172,13 @@ class _SkipLinkState extends State<_SkipLink> {
   Widget build(BuildContext context) => Positioned(
     top: _focused ? Valeurs.espace8 : -100,
     left: Valeurs.espace8,
-    child: OutlinedButton(onFocusChange: (focused) => setState(() => _focused = focused), onPressed: widget.onActivated, child: const Text('Aller au contenu')),
+    child: FocusPart(
+      order: 1,
+      child: OutlinedButton(
+        onFocusChange: (focused) => setState(() => _focused = focused),
+        onPressed: widget.onActivated,
+        child: const Text('Aller au contenu'),
+      ),
+    ),
   );
 }

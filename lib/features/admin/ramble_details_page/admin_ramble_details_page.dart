@@ -121,9 +121,10 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: reservations),
+              // The keyboard goes through one column, then the other
+              Expanded(child: FocusTraversalGroup(child: reservations)),
               const SizedBox(width: Valeurs.espace24),
-              SizedBox(width: 336, child: ramblePanel),
+              SizedBox(width: 336, child: FocusTraversalGroup(child: ramblePanel)),
             ],
           )
         else ...[

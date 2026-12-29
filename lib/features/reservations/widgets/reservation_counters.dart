@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/themes/dashed_shape.dart';
@@ -117,22 +118,25 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     T whenDisabled<T>(Set<WidgetState> states, T disabled, T enabled) => states.contains(WidgetState.disabled) ? disabled : enabled;
-    return IconButton(
-      onPressed: onTap,
-      tooltip: tooltip,
-      icon: Icon(icon, size: 22),
-      style:
-          IconButton.styleFrom(
-            foregroundColor: Valeurs.couleurVert,
-            disabledForegroundColor: Valeurs.couleurTexteSecond,
-            backgroundColor: Valeurs.couleurSurface,
-            fixedSize: const Size(48, 48),
-          ).copyWith(
-            side: WidgetStateProperty.resolveWith(
-              (states) => BorderSide(color: whenDisabled(states, Valeurs.couleurTexteSecond, Valeurs.couleurVert), width: 2),
+    return FocusRing(
+      borderRadius: BorderRadius.circular(24),
+      child: IconButton(
+        onPressed: onTap,
+        tooltip: tooltip,
+        icon: Icon(icon, size: 22),
+        style:
+            IconButton.styleFrom(
+              foregroundColor: Valeurs.couleurVert,
+              disabledForegroundColor: Valeurs.couleurTexteSecond,
+              backgroundColor: Valeurs.couleurSurface,
+              fixedSize: const Size(48, 48),
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith(
+                (states) => BorderSide(color: whenDisabled(states, Valeurs.couleurTexteSecond, Valeurs.couleurVert), width: 2),
+              ),
+              shape: WidgetStateProperty.resolveWith((states) => whenDisabled<OutlinedBorder>(states, const DashedCircleBorder(), const CircleBorder())),
             ),
-            shape: WidgetStateProperty.resolveWith((states) => whenDisabled<OutlinedBorder>(states, const DashedCircleBorder(), const CircleBorder())),
-          ),
+      ),
     );
   }
 }

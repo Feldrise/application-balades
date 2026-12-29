@@ -35,11 +35,10 @@ class ChoiceButton extends StatelessWidget {
     final color = selected ? Valeurs.couleurSurface : Valeurs.couleurEncre;
     final corners = BorderRadius.circular(Valeurs.coinBouton);
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: [label, ?detail].join(', '),
-      onTap: onTap,
-      excludeSemantics: true,
       child: FocusRing(
         borderRadius: corners,
         child: Material(
@@ -48,28 +47,30 @@ class ChoiceButton extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: Valeurs.pageCible, minWidth: Valeurs.pageCible),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Valeurs.espace16, vertical: Valeurs.espace4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (selected) ...[const Icon(LucideIcons.check, color: Valeurs.couleurSurface), const SizedBox(width: Valeurs.espace8)],
-                    if (leading != null) ...[leading!, const SizedBox(width: Valeurs.espace8)],
-                    Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(label, style: text.labelMedium?.copyWith(color: color, height: 1.2)),
-                          if (detail != null)
-                            Text(detail!, style: text.labelSmall?.copyWith(color: selected ? color : Valeurs.couleurTexteSecond, height: 1.2)),
-                        ],
+            child: ExcludeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Valeurs.pageCible, minWidth: Valeurs.pageCible),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Valeurs.espace16, vertical: Valeurs.espace4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (selected) ...[const Icon(LucideIcons.check, color: Valeurs.couleurSurface), const SizedBox(width: Valeurs.espace8)],
+                      if (leading != null) ...[leading!, const SizedBox(width: Valeurs.espace8)],
+                      Flexible(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: text.labelMedium?.copyWith(color: color, height: 1.2)),
+                            if (detail != null)
+                              Text(detail!, style: text.labelSmall?.copyWith(color: selected ? color : Valeurs.couleurTexteSecond, height: 1.2)),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (trailing != null) ...[const SizedBox(width: Valeurs.espace4), Icon(trailing, color: color)],
-                  ],
+                      if (trailing != null) ...[const SizedBox(width: Valeurs.espace4), Icon(trailing, color: color)],
+                    ],
+                  ),
                 ),
               ),
             ),

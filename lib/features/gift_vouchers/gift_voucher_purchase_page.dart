@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/core/motion.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
@@ -269,15 +270,17 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
           validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
         ),
         const SizedBox(height: Valeurs.espace8),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          checkboxScaleFactor: 24 / 18,
-          horizontalTitleGap: Valeurs.espace12,
-          value: purchase.newsletter,
-          onChanged: (ticked) => _purchase.subscribeToNewsletter(ticked ?? false),
-          title: Text('M\'inscrire à la newsletter qui annonce les balades', style: text.bodyLarge),
-          subtitle: Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.', style: text.bodySmall),
+        FocusRing(
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            checkboxScaleFactor: 24 / 18,
+            horizontalTitleGap: Valeurs.espace12,
+            value: purchase.newsletter,
+            onChanged: (ticked) => _purchase.subscribeToNewsletter(ticked ?? false),
+            title: Text('M\'inscrire à la newsletter qui annonce les balades', style: text.bodyLarge),
+            subtitle: Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.', style: text.bodySmall),
+          ),
         ),
         if (purchase.purchaseError != null) ...[gap, Message(purchase.purchaseError!, key: _purchaseError, kind: MessageKind.error)],
         gap,

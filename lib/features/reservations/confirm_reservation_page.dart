@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
@@ -193,15 +194,17 @@ class _ParticipantCheck extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final tariff = participant.priceMissing ? 'Tarif à préciser' : formatParticipantTariff(participant);
-    return CheckboxListTile(
-      contentPadding: EdgeInsets.zero,
-      controlAffinity: ListTileControlAffinity.leading,
-      checkboxScaleFactor: 24 / 18,
-      horizontalTitleGap: Valeurs.espace12,
-      value: comes,
-      onChanged: (_) => onTap(),
-      title: Text('${participant.firstName} ${participant.lastName}${participant.isBooker ? ' (vous)' : ''}', style: text.titleMedium),
-      subtitle: Text(comes ? tariff : 'ne vient plus', style: text.bodyLarge?.copyWith(color: comes ? Valeurs.couleurEncre : Valeurs.couleurErreur)),
+    return FocusRing(
+      child: CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        checkboxScaleFactor: 24 / 18,
+        horizontalTitleGap: Valeurs.espace12,
+        value: comes,
+        onChanged: (_) => onTap(),
+        title: Text('${participant.firstName} ${participant.lastName}${participant.isBooker ? ' (vous)' : ''}', style: text.titleMedium),
+        subtitle: Text(comes ? tariff : 'ne vient plus', style: text.bodyLarge?.copyWith(color: comes ? Valeurs.couleurEncre : Valeurs.couleurErreur)),
+      ),
     );
   }
 }

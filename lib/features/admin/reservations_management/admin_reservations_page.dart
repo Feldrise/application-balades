@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
@@ -112,7 +113,14 @@ class _AdminReservationsPageState extends ConsumerState<AdminReservationsPage> {
 }
 
 class _Content extends ConsumerWidget {
-  const _Content({required this.onOpen, required this.onReload, required this.onSort, required this.onFilters, required this.onClearFilters, required this.table});
+  const _Content({
+    required this.onOpen,
+    required this.onReload,
+    required this.onSort,
+    required this.onFilters,
+    required this.onClearFilters,
+    required this.table,
+  });
 
   final ValueChanged<Reservation> onOpen;
   final VoidCallback onReload;
@@ -151,7 +159,11 @@ class _Content extends ConsumerWidget {
             padding: EdgeInsets.only(right: Valeurs.espace12),
             child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
           ),
-        TextButton.icon(onPressed: onFilters, icon: const Icon(LucideIcons.slidersHorizontal), label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres, $activeFilters')),
+        TextButton.icon(
+          onPressed: onFilters,
+          icon: const Icon(LucideIcons.slidersHorizontal),
+          label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres, $activeFilters'),
+        ),
       ],
     );
 
@@ -177,7 +189,8 @@ class _Content extends ConsumerWidget {
     }
 
     final allSelected = reservations.every((r) => bulk?.selectedReservationIds.contains(r.id) ?? false);
-    Widget sortable(String label, String key) => SortableHeading(label: label, active: state.sort.sortBy == key, ascending: state.sort.sortAscending, onSort: () => onSort(key));
+    Widget sortable(String label, String key) =>
+        SortableHeading(label: label, active: state.sort.sortBy == key, ascending: state.sort.sortAscending, onSort: () => onSort(key));
     final first = selectable ? 1 : 0;
 
     return Column(
@@ -189,11 +202,14 @@ class _Content extends ConsumerWidget {
           columns: table ? reservationColumns(selectable: selectable) : null,
           headings: {
             if (selectable)
-              0: Checkbox(
-                key: const ValueKey('select-all-reservations'),
-                semanticLabel: 'Choisir toutes les réservations',
-                value: allSelected,
-                onChanged: (_) => allSelected ? notifier.clearSelection() : notifier.selectAll([for (final r in reservations) r.id]),
+              0: FocusRing(
+                gap: -FocusRing.width,
+                child: Checkbox(
+                  key: const ValueKey('select-all-reservations'),
+                  semanticLabel: 'Choisir toutes les réservations',
+                  value: allSelected,
+                  onChanged: (_) => allSelected ? notifier.clearSelection() : notifier.selectAll([for (final r in reservations) r.id]),
+                ),
               ),
             first: sortable('Personne qui réserve', 'contact_email'),
             first + 3: sortable('Statut', 'status'),
@@ -204,11 +220,14 @@ class _Content extends ConsumerWidget {
                 ReservationTableRow(
                   reservation: reservation,
                   selection: selectable
-                      ? Checkbox(
-                          key: ValueKey('select-reservation-${reservation.id}'),
-                          semanticLabel: 'Choisir la réservation de ${bookerName(reservation)}',
-                          value: bulk!.selectedReservationIds.contains(reservation.id),
-                          onChanged: (_) => notifier.toggleSelection(reservation.id),
+                      ? FocusRing(
+                          gap: -FocusRing.width,
+                          child: Checkbox(
+                            key: ValueKey('select-reservation-${reservation.id}'),
+                            semanticLabel: 'Choisir la réservation de ${bookerName(reservation)}',
+                            value: bulk!.selectedReservationIds.contains(reservation.id),
+                            onChanged: (_) => notifier.toggleSelection(reservation.id),
+                          ),
                         )
                       : null,
                   selected: bulk?.selectedReservationIds.contains(reservation.id) ?? false,

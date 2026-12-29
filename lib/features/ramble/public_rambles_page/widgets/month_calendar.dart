@@ -71,9 +71,9 @@ class MonthCalendar extends StatelessWidget {
       ].join(', ');
       return Semantics(
         label: label,
+        container: true,
         button: true,
         selected: selected,
-        excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.all(2),
           child: FocusRing(
@@ -94,12 +94,14 @@ class MonthCalendar extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => onDaySelected(selected ? null : date),
-                child: SizedBox(
-                  height: Valeurs.pageCible,
-                  child: Center(
-                    child: DefaultTextStyle.merge(
-                      style: text.labelMedium?.copyWith(fontWeight: FontWeight.w900, color: selected ? Valeurs.couleurSurface : color),
-                      child: number,
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    height: Valeurs.pageCible,
+                    child: Center(
+                      child: DefaultTextStyle.merge(
+                        style: text.labelMedium?.copyWith(fontWeight: FontWeight.w900, color: selected ? Valeurs.couleurSurface : color),
+                        child: number,
+                      ),
                     ),
                   ),
                 ),

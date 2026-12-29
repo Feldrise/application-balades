@@ -100,30 +100,32 @@ class _NextRamble extends StatelessWidget {
     final when = date == null ? '' : ', ${dayInSentence(date)}';
     final full = ramble.isFull ? ', complète' : '';
     return Semantics(
+      container: true,
       link: true,
       label: 'Sa prochaine balade, avec ${guide.name} : ${ramble.title}$when${ramble.isFull ? ', complète, liste d\'attente' : ''}',
-      excludeSemantics: true,
       child: FocusRing(
         gap: 0,
         child: InkWell(
           onTap: () => context.go('/balades/${ramble.id}'),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(text: 'Sa prochaine balade : '),
-                TextSpan(
-                  text: ramble.title,
-                  style: text.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: Valeurs.couleurVert,
-                    decoration: TextDecoration.underline,
-                    decorationColor: Valeurs.couleurVert,
+          child: ExcludeSemantics(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(text: 'Sa prochaine balade : '),
+                  TextSpan(
+                    text: ramble.title,
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Valeurs.couleurVert,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Valeurs.couleurVert,
+                    ),
                   ),
-                ),
-                TextSpan(text: '$when$full.'),
-              ],
+                  TextSpan(text: '$when$full.'),
+                ],
+              ),
+              style: text.bodyLarge,
             ),
-            style: text.bodyLarge,
           ),
         ),
       ),

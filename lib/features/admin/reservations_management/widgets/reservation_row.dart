@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
 import 'package:balade/features/ramble/public/ramble_facts.dart';
@@ -75,18 +76,21 @@ class SortableHeading extends StatelessWidget {
       container: true,
       button: true,
       label: 'Trier par ${label.toLowerCase()}',
-      onTap: onSort,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onSort,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Valeurs.pageCible, minWidth: Valeurs.pageCible),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label, style: TableText.heading(context)),
-              if (active) Icon(ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 16, color: Valeurs.couleurTexteSecond),
-            ],
+      child: FocusRing(
+        gap: -FocusRing.width,
+        child: InkWell(
+          onTap: onSort,
+          child: ExcludeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Valeurs.pageCible, minWidth: Valeurs.pageCible),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: TableText.heading(context)),
+                  if (active) Icon(ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 16, color: Valeurs.couleurTexteSecond),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -96,7 +100,14 @@ class SortableHeading extends StatelessWidget {
 
 /// A reservation in the desktop table. [selection] is its checkbox, null when the account cannot act on several reservations.
 class ReservationTableRow extends StatelessWidget {
-  const ReservationTableRow({super.key, required this.reservation, required this.selection, required this.selected, required this.onOpen, required this.onChanged});
+  const ReservationTableRow({
+    super.key,
+    required this.reservation,
+    required this.selection,
+    required this.selected,
+    required this.onOpen,
+    required this.onChanged,
+  });
 
   final Reservation reservation;
   final Widget? selection;

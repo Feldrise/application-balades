@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/focus_loop.dart';
 import 'package:balade/features/navigation/public/public_footer.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,7 @@ import 'package:flutter/services.dart';
 /// at the bottom of the screen when the content is short.
 ///
 /// Each of [children] takes the whole width: wrap the content in a [PublicGrid]. [bottomBar] stays fixed at the bottom
-/// of the screen, e.g. a booking bar.
+/// of the screen, e.g. a booking bar; the keyboard reaches it after the content, before the footer.
 class PublicPage extends StatelessWidget {
   const PublicPage({super.key, this.children = const [], this.controller, this.bottomBar, this.title});
 
@@ -29,7 +30,7 @@ class PublicPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final page = Scaffold(
       backgroundColor: Valeurs.couleurFond,
-      bottomNavigationBar: bottomBar,
+      bottomNavigationBar: bottomBar == null ? null : FocusPart(order: 2, child: bottomBar!),
       body: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           controller: controller,
@@ -40,10 +41,14 @@ class PublicPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                FocusPart(
+                  order: 1,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                ),
                 const Padding(
                   padding: EdgeInsets.only(top: Valeurs.espace64),
-                  child: _FooterInOrder(),
+                  // Gone through column by column
+                  child: FocusPart(order: 3, asWritten: true, child: PublicFooter()),
                 ),
               ],
             ),
@@ -51,7 +56,10 @@ class PublicPage extends StatelessWidget {
         ),
       ),
     );
-    return PageTitle(title: documentTitle(title), child: page);
+    return PageTitle(
+      title: documentTitle(title),
+      child: FocusTraversalGroup(policy: OrderedTraversalPolicy(), child: page),
+    );
   }
 }
 
@@ -72,12 +80,4 @@ class PageTitle extends StatelessWidget {
     }
     return child;
   }
-}
-
-/// The footer, gone through with the keyboard column by column.
-class _FooterInOrder extends StatelessWidget {
-  const _FooterInOrder();
-
-  @override
-  Widget build(BuildContext context) => FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: const PublicFooter());
 }
