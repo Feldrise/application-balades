@@ -232,7 +232,10 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       }
                     },
                     optionsBuilder: (textEditingValue) async {
-                      final List<Guide> guides = await GuidesService.instance.fetchGuides(textEditingValue.text, authorization: ref.read(authenticationProvider)?.token);
+                      final List<Guide> guides = await GuidesService.instance.fetchGuides(
+                        textEditingValue.text,
+                        authorization: ref.read(authenticationProvider)?.token,
+                      );
 
                       return guides.where((guide) => !_selectedGuides.contains(guide.id)).toList();
                     },
@@ -276,7 +279,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Titre de la balade',
                   child: TextFormField(
                     controller: _titleController,
-                    decoration: const InputDecoration(hintText: 'Ex: Découverte des champignons d\'automne'),
+                    decoration: const InputDecoration(hintMaxLines: 8, hintText: 'Ex: Découverte des champignons d\'automne'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -309,7 +312,11 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     label: 'Description',
                     child: TextFormField(
                       controller: _descriptionController,
-                      decoration: InputDecoration(hintText: 'Décrivez le contenu de la balade, ce que les participants vont découvrir...', alignLabelWithHint: true),
+                      decoration: InputDecoration(
+                        hintMaxLines: 8,
+                        hintText: 'Décrivez le contenu de la balade, ce que les participants vont découvrir...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 4,
                       validator: FormValidator.requiredValidator,
                     ),
@@ -353,7 +360,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Lieu général',
                   child: TextFormField(
                     controller: _locationController,
-                    decoration: const InputDecoration(hintText: 'Ex: Forêt de Fontainebleau'),
+                    decoration: const InputDecoration(hintMaxLines: 8, hintText: 'Ex: Forêt de Fontainebleau'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -362,7 +369,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Point de rendez-vous',
                   child: TextFormField(
                     controller: _meetingPointController,
-                    decoration: const InputDecoration(hintText: 'Ex: Parking de la Croix du Grand Maître'),
+                    decoration: const InputDecoration(hintMaxLines: 8, hintText: 'Ex: Parking de la Croix du Grand Maître'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -373,6 +380,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     child: TextFormField(
                       controller: _meetingLocationController,
                       decoration: InputDecoration(
+                        hintMaxLines: 8,
                         hintText: 'https://maps.google.com/… ou 48.8566, 2.3522',
                         helperText: _meetingLatitudeController.text.isNotEmpty && _meetingLongitudeController.text.isNotEmpty
                             ? 'Latitude et longitude renseignées ci-dessous'
@@ -391,7 +399,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Latitude',
                   child: TextFormField(
                     controller: _meetingLatitudeController,
-                    decoration: const InputDecoration(hintText: '48.8566'),
+                    decoration: const InputDecoration(hintMaxLines: 8, hintText: '48.8566'),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                     validator: _validateMeetingCoordinate,
                   ),
@@ -401,7 +409,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Longitude',
                   child: TextFormField(
                     controller: _meetingLongitudeController,
-                    decoration: const InputDecoration(hintText: '2.3522'),
+                    decoration: const InputDecoration(hintMaxLines: 8, hintText: '2.3522'),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                     validator: _validateMeetingCoordinate,
                   ),
@@ -459,7 +467,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     label: 'Équipements nécessaires et prérequis',
                     child: TextFormField(
                       controller: _equipmentController,
-                      decoration: InputDecoration(hintText: 'Ex: Chaussures de marche, bonne condition physique...', alignLabelWithHint: true),
+                      decoration: InputDecoration(hintMaxLines: 8, hintText: 'Ex: Chaussures de marche, bonne condition physique...', alignLabelWithHint: true),
                       maxLines: 3,
                       maxLength: 300,
                     ),
@@ -471,7 +479,11 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     label: 'Conditions particulières',
                     child: TextFormField(
                       controller: _prerequisitesController,
-                      decoration: InputDecoration(hintText: 'Ex: Annulation en cas de pluie, accès limité aux enfants...', alignLabelWithHint: true),
+                      decoration: InputDecoration(
+                        hintMaxLines: 8,
+                        hintText: 'Ex: Annulation en cas de pluie, accès limité aux enfants...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 3,
                       maxLength: 300,
                     ),
@@ -557,7 +569,11 @@ class RambleFormState extends ConsumerState<RambleForm> {
                         initialValue: _paymentGuideId,
                         decoration: InputDecoration(
                           helperText: 'Seuls les guides avec Stripe configuré apparaissent',
-                          suffixIcon: IconButton(icon: const Icon(LucideIcons.refreshCw), tooltip: 'Actualiser la liste des guides', onPressed: _loadAvailablePaymentGuides),
+                          suffixIcon: IconButton(
+                            icon: const Icon(LucideIcons.refreshCw),
+                            tooltip: 'Actualiser la liste des guides',
+                            onPressed: _loadAvailablePaymentGuides,
+                          ),
                         ),
                         items: _availablePaymentGuides.map((guide) {
                           return DropdownMenuItem<int>(
@@ -567,7 +583,10 @@ class RambleFormState extends ConsumerState<RambleForm> {
                                 Icon(LucideIcons.user, size: 20),
                                 const SizedBox(width: 8),
                                 Text('${guide.firstName} ${guide.lastName}'),
-                                if (guide.paymentEnabled == true) ...[const SizedBox(width: 8), Icon(LucideIcons.badgeCheck, size: 16, color: Valeurs.couleurVert)],
+                                if (guide.paymentEnabled == true) ...[
+                                  const SizedBox(width: 8),
+                                  Icon(LucideIcons.badgeCheck, size: 16, color: Valeurs.couleurVert),
+                                ],
                               ],
                             ),
                           );

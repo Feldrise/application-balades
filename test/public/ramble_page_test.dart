@@ -1,3 +1,4 @@
+import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -247,6 +248,43 @@ void main() {
 
       await _tap(tester, find.text('Voir les 9 dates'));
       expect(find.text('dimanche 27 décembre à 10h'), findsOneWidget);
+    });
+  });
+
+  for (final (name, size) in [('on a phone', phone), ('on desktop', desktop)]) {
+    testWidgets('without a photo, no room is kept for it $name', (tester) async {
+      await _onPage(tester, size, '/balades/7', _sortie, (api) async {
+        expect(find.byType(RambleCover), findsNothing);
+      });
+    });
+
+    testWidgets('with a photo, it shows large $name', (tester) async {
+      await _onPage(tester, size, '/balades/7', () => [_champignons(7, inDays: 20).copyWith(coverImage: 'foret.webp')], (api) async {
+        expect(find.byType(RambleCover), findsOneWidget);
+      });
+    });
+  }
+
+  testWidgets('a cancelled balade still tells its tariffs and its places', (tester) async {
+    await _onPage(tester, phone, '/balades/7', () => [_champignons(7, inDays: 20, placesLeft: 3, cancelled: true)], (api) async {
+      expect(find.text('Balade annulée'), findsOneWidget);
+      expect(find.text('3 places restantes'), findsOneWidget, reason: 'told, never as an incentive');
+      expect(find.text('12\u00a0€'), findsOneWidget);
+      expect(find.text('Enfant'), findsOneWidget);
+      expect(find.byType(CallToActionButton), findsNothing);
+    });
+  });
+
+  testWidgets('the other dates are in ink, their line alone in green', (tester) async {
+    await _onPage(tester, phone, '/balades/7', _sortie, (api) async {
+      final style = tester.widget<Text>(find.text('lundi 21 décembre à 10h')).style!;
+      expect(style.color, Valeurs.couleurEncre);
+      expect(style.decorationColor, Valeurs.couleurVert);
+    });
+    await _onPage(tester, phone, '/balades', _sortie, (api) async {
+      final style = tester.widget<Text>(find.text('lundi 21 décembre')).style!;
+      expect(style.color, Valeurs.couleurEncre);
+      expect(style.decorationColor, Valeurs.couleurVert);
     });
   });
 }

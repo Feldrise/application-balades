@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/core/phone_utils.dart';
@@ -127,7 +128,11 @@ class _Detail extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   widthFactor: 1,
                   heightFactor: 1,
-                  child: Semantics(header: true, headingLevel: 1, child: Text(title, style: text.displayLarge)),
+                  child: Semantics(
+                    header: true,
+                    headingLevel: 1,
+                    child: WholeWords(child: Text(title, style: text.displayLarge)),
+                  ),
                 ),
               ),
             ),

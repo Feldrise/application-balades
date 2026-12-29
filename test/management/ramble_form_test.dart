@@ -23,7 +23,8 @@ Future<void> _fill(WidgetTester tester, String label, String text) async {
 
 String _valueOf(WidgetTester tester, String label) => tester.widget<TextFormField>(_field(label)).controller!.text;
 
-Future<void> _openCreationForm(WidgetTester tester, FakeApi api, Size size) => pumpManagementApp(tester, api: api, location: '/admin/nouvelle-balade', user: admin, size: size);
+Future<void> _openCreationForm(WidgetTester tester, FakeApi api, Size size) =>
+    pumpManagementApp(tester, api: api, location: '/admin/nouvelle-balade', user: admin, size: size);
 
 /// [ramble] with every field the form requires, so that only the zone may stop its saving.
 Ramble _complete(Ramble ramble) => ramble.copyWith(
@@ -273,6 +274,35 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(currentLocation(tester), '/admin');
+    });
+  });
+
+  testWidgets('a tariff reads whole in its field, its bin on the line of the field', (tester) async {
+    await loadAppFonts();
+    final api = FakeApi(
+      guides: const [vera],
+      rambles: [
+        balade(1, inDays: 3).copyWith(
+          prices: const [
+            RamblePrice(label: 'Adulte', amount: 20),
+            RamblePrice(label: 'Enfant (moins de 12 ans)', amount: 10),
+          ],
+        ),
+      ],
+    );
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/modifier-balade/1', user: admin, size: desktop);
+      final field = find.widgetWithText(TextFormField, 'Enfant (moins de 12 ans)');
+      final editable = tester.renderObject<RenderBox>(find.descendant(of: field, matching: find.byType(EditableText)));
+      final words = TextPainter(
+        text: TextSpan(
+          text: 'Enfant (moins de 12 ans)',
+          style: tester.widget<EditableText>(find.descendant(of: field, matching: find.byType(EditableText))).style,
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(editable.size.width, greaterThanOrEqualTo(words.width));
+      expect(tester.getCenter(find.byTooltip('Supprimer').at(1)).dy, closeTo(tester.getCenter(field).dy, 2));
     });
   });
 }

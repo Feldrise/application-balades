@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
@@ -86,7 +87,9 @@ class SortableHeading extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(label, style: TableText.heading(context)),
+                  Flexible(
+                    child: WholeWords(child: Text(label, style: TableText.heading(context))),
+                  ),
                   if (active) Icon(ascending ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 16, color: Valeurs.couleurTexteSecond),
                 ],
               ),
@@ -120,8 +123,12 @@ class ReservationTableRow extends StatelessWidget {
     Widget two(String first, TextStyle? style, String second) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(first, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
-        Text(second, style: TableText.detail(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+        WholeWords(
+          child: Text(first, style: style, maxLines: TableText.lines(context)),
+        ),
+        WholeWords(
+          child: Text(second, style: TableText.detail(context), maxLines: TableText.lines(context)),
+        ),
       ],
     );
 

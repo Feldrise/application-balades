@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -162,10 +163,12 @@ class _Entry extends StatelessWidget {
     final color = current ? Valeurs.couleurVert : Valeurs.couleurSurface;
     final corners = BorderRadius.circular(Valeurs.coinBouton);
     final sign = Icon(icon, color: color);
-    Widget word({TextAlign? align}) => Text(
-      label,
-      textAlign: align,
-      style: style(context, layout).copyWith(color: color),
+    Widget word({TextAlign? align}) => WholeWords(
+      child: Text(
+        label,
+        textAlign: align,
+        style: style(context, layout).copyWith(color: color),
+      ),
     );
 
     final entry = Semantics(

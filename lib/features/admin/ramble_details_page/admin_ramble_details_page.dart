@@ -130,6 +130,7 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
         else ...[
           SegmentedButton<_Tab>(
             showSelectedIcon: false,
+            direction: narrowForText(context) ? Axis.vertical : Axis.horizontal,
             segments: [
               ButtonSegment(value: _Tab.participants, label: Text('Participants, ${sheet.placesTaken}')),
               const ButtonSegment(value: _Tab.ramble, label: Text('Balade')),

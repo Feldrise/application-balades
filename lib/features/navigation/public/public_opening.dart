@@ -19,7 +19,7 @@ class PublicOpening extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: Valeurs.espace24, bottom: Valeurs.espace24),
+            padding: EdgeInsets.only(top: Valeurs.espace24, bottom: scene != null && scene.height < 120 ? Valeurs.espace12 : Valeurs.espace24),
             child: words,
           ),
           ?scene,

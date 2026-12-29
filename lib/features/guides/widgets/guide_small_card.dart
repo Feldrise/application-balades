@@ -1,3 +1,5 @@
+import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
@@ -35,77 +37,76 @@ class GuideSmallCard extends StatelessWidget {
 
             final Guide guide = snapshot.data!;
 
-            return Row(
+            final text = Theme.of(context).textTheme;
+            final certification = guide.certificationLevel;
+            final who = Row(
               children: [
-                // Avatar
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: Valeurs.couleurFond,
                   backgroundImage: guide.avatar != null && guide.avatar!.isNotEmpty ? NetworkImage("$kBaseUrl/uploads/guide/$guideId/${guide.avatar!}") : null,
                   child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(LucideIcons.user, color: Theme.of(context).colorScheme.primary, size: 20) : null,
                 ),
-
-                const SizedBox(width: 12),
-
-                // Guide info
-                Flexible(
+                const SizedBox(width: Valeurs.espace12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        '${guide.firstName} ${guide.lastName}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                        overflow: TextOverflow.ellipsis,
+                      WholeWords(
+                        child: Text('${guide.firstName} ${guide.lastName}', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       ),
-                      const SizedBox(height: 2),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (guide.certificationLevel != null) ...[
-                            Icon(kCertificationLevelIcons[guide.certificationLevel!], size: 16, color: Theme.of(context).colorScheme.primary),
-                            const SizedBox(width: 4),
-                            Text(
-                              kCertificationLevelLabels[guide.certificationLevel!] ?? '',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                      if (certification != null)
+                        Row(
+                          children: [
+                            Icon(kCertificationLevelIcons[certification], size: 16, color: Theme.of(context).colorScheme.primary),
+                            const SizedBox(width: Valeurs.espace4),
+                            Flexible(
+                              child: Text(
+                                kCertificationLevelLabels[certification] ?? '',
+                                style: text.labelSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                              ),
                             ),
                           ],
-                          if (guide.specialties != null && guide.specialties!.isNotEmpty) ...[
-                            if (guide.certificationLevel != null) const Text(', '),
-                            Expanded(
-                              child: Text(guide.specialties!, style: Theme.of(context).textTheme.labelSmall, overflow: TextOverflow.ellipsis),
-                            ),
-                          ],
-                        ],
-                      ),
+                        ),
+                      if (guide.specialties != null && guide.specialties!.isNotEmpty) Text(guide.specialties!, style: text.labelSmall),
                     ],
                   ),
                 ),
-
-                const Expanded(child: SizedBox()),
-
-                // Edit button
-                if (onGuideEdited != null) ...[
-                  IconButton(
-                    onPressed: () async {
-                      final result = await showDialog(
-                        context: context,
-                        builder: (context) => LoadingOverlay(child: EditGuideDialog(guideId: guideId)),
-                      );
-                      if (result == true && onGuideEdited != null) {
-                        onGuideEdited!();
-                      }
-                    },
-                    icon: const Icon(LucideIcons.pencil),
-                    tooltip: 'Modifier ce guide',
-                  ),
-                  const SizedBox(width: 8),
-                ],
-
-                // Remove button
-                if (onRemove != null) IconButton(onPressed: onRemove, icon: const Icon(LucideIcons.x), tooltip: 'Retirer ce guide'),
               ],
             );
+            final gestures = [
+              if (onGuideEdited != null)
+                IconButton(
+                  onPressed: () async {
+                    final result = await showDialog(
+                      context: context,
+                      builder: (context) => LoadingOverlay(child: EditGuideDialog(guideId: guideId)),
+                    );
+                    if (result == true && onGuideEdited != null) {
+                      onGuideEdited!();
+                    }
+                  },
+                  icon: const Icon(LucideIcons.pencil),
+                  tooltip: 'Modifier ce guide',
+                ),
+              if (onRemove != null) IconButton(onPressed: onRemove, icon: const Icon(LucideIcons.x), tooltip: 'Retirer ce guide'),
+            ];
+            // With a large text, the buttons go under the name rather than squeezing it
+            return narrowForText(context)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      who,
+                      Row(mainAxisAlignment: MainAxisAlignment.end, children: gestures),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: who),
+                      ...gestures,
+                    ],
+                  );
           },
         ),
       ),

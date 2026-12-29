@@ -236,6 +236,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         LabelledField(
           label: 'Pour qui ? (facultatif)',
           controller: _beneficiary,
+          help: 'Prénom ou nom',
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           maxLength: giftVoucherNameMaxLength,

@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -27,7 +28,11 @@ class PlacesCount extends StatelessWidget {
   Widget build(BuildContext context) {
     final max = ramble.maxParticipants;
     final taken = placesTaken(ramble);
-    return Text(max == null ? 'Sans limite' : '$taken/$max', semanticsLabel: max == null ? 'Places sans limite' : '$taken places prises sur $max', style: TableText.cell(context));
+    return Text(
+      max == null ? 'Sans limite' : '$taken/$max',
+      semanticsLabel: max == null ? 'Places sans limite' : '$taken places prises sur $max',
+      style: TableText.cell(context),
+    );
   }
 }
 
@@ -100,11 +105,18 @@ class RambleTableRow extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(ramble.title, style: TableText.name(context), maxLines: 1, overflow: TextOverflow.ellipsis),
-            if (place.isNotEmpty) Text(place, style: TableText.detail(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+            WholeWords(
+              child: Text(ramble.title, style: TableText.name(context), maxLines: TableText.lines(context)),
+            ),
+            if (place.isNotEmpty)
+              WholeWords(
+                child: Text(place, style: TableText.detail(context), maxLines: TableText.lines(context)),
+              ),
           ],
         ),
-        Text(_guides(ramble), style: TableText.cell(context), maxLines: 2, overflow: TextOverflow.ellipsis),
+        WholeWords(
+          child: Text(_guides(ramble), style: TableText.cell(context), maxLines: TableText.lines(context, most: 2)),
+        ),
         PlacesCount(ramble: ramble),
         RambleStatusLabel(ramble: ramble, dense: true),
       ],

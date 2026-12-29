@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -141,5 +142,23 @@ void main() {
       expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations');
       expectNoOverflow(tester);
     });
+  });
+
+  testWidgets('a reservation says it opens, and where it goes: the meeting point and the place', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final api = BookerApi(
+      ramble: publicBalade(meetingPoint: 'Parking de l\'étang, devant le panneau'),
+      bookings: [bookerReservation(id: 13, status: 'confirmed', amountPaid: 1850)],
+    );
+    await withClock(
+      Clock.fixed(DateTime(2026, 11, 20, 8)),
+      () => withFakeApi(api, () async {
+        await pumpManagementApp(tester, api: api, location: '/mes-reservations', user: booker, size: phone);
+        expect(find.textContaining('Parking de l\'étang, devant le panneau, Forêt de Paimpont'), findsOneWidget);
+        expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
+        expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Sortie champignons'))), isSemantics(isLink: true, isFocusable: true, hasTapAction: true));
+      }),
+    );
+    semantics.dispose();
   });
 }

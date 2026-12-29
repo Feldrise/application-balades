@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,10 @@ import 'package:flutter/semantics.dart';
 /// The texts of the tables, smaller than elsewhere so that a day of work holds on a screen: 14 px, 13 px for a heading
 /// or a detail.
 abstract final class TableText {
+  /// The lines a name or a detail takes in a cell: one, for the rows to stay dense, but as many as it asks once the text
+  /// is larger than usual, that would leave words out.
+  static int? lines(BuildContext context, {int most = 1}) => MediaQuery.textScalerOf(context).scale(1) > 1.1 ? null : most;
+
   static TextStyle? _style(BuildContext context, double size, FontWeight weight, Color color) =>
       Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: size, fontWeight: weight, height: 1.4, color: color);
 
@@ -61,7 +66,7 @@ class ManagementTable extends StatelessWidget {
               columns: columns,
               role: SemanticsRole.columnHeader,
               minHeight: 36,
-              cells: [for (final (i, column) in columns.indexed) headings[i] ?? Text(column.label, style: TableText.heading(context))],
+              cells: [for (final (i, column) in columns.indexed) headings[i] ?? WholeWords(child: Text(column.label, style: TableText.heading(context)))],
             ),
           for (final (i, row) in rows.indexed) ...[if (i > 0 || columns != null) const Divider(height: 1), row],
         ],

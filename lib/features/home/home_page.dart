@@ -10,7 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The home page `/`: the scene and « Voir les balades », the next balades right under them, « Bon à savoir », the
-/// Google reviews, the guides with their next balade, then the gift voucher. Only the balades come from the API.
+/// Google reviews, the guides with their next balade, then the gift voucher. Only the balades come from the API:
+/// when they do not load, the message takes the place of their list and the rest of the page stays.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -31,7 +32,7 @@ class HomePage extends ConsumerWidget {
               gap,
               const HomeReviews(),
               gap,
-              HomeGuides(upcoming: upcoming.value ?? const []),
+              HomeGuides(upcoming: upcoming.valueOrNull),
               gap,
               const HomeGiftBlock(),
             ],

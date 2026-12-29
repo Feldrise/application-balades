@@ -146,7 +146,14 @@ void main() {
           await _tap(tester, _cta('Payer 70\u00a0€'));
 
           expect(api.purchases, [
-            {'buyer_name': 'Alice Martin', 'buyer_email': 'alice@example.com', 'amount': 7000, 'beneficiary_name': 'Léa', 'message': 'Joyeux anniversaire !', 'newsletter': false},
+            {
+              'buyer_name': 'Alice Martin',
+              'buyer_email': 'alice@example.com',
+              'amount': 7000,
+              'beneficiary_name': 'Léa',
+              'message': 'Joyeux anniversaire !',
+              'newsletter': false,
+            },
           ]);
           expect(find.text('Plus qu\'à payer'), findsOneWidget);
           expect(find.text('Pour Léa, de la part de Alice Martin'), findsOneWidget);
@@ -186,7 +193,9 @@ void main() {
             await _tap(tester, _amount('Autre'));
             await _enter(tester, 'Montant en euros', '35');
             expect(
-              find.text('Avec 35\u00a0€, de quoi offrir environ 3 places adultes au tarif le plus courant (10\u00a0€). Les tarifs vont de 10\u00a0€ à 40\u00a0€ par adulte selon la balade.'),
+              find.text(
+                'Avec 35\u00a0€, de quoi offrir environ 3 places adultes au tarif le plus courant (10\u00a0€). Les tarifs vont de 10\u00a0€ à 40\u00a0€ par adulte selon la balade.',
+              ),
               findsOneWidget,
             );
           },
@@ -197,7 +206,12 @@ void main() {
         await _onPage(
           size: size,
           location: '/bon-cadeau?montant=12&balade=6',
-          makeApi: (rambles) => GiftVoucherApi(rambles: [...rambles, _priced(6, 'Les lichens', inDays: 6, prices: [12])]),
+          makeApi: (rambles) => GiftVoucherApi(
+            rambles: [
+              ...rambles,
+              _priced(6, 'Les lichens', inDays: 6, prices: [12]),
+            ],
+          ),
           tester,
           (api) async {
             expect(find.widgetWithText(TextFormField, '12'), findsOneWidget);
@@ -461,7 +475,11 @@ void main() {
     });
   });
 
-  for (final (field, label, limit) in [('buyer_name', 'Votre nom', 60), ('beneficiary_name', 'Pour qui ? (facultatif)', 60), ('message', 'Votre message (facultatif)', 300)]) {
+  for (final (field, label, limit) in [
+    ('buyer_name', 'Votre nom', 60),
+    ('beneficiary_name', 'Pour qui ? (facultatif)', 60),
+    ('message', 'Votre message (facultatif)', 300),
+  ]) {
     testWidgets('a $field refused as too long by the API is told on its field', (tester) async {
       await _onPage(
         makeApi: (rambles) => GiftVoucherApi(
@@ -518,4 +536,14 @@ void main() {
       });
     });
   }
+
+  testWidgets('the names tell what to write and how long they can be', (tester) async {
+    final api = GiftVoucherApi();
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/bon-cadeau', size: phone);
+      expect(find.text('Prénom ou nom'), findsOneWidget);
+      expect(find.text('0/60'), findsNWidgets(2));
+      expect(find.text('0/300'), findsOneWidget);
+    });
+  });
 }

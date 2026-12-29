@@ -161,6 +161,7 @@ class _OtherDatesState extends State<_OtherDates> {
         Semantics(header: true, headingLevel: 2, child: Text('Aussi le', style: Theme.of(context).textTheme.titleMedium)),
         for (final date in shown)
           UnderlinedLink(
+            isDate: true,
             label: [
               '${dayInSentence(date.localDate!)} à ${date.hourText}',
               if (date.isFull) 'complet' else if (date.isFew) date.placesText.toLowerCase(),
@@ -174,7 +175,7 @@ class _OtherDatesState extends State<_OtherDates> {
   }
 }
 
-/// Why the balade cannot be booked any more: cancelled (with its reason) or past.
+/// Why the balade cannot be booked any more: cancelled (with its reason, and the places and tariffs it had) or past.
 class _Closed extends StatelessWidget {
   const _Closed({required this.ramble});
 
@@ -184,12 +185,24 @@ class _Closed extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final reason = ramble.cancellationReason?.trim() ?? '';
+    // Plain facts: nothing is left to hurry for, nor any waiting list
+    final left = ramble.placesLeft;
+    final places = left == null
+        ? 'Places illimitées'
+        : left <= 0
+        ? 'Complet'
+        : '$left place${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''}';
     return PublicBlock(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StatusText(ramble.isCancelled ? 'Balade annulée' : 'Cette balade est passée', tone: ramble.isCancelled ? StatusTone.over : StatusTone.plain),
           if (ramble.isCancelled && reason.isNotEmpty) Text('Motif : $reason', style: text.bodyMedium),
+          if (ramble.isCancelled) ...[
+            const SizedBox(height: Valeurs.espace12),
+            Text(places, style: text.bodyLarge),
+            for (final price in ramble.prices) AmountLine(label: price.label, amount: price.amount == 0 ? 'Gratuit' : euros(price.amount)),
+          ],
         ],
       ),
     );

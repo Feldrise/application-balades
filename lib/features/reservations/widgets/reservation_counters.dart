@@ -29,6 +29,7 @@ class DraftCounters extends StatelessWidget {
     }
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, price) in draft.prices.indexed) ...[
           if (i > 0) const Divider(height: 1),

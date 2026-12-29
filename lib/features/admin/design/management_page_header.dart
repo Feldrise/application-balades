@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -35,7 +36,10 @@ class ManagementPageHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(title, style: text.displaySmall)),
+        Semantics(
+          header: true,
+          child: WholeWords(child: Text(title, style: text.displaySmall)),
+        ),
         if (subtitle != null) Text(subtitle!, style: text.bodyMedium?.copyWith(color: Valeurs.couleurTexteSecond)),
       ],
     );

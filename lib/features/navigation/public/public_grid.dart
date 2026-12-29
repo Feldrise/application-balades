@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
@@ -116,7 +117,11 @@ class PageHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, headingLevel: 1, child: Text(title, style: text.displayLarge)),
+        Semantics(
+          header: true,
+          headingLevel: 1,
+          child: WholeWords(child: Text(title, style: text.displayLarge)),
+        ),
         if (lead != null) ...[
           const SizedBox(height: Valeurs.espace16),
           ConstrainedBox(
@@ -139,7 +144,11 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = Semantics(header: true, headingLevel: 2, child: Text(title, style: Theme.of(context).textTheme.headlineMedium));
+    final heading = Semantics(
+      header: true,
+      headingLevel: 2,
+      child: WholeWords(child: Text(title, style: Theme.of(context).textTheme.headlineMedium)),
+    );
     if (trailing == null) return heading;
     return SizedBox(
       width: double.infinity,

@@ -19,6 +19,7 @@ class ClosableDialog extends StatelessWidget {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
 
     return Dialog(
+      constraints: BoxConstraints(minWidth: 280, maxWidth: maxWidth),
       backgroundColor: Theme.of(context).colorScheme.surface,
       surfaceTintColor: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Valeurs.coinBloc)),

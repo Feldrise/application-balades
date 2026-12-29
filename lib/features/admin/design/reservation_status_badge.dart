@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/admin/design/management_table.dart';
 import 'package:balade/features/navigation/public/status_text.dart';
@@ -65,7 +66,9 @@ class ReservationStatusBadge extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
-                        child: Text(label, style: TableText.name(context)?.copyWith(color: tone.color)),
+                        child: WholeWords(
+                          child: Text(label, style: TableText.name(context)?.copyWith(color: tone.color)),
+                        ),
                       ),
                       const SizedBox(width: Valeurs.espace4),
                       Icon(LucideIcons.chevronDown, size: 16, color: tone.color),

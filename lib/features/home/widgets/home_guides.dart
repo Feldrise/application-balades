@@ -18,11 +18,14 @@ class HomeGuides extends StatelessWidget {
   const HomeGuides({super.key, required this.upcoming});
 
   /// The balades to come, soonest first; empty while loading or when the loading failed.
-  final List<Ramble> upcoming;
+  final List<Ramble>? upcoming;
 
   @override
   Widget build(BuildContext context) {
-    final guides = [for (final MapEntry(key: id, value: guide) in presentedGuides.entries) _Guide(guide: guide, next: nextRambleOf(id, upcoming))];
+    final guides = [
+      for (final MapEntry(key: id, value: guide) in presentedGuides.entries)
+        _Guide(guide: guide, known: upcoming != null, next: nextRambleOf(id, upcoming ?? const [])),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -45,9 +48,12 @@ class HomeGuides extends StatelessWidget {
 }
 
 class _Guide extends StatelessWidget {
-  const _Guide({required this.guide, required this.next});
+  const _Guide({required this.guide, required this.known, required this.next});
 
   final PresentedGuide guide;
+
+  /// Whether the programme loaded: until then, nobody can tell that the guide has no date.
+  final bool known;
   final Ramble? next;
 
   @override
@@ -75,8 +81,10 @@ class _Guide extends StatelessWidget {
                 Text(topicsLine(guide.topics), style: text.titleMedium),
                 const SizedBox(height: Valeurs.espace8),
                 Text(guide.pitch, style: text.bodyLarge),
-                const SizedBox(height: Valeurs.espace8),
-                next == null ? Text('Pas de date au programme pour l\'instant.', style: text.bodySmall) : _NextRamble(guide: guide, ramble: next!),
+                if (known) ...[
+                  const SizedBox(height: Valeurs.espace8),
+                  next == null ? Text('Pas de date au programme pour l\'instant.', style: text.bodySmall) : _NextRamble(guide: guide, ramble: next!),
+                ],
               ],
             ),
           ),

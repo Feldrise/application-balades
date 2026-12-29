@@ -111,6 +111,7 @@ class _Onlooker extends StatelessWidget {
   Widget build(BuildContext context) => const Center(child: Character(Pose.loupe, height: height, flipped: true));
 }
 
+/// The photo of the balade; without one, no room is kept for it.
 class _Cover extends StatelessWidget {
   const _Cover({required this.ramble});
 
@@ -184,8 +185,7 @@ class _PhonePageState extends State<_PhonePage> {
                   child: BookingPanel(ramble: ramble, dates: widget.dates),
                 ),
                 const SizedBox(height: Valeurs.espace24),
-                _Cover(ramble: ramble),
-                const SizedBox(height: Valeurs.espace24),
+                if (ramble.coverUrl != null) ...[_Cover(ramble: ramble), const SizedBox(height: Valeurs.espace24)],
                 RambleStory(ramble: ramble),
               ],
             ),
@@ -285,8 +285,7 @@ class _WidePageState extends State<_WidePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _Cover(ramble: ramble),
-                          const SizedBox(height: Valeurs.espace24),
+                          if (ramble.coverUrl != null) ...[_Cover(ramble: ramble), const SizedBox(height: Valeurs.espace24)],
                           RambleStory(ramble: ramble),
                         ],
                       ),

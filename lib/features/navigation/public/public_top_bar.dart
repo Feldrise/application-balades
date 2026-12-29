@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -65,7 +66,7 @@ class PublicTopBar extends ConsumerWidget {
               child: TextButton(
                 style: TextButton.styleFrom(foregroundColor: Valeurs.couleurTexteSecond, textStyle: discreet),
                 onPressed: () => context.go(espaceGuideRoute),
-                child: Text(isAdministrator(ref) ? 'Administration' : 'Vous êtes guide ?', maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(isAdministrator(ref) ? 'Administration' : 'Vous êtes guide ?', textAlign: TextAlign.right),
               ),
             ),
           ),
@@ -86,8 +87,9 @@ class _BarFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Valeurs.couleurSurface,
-    child: SizedBox(
-      height: height,
+    // Higher only for a large text, that takes a second line
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
       child: PublicGrid(child: child),
     ),
   );
@@ -153,7 +155,7 @@ class _BarLink extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: Valeurs.espace8),
-                    Text(label, style: style),
+                    WholeWords(child: Text(label, style: style)),
                     const SizedBox(height: 5),
                     Container(height: 3, color: current ? Valeurs.couleurVert : null),
                   ],

@@ -15,6 +15,9 @@ abstract final class ManagementBreakpoints {
   static double gutter(BuildContext context) => isDesktop(context) ? Valeurs.espace32 : Valeurs.espace16;
 }
 
+/// Whether the text grew too large for two things side by side on this screen: they go one under the other.
+bool narrowForText(BuildContext context) => MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 300;
+
 /// The widest a form or a page made to be read gets.
 const double managementReadingWidth = 720;
 
@@ -46,11 +49,6 @@ ThemeData managementTheme(ThemeData base, {required bool wide}) {
       ),
     ),
     listTileTheme: ListTileThemeData(titleTextStyle: text.titleMedium, subtitleTextStyle: text.labelSmall, iconColor: Valeurs.couleurVert),
-    popupMenuTheme: PopupMenuThemeData(
-      color: Valeurs.couleurSurface,
-      surfaceTintColor: Colors.transparent,
-      shape: corners,
-      textStyle: text.bodyMedium,
-    ),
+    popupMenuTheme: PopupMenuThemeData(color: Valeurs.couleurSurface, surfaceTintColor: Colors.transparent, shape: corners, textStyle: text.bodyMedium),
   );
 }

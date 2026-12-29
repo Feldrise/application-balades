@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public.dart';
@@ -99,8 +100,18 @@ class _NextAction extends StatelessWidget {
   }
 }
 
+/// « Parking de l'étang, devant le panneau, Étang des Gayeulles, Rennes »: where to meet, then the place or the town,
+/// unless the meeting point already names it.
+String _meetingAndPlace(Ramble? ramble, String? booked) {
+  final point = ramble?.meetingPoint?.trim() ?? '';
+  final place = (ramble?.location ?? booked)?.trim() ?? '';
+  if (point.isEmpty || place.isEmpty) return point + place;
+  return point.toLowerCase().contains(place.toLowerCase()) ? point : '$point, $place';
+}
+
 /// A reservation in the list: the cover (not on a phone), the title, when and where, the status in words, who and how
-/// much, what comes next, and the call when there is something to do. Touching it opens the reservation.
+/// much, what comes next, and the call when there is something to do. Touching it opens the reservation, as
+/// its chevron tells.
 class _ReservationBlock extends StatefulWidget {
   const _ReservationBlock({required this.progress, required this.first});
 
@@ -121,7 +132,7 @@ class _ReservationBlockState extends State<_ReservationBlock> {
     final Reservation reservation = progress.reservation;
     final Ramble? ramble = progress.ramble;
     final date = progress.rambleDate;
-    final place = meetingPointOf(ramble) ?? reservation.ramble?.location ?? '';
+    final place = _meetingAndPlace(ramble, reservation.ramble?.location);
     final when = [if (date != null) '${dayAndMonth(date)} à ${hourOf(date)}', if (place.isNotEmpty) place].join(', ');
     const gap = SizedBox(height: Valeurs.espace12);
 
@@ -150,6 +161,7 @@ class _ReservationBlockState extends State<_ReservationBlock> {
       padding: EdgeInsets.zero,
       child: Semantics(
         container: true,
+        link: true,
         child: FocusRing(
           borderRadius: BorderRadius.circular(Valeurs.coinBloc),
           child: InkWell(
@@ -158,16 +170,18 @@ class _ReservationBlockState extends State<_ReservationBlock> {
             borderRadius: BorderRadius.circular(Valeurs.coinBloc),
             child: Padding(
               padding: const EdgeInsets.all(Valeurs.espace24),
-              child: PublicLayout.isWide(context)
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(width: 128, height: 96, child: RambleCover(ramble: ramble)),
-                        const SizedBox(width: Valeurs.espace24),
-                        Expanded(child: words),
-                      ],
-                    )
-                  : words,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (PublicLayout.isWide(context)) ...[
+                    SizedBox(width: 128, height: 96, child: RambleCover(ramble: ramble)),
+                    const SizedBox(width: Valeurs.espace24),
+                  ],
+                  Expanded(child: words),
+                  const SizedBox(width: Valeurs.espace8),
+                  const Icon(LucideIcons.chevronRight),
+                ],
+              ),
             ),
           ),
         ),

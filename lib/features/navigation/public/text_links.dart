@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/themes/valeurs.dart';
@@ -6,7 +7,15 @@ import 'package:flutter/material.dart';
 /// An underlined green link alone on its line, or among others, in a 48 px target: « Tout le programme »,
 /// « Modifier ». Nothing glued to it. Read as a link, or as a button when it [acts] on the page.
 class UnderlinedLink extends StatelessWidget {
-  const UnderlinedLink({super.key, required this.label, required this.onTap, this.color = Valeurs.couleurVert, this.acts = false, this.semanticLabel});
+  const UnderlinedLink({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.color = Valeurs.couleurVert,
+    this.acts = false,
+    this.semanticLabel,
+    this.isDate = false,
+  });
 
   final String label;
   final VoidCallback? onTap;
@@ -14,17 +23,25 @@ class UnderlinedLink extends StatelessWidget {
   final bool acts;
   final String? semanticLabel;
 
+  /// A date, a place or a price reads in ink, at 7:1, even in a link: only its line keeps the [color].
+  final bool isDate;
+
   @override
   Widget build(BuildContext context) {
     return _TextTarget(
       onTap: onTap,
       link: !acts,
-      child: Text(
-        label,
-        semanticsLabel: semanticLabel,
-        style: Theme.of(
-          context,
-        ).textTheme.labelLarge?.copyWith(color: color, decoration: TextDecoration.underline, decorationColor: color, decorationThickness: 1.5),
+      child: WholeWords(
+        child: Text(
+          label,
+          semanticsLabel: semanticLabel,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: isDate ? Valeurs.couleurEncre : color,
+            decoration: TextDecoration.underline,
+            decorationColor: color,
+            decorationThickness: isDate ? 2 : 1.5,
+          ),
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
@@ -29,12 +30,12 @@ class StatusText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = Text(
-      label,
-      textAlign: textAlign,
-      style: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(color: tone.color, fontSize: dense ? Valeurs.texte14 : null, height: dense ? 1.4 : null),
+    final words = WholeWords(
+      child: Text(
+        label,
+        textAlign: textAlign,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: tone.color, fontSize: dense ? Valeurs.texte14 : null, height: dense ? 1.4 : null),
+      ),
     );
     if (tone != StatusTone.yours) return words;
     return Container(

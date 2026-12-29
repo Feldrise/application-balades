@@ -113,7 +113,8 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
               lead: 'Petits groupes de 8 à 10 personnes, dès 6 ans, avec un guide naturaliste. Choisissez une date, on s\'occupe du reste.',
             ),
             // One scene per page: with nothing to show, it goes with the way out
-            scene: nothing ? null : const Scene(living: Living.wagtail, pose: Pose.couche, height: 190),
+            // Small on a phone, for the list to come first
+            scene: nothing ? null : Scene(living: Living.wagtail, pose: Pose.couche, height: PublicLayout.isWide(context) ? 190 : 96),
           ),
         ),
         PublicGrid(

@@ -1,3 +1,4 @@
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ class ZoneField extends FormField<String> {
                 segments: [for (final MapEntry(:key, :value) in rambleZoneLabels.entries) ButtonSegment(value: key, label: Text(value))],
                 selected: {?field.value},
                 emptySelectionAllowed: true,
+                direction: narrowForText(field.context) ? Axis.vertical : Axis.horizontal,
                 selectedIcon: const Icon(LucideIcons.check),
                 onSelectionChanged: (selection) {
                   if (selection.isEmpty) return;

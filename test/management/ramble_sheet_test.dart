@@ -90,7 +90,13 @@ void main() {
       reservations: [
         reservation(1, status: 'cancelled', email: 'zoe@example.com', participants: [participant(4, 'Zoé', 'Petit', isBooker: true)]),
         reservation(2, status: 'waiting_list', email: 'max@example.com', participants: [participant(5, 'Max', 'Roux', isBooker: true)]),
-        reservation(3, hasMissingPrices: true, estimatedAmount: 0, email: 'ana@example.com', participants: [participant(6, 'Ana', 'Leroy', isBooker: true, priceMissing: true)]),
+        reservation(
+          3,
+          hasMissingPrices: true,
+          estimatedAmount: 0,
+          email: 'ana@example.com',
+          participants: [participant(6, 'Ana', 'Leroy', isBooker: true, priceMissing: true)],
+        ),
       ],
     );
     await withFakeApi(api, () async {
@@ -99,7 +105,11 @@ void main() {
       expect(find.text('tarif à préciser'), findsOneWidget);
       final order = ['Attendues, 1', 'ana@example.com', 'Liste d\'attente, 1', 'max@example.com', 'Annulées, 1', 'zoe@example.com'];
       for (var i = 1; i < order.length; i++) {
-        expect(tester.getTopLeft(find.text(order[i])).dy, greaterThan(tester.getTopLeft(find.text(order[i - 1])).dy), reason: '${order[i]} comes after ${order[i - 1]}');
+        expect(
+          tester.getTopLeft(find.text(order[i])).dy,
+          greaterThan(tester.getTopLeft(find.text(order[i - 1])).dy),
+          reason: '${order[i]} comes after ${order[i - 1]}',
+        );
       }
     });
   });
@@ -344,6 +354,17 @@ void main() {
         expect(find.text('Dates'), findsOneWidget);
         expect(find.text('Changer le statut'), findsNothing);
       });
+    });
+  });
+
+  testWidgets('the question before cancelling keeps a width one reads easily on desktop', (tester) async {
+    final api = FakeApi(rambles: [balade(1, inDays: 3)]);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: admin, size: desktop);
+      await tester.tap(find.text('Annuler la balade'));
+      await tester.pumpAndSettle();
+      final box = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Material)).first;
+      expect(tester.getSize(box).width, lessThanOrEqualTo(560));
     });
   });
 }

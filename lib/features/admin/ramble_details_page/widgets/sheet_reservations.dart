@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/presence_sync.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/roll_call_widgets.dart';
@@ -67,7 +68,8 @@ class _SheetReservationsState extends State<SheetReservations> {
   bool _matches(Reservation reservation) {
     final query = _search.text.trim().toLowerCase();
     if (query.isEmpty) return true;
-    return reservation.contactEmail.toLowerCase().contains(query) || reservation.participants.any((p) => '${p.firstName} ${p.lastName}'.toLowerCase().contains(query));
+    return reservation.contactEmail.toLowerCase().contains(query) ||
+        reservation.participants.any((p) => '${p.firstName} ${p.lastName}'.toLowerCase().contains(query));
   }
 
   @override
@@ -91,7 +93,12 @@ class _SheetReservationsState extends State<SheetReservations> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (presence != null && sheet.expectedParticipants.isNotEmpty) ...[
-          RollCallBar(present: sheet.presentCount(presence.presenceOf), expected: sheet.placesTaken, pendingCount: presence.pendingCount, refusal: presence.refusal),
+          RollCallBar(
+            present: sheet.presentCount(presence.presenceOf),
+            expected: sheet.placesTaken,
+            pendingCount: presence.pendingCount,
+            refusal: presence.refusal,
+          ),
           gap,
         ],
         ManagementSearchField(label: 'Rechercher un nom ou un e-mail', controller: _search, onChanged: (_) => setState(() {})),
@@ -146,8 +153,12 @@ class _ReservationRow extends StatelessWidget {
     final who = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(bookerName(reservation), style: TableText.name(context), maxLines: 1, overflow: TextOverflow.ellipsis),
-        Text(reservation.contactEmail, style: TableText.detail(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+        WholeWords(
+          child: Text(bookerName(reservation), style: TableText.name(context), maxLines: TableText.lines(context)),
+        ),
+        WholeWords(
+          child: Text(reservation.contactEmail, style: TableText.detail(context), maxLines: TableText.lines(context)),
+        ),
       ],
     );
     final badge = ChangeableStatusBadge(reservation: reservation, onChanged: (_) => onChanged());
@@ -156,7 +167,10 @@ class _ReservationRow extends StatelessWidget {
     final participants = Column(
       children: [
         for (final participant in reservation.participants)
-          if (presence case final presence?) _RollCallParticipant(participant: participant, presence: presence) else ManagedParticipantRow(participant: participant),
+          if (presence case final presence?)
+            _RollCallParticipant(participant: participant, presence: presence)
+          else
+            ManagedParticipantRow(participant: participant),
       ],
     );
     void open() => showReservationDetailSheet(context, reservation: reservation, onChanged: onChanged);

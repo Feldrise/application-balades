@@ -328,4 +328,14 @@ void main() {
       });
     });
   }
+
+  testWidgets('on a phone, the list of the programme starts in the upper half of the screen', (tester) async {
+    await loadAppFonts();
+    final api = FakeApi(rambles: [balade(1, inDays: 10)]);
+    await withFakeApi(api, () async {
+      await pumpPublicApp(tester, api: api, location: '/balades', size: phone);
+      expect(tester.getTopLeft(find.byType(ProgrammeList)).dy, lessThan(500));
+      expect(find.byType(Scene), findsOneWidget);
+    });
+  });
 }

@@ -42,7 +42,7 @@ class LabelledField extends StatelessWidget {
   final bool enabled;
   final int maxLines;
 
-  /// The most characters it takes, counted under it when it has several lines.
+  /// The most characters it takes, counted under it.
   final int? maxLength;
   final bool autocorrect;
   final TextInputType? keyboardType;
@@ -94,10 +94,10 @@ class LabelledField extends StatelessWidget {
             style: text.bodyLarge,
             decoration: InputDecoration(
               hintText: hint,
+              hintMaxLines: 3,
               helper: help == null ? null : _underTheField(Text(help!, style: text.bodySmall)),
               prefixIcon: icon == null ? null : Icon(icon, color: Valeurs.couleurTexteSecond),
               suffixText: suffix,
-              counterText: maxLines == 1 ? '' : null,
             ),
             errorBuilder: (context, message) => _underTheField(
               Row(
