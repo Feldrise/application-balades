@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
@@ -10,7 +11,7 @@ import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -59,7 +60,7 @@ class _ReservationDetail extends ConsumerWidget {
             ReservationStatusBadge(status: reservation.status),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.muted)),
+              child: Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Valeurs.couleurVert : Valeurs.couleurTexteSecond)),
             ),
             BookerContactButtons(reservation: reservation),
           ],
@@ -105,7 +106,7 @@ class _ReservationDetail extends ConsumerWidget {
                   );
                   if (saved != null && context.mounted) changed();
                 },
-                icon: const Icon(Icons.edit_outlined, size: 18),
+                icon: const Icon(LucideIcons.pencil, size: 18),
                 label: const Text('Modifier'),
               ),
             if (onOpenRamble != null)
@@ -114,14 +115,14 @@ class _ReservationDetail extends ConsumerWidget {
                   Navigator.of(context).pop();
                   onOpenRamble!();
                 },
-                icon: const Icon(Icons.assignment_outlined, size: 18),
+                icon: const Icon(LucideIcons.clipboardList, size: 18),
                 label: const Text('Ouvrir la feuille de balade'),
               ),
             if (canDelete)
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: ManagementColors.cancelled),
                 onPressed: () => _delete(context, ref, changed),
-                icon: const Icon(Icons.delete_outline, size: 18),
+                icon: const Icon(LucideIcons.trash2, size: 18),
                 label: const Text('Supprimer'),
               ),
           ],

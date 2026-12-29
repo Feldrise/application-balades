@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +55,7 @@ class _ImageInputState extends State<ImageInput> {
 
                     return Image.network(
                       widget.networkImageUrl,
-                      errorBuilder: (context, error, stackTrace) => Icon(Icons.cloud_upload_outlined, color: Theme.of(context).colorScheme.surfaceContainer, size: 90),
+                      errorBuilder: (context, error, stackTrace) => Icon(LucideIcons.cloudUpload, color: Theme.of(context).colorScheme.surfaceContainer, size: 90),
                       fit: BoxFit.cover,
                     );
                   },

@@ -1,5 +1,6 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,7 +30,7 @@ class ManagementPageHeader extends StatelessWidget {
     final isPhone = ManagementBreakpoints.isPhone(context);
 
     return Material(
-      color: Charte.shadowGreen,
+      color: Valeurs.couleurVert,
       child: Padding(
         padding: EdgeInsets.fromLTRB(gutter, MediaQuery.paddingOf(context).top + 14, isPhone ? gutter - 8 : gutter, 14),
         child: Column(
@@ -54,7 +55,7 @@ class ManagementPageHeader extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+                      if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurSurface)),
                     ],
                   ),
                 ),
@@ -63,7 +64,7 @@ class ManagementPageHeader extends StatelessWidget {
                   IconButton(
                     tooltip: 'Voir le site public',
                     onPressed: () => context.go('/'),
-                    icon: const Icon(Icons.open_in_new, color: Colors.white70),
+                    icon: const Icon(LucideIcons.externalLink, color: Valeurs.couleurSurface),
                   ),
               ],
             ),
@@ -94,7 +95,7 @@ class ManagementHeaderButton extends StatelessWidget {
     return FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: Colors.white,
-        foregroundColor: Charte.shadowGreen,
+        foregroundColor: Valeurs.couleurVert,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         visualDensity: VisualDensity.compact,
       ),
@@ -123,8 +124,8 @@ class ManagementHeaderSearchField extends StatelessWidget {
       cursorColor: Colors.white,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: style?.copyWith(color: Colors.white60),
-        prefixIcon: const Icon(Icons.search, color: Colors.white70, size: 20),
+        hintStyle: style?.copyWith(color: Valeurs.couleurSurface.withValues(alpha: 0.8)),
+        prefixIcon: const Icon(LucideIcons.search, color: Valeurs.couleurSurface, size: 20),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.12),
         isDense: true,
@@ -133,7 +134,7 @@ class ManagementHeaderSearchField extends StatelessWidget {
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Colors.white54),
+          borderSide: const BorderSide(color: Valeurs.couleurSurface),
         ),
       ),
     );

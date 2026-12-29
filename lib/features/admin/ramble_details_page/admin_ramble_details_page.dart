@@ -1,8 +1,9 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:balade/features/ramble/ramble_permissions.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,12 +60,12 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
         children: [
           ManagementPageHeader(
             title: 'Feuille de balade',
-            leading: IconButton(tooltip: 'Balades', onPressed: () => context.go('/admin'), icon: const Icon(Icons.arrow_back)),
+            leading: IconButton(tooltip: 'Balades', onPressed: () => context.go('/admin'), icon: const Icon(LucideIcons.arrowLeft)),
           ),
           Expanded(
             child: Center(
               child: ManagementEmptyState(
-                icon: Icons.cloud_off,
+                icon: LucideIcons.cloudOff,
                 title: 'Impossible de charger la balade',
                 message: 'Vérifiez votre connexion puis réessayez.',
                 action: FilledButton(onPressed: _reload, child: const Text('Réessayer')),
@@ -98,7 +99,7 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
           actions: [
             PopupMenuButton<String>(
               tooltip: 'Plus d\'actions',
-              icon: const Icon(Icons.more_horiz),
+              icon: const Icon(LucideIcons.ellipsis),
               onSelected: (action) async {
                 switch (action) {
                   case 'export':
@@ -112,18 +113,18 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
               itemBuilder: (context) => [
                 const PopupMenuItem(
                   value: 'export',
-                  child: ListTile(leading: Icon(Icons.download), title: Text('Exporter les participants')),
+                  child: ListTile(leading: Icon(LucideIcons.download), title: Text('Exporter les participants')),
                 ),
                 const PopupMenuItem(
                   value: 'emails',
-                  child: ListTile(leading: Icon(Icons.alternate_email), title: Text('Copier les emails')),
+                  child: ListTile(leading: Icon(LucideIcons.mail), title: Text('Copier les emails')),
                 ),
                 if (canCancel) ...[
                   const PopupMenuDivider(),
                   const PopupMenuItem(
                     value: 'cancel',
                     child: ListTile(
-                      leading: Icon(Icons.event_busy, color: ManagementColors.cancelled),
+                      leading: Icon(LucideIcons.calendarX, color: ManagementColors.cancelled),
                       title: Text('Annuler la balade', style: TextStyle(color: ManagementColors.cancelled)),
                     ),
                   ),
@@ -153,10 +154,10 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
                   SegmentedButton<_Tab>(
                     showSelectedIcon: false,
                     style: SegmentedButton.styleFrom(
-                      selectedBackgroundColor: Charte.shadowGreen,
+                      selectedBackgroundColor: Valeurs.couleurVert,
                       selectedForegroundColor: Colors.white,
-                      backgroundColor: Charte.surface,
-                      side: const BorderSide(color: Charte.line),
+                      backgroundColor: Valeurs.couleurSurface,
+                      side: const BorderSide(color: Valeurs.couleurFilet),
                     ),
                     segments: [
                       ButtonSegment(value: _Tab.participants, label: Text('Participants (${sheet.placesTaken})')),

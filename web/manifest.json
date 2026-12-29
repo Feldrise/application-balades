@@ -3,7 +3,7 @@
     "short_name": "Balade Eco",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F6F8F4",
+    "background_color": "#EFF4EC",
     "theme_color": "#0B6D14",
     "description": "Découvrez la nature à travers nos balades guidées.",
     "orientation": "portrait-primary",

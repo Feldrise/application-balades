@@ -1,4 +1,5 @@
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,10 +13,10 @@ class ManagementActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Charte.surface,
+      color: Valeurs.couleurSurface,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Charte.line)),
+          border: Border(top: BorderSide(color: Valeurs.couleurFilet)),
         ),
         child: SafeArea(
           top: false,
@@ -53,5 +54,5 @@ class ManagementBackButton extends StatelessWidget {
   const ManagementBackButton({super.key});
 
   @override
-  Widget build(BuildContext context) => IconButton(tooltip: 'Retour', onPressed: () => leaveManagementForm(context), icon: const Icon(Icons.arrow_back));
+  Widget build(BuildContext context) => IconButton(tooltip: 'Retour', onPressed: () => leaveManagementForm(context), icon: const Icon(LucideIcons.arrowLeft));
 }

@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/core/widgets/loading_overlay.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -8,7 +9,7 @@ import 'package:balade/features/guides/dialogs/add_guide_dialog.dart';
 import 'package:balade/features/guides/dialogs/edit_guide_dialog.dart';
 import 'package:balade/features/guides/guides_service.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,7 +88,7 @@ class _AdminGuidesPageState extends ConsumerState<AdminGuidesPage> {
         ManagementPageHeader(
           title: 'Guides',
           subtitle: _isLoading || _error != null ? null : '${_guides.length} ${_guides.length > 1 ? 'guides' : 'guide'}',
-          actions: [ManagementHeaderButton(label: 'Nouveau guide', icon: Icons.add, onPressed: _addGuide)],
+          actions: [ManagementHeaderButton(label: 'Nouveau guide', icon: LucideIcons.plus, onPressed: _addGuide)],
           bottom: ManagementHeaderSearchField(
             hint: 'Rechercher un guide',
             onChanged: (value) {
@@ -126,7 +127,7 @@ class _AdminGuidesPageState extends ConsumerState<AdminGuidesPage> {
                   ManagementPanel(
                     children: [
                       ManagementEmptyState(
-                        icon: Icons.cloud_off,
+                        icon: LucideIcons.cloudOff,
                         title: 'Impossible de charger les guides',
                         message: 'Vérifiez votre connexion puis réessayez.',
                         action: FilledButton(onPressed: _loadGuides, child: const Text('Réessayer')),
@@ -135,7 +136,7 @@ class _AdminGuidesPageState extends ConsumerState<AdminGuidesPage> {
                   )
                 else if (_guides.isEmpty)
                   const ManagementPanel(
-                    children: [ManagementEmptyState(icon: Icons.groups_outlined, title: 'Aucun guide trouvé', message: 'Aucun guide ne correspond à cette recherche.')],
+                    children: [ManagementEmptyState(icon: LucideIcons.users, title: 'Aucun guide trouvé', message: 'Aucun guide ne correspond à cette recherche.')],
                   )
                 else
                   ManagementPanel(
@@ -177,14 +178,14 @@ class _GuideRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: Charte.paleGreen,
-            foregroundColor: Charte.shadowGreen,
+            backgroundColor: Valeurs.couleurFond,
+            foregroundColor: Valeurs.couleurVert,
             backgroundImage: hasAvatar ? NetworkImage('$kBaseUrl/uploads/guide/${guide.id}/${guide.avatar!}') : null,
             child: hasAvatar
                 ? null
                 : (guide.firstName.isEmpty
-                      ? const Icon(Icons.person_outline, size: 20)
-                      : Text(guide.firstName[0].toUpperCase(), style: theme.textTheme.titleSmall?.copyWith(color: Charte.shadowGreen))),
+                      ? const Icon(LucideIcons.user, size: 20)
+                      : Text(guide.firstName[0].toUpperCase(), style: theme.textTheme.titleSmall?.copyWith(color: Valeurs.couleurVert))),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -194,8 +195,8 @@ class _GuideRow extends StatelessWidget {
                 Text(
                   name,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: guide.firstName.isEmpty && guide.lastName.isEmpty ? Charte.muted : null,
+                    fontWeight: FontWeight.w700,
+                    color: guide.firstName.isEmpty && guide.lastName.isEmpty ? Valeurs.couleurTexteSecond : null,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -207,7 +208,7 @@ class _GuideRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _ActiveBadge(isActive: guide.isActive),
-          const Icon(Icons.chevron_right, color: Charte.muted),
+          const Icon(LucideIcons.chevronRight, color: Valeurs.couleurTexteSecond),
         ],
       ),
     );
@@ -227,7 +228,7 @@ class _ActiveBadge extends StatelessWidget {
       decoration: BoxDecoration(color: color.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(4)),
       child: Text(
         isActive ? 'Actif' : 'Inactif',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

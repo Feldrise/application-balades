@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
@@ -30,13 +31,13 @@ class OwedGiftVouchersPage extends ConsumerWidget {
           ManagementPageHeader(
             title: 'Ce qui m\'est dû',
             subtitle: 'Bons cadeaux',
-            leading: IconButton(tooltip: 'Retour à mon profil', onPressed: () => context.go('/admin/mon-profil'), icon: const Icon(Icons.arrow_back)),
+            leading: IconButton(tooltip: 'Retour à mon profil', onPressed: () => context.go('/admin/mon-profil'), icon: const Icon(LucideIcons.arrowLeft)),
           ),
           Expanded(
             child: owed.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => ManagementEmptyState(
-                icon: Icons.error_outline,
+                icon: LucideIcons.circleAlert,
                 title: 'Impossible de charger ce qui vous est dû',
                 message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null,
               ),
@@ -62,7 +63,9 @@ class OwedGiftVouchersPage extends ConsumerWidget {
                           if (owed.payouts.isEmpty)
                             const Text('Aucun reversement reçu.')
                           else
-                            ManagementPanel(children: [for (final payout in owed.payouts) PayoutRow(payout: payout, title: 'De ${payout.collectorName}')]),
+                            ManagementPanel(
+                              children: [for (final payout in owed.payouts) PayoutRow(payout: payout, title: 'De ${payout.collectorName}')],
+                            ),
                           const DebtSectionLabel(
                             'PAYÉ PAR BONS OFFERTS',
                             note: 'Hors reversements : les bons offerts par le guide encaisseur s\'arrangent directement avec lui.',

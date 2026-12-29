@@ -1,20 +1,18 @@
-import 'package:balade/core/widgets/focus_ring.dart';
+import 'package:balade/core/motion.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_payment_page.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_purchase.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/gift_vouchers/widgets/example_season_sections.dart';
-import 'package:balade/features/gift_vouchers/widgets/purchase_kit.dart';
 import 'package:balade/features/gift_vouchers/widgets/gift_sale_sections.dart';
-import 'package:balade/features/gift_vouchers/widgets/ticket_band.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_balance_lookup.dart';
 import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/newsletter/newsletter_signup.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public_rambles_page/catalogue_providers.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +36,6 @@ class GiftVoucherPurchasePage extends ConsumerStatefulWidget {
 }
 
 class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePage> {
-  final _formSection = GlobalKey();
   final _balanceSection = GlobalKey();
   final _purchaseError = GlobalKey();
   final _formKey = GlobalKey<FormState>();
@@ -89,25 +86,19 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   /// The error the API told on [field] at the last attempt, read when the form is checked.
   String? _apiError(String field) => ref.read(giftVoucherPurchaseProvider).fieldErrors[field];
 
-  void _scrollTo(GlobalKey key) {
-    final target = key.currentContext;
-    if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
-  }
-
   Future<void> _continueToPayment() async {
     _purchase.clearErrors();
-    final formValid = _formKey.currentState!.validate();
-    if (!formValid || ref.read(giftVoucherPurchaseProvider).amount == null) return;
+    if (!validateOrFocus(_formKey) || ref.read(giftVoucherPurchaseProvider).amount == null) return;
 
     final started = await _purchase.startPayment();
     if (!mounted) return;
     if (started) {
       context.go(giftVoucherPaymentLocation);
     } else if (ref.read(giftVoucherPurchaseProvider).fieldErrors.isNotEmpty) {
-      _formKey.currentState!.validate();
+      validateOrFocus(_formKey);
     } else {
       // The error shows above the button, maybe out of view on a phone
-      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(_purchaseError));
+      bringIntoView(_purchaseError, alignment: 0.5);
     }
   }
 
@@ -118,59 +109,58 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   }
 
   Widget _buildSale(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
-    final gap = wide ? 112.0 : 64.0;
     final upcoming = ref.watch(upcomingRamblesProvider(null));
     final payable = upcoming.hasError ? null : upcoming.whenData(payableRambles).value;
     final availability = ref.watch(giftVoucherAvailabilityProvider);
-
-    final form = KeyedSubtree(
-      key: _formSection,
-      child: TicketBand(
-        child: PublicGrid(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: wide ? 64 : 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SectionHeading(title: 'Composez votre bon cadeau'),
-                const SizedBox(height: 28),
-                availability.when(
-                  loading: () => const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (e, _) => PurchaseNotice(
-                    message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.',
-                  ),
-                  data: (available) => available
-                      ? _buildForm(context, upcoming.valueOrNull, payable, loaded: !upcoming.isLoading)
-                      : const PurchaseNotice(message: 'L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    Widget spaced(Widget child, {double? top}) => Padding(
-      padding: EdgeInsets.only(top: top ?? gap),
-      child: child,
-    );
+    const gap = SizedBox(height: Valeurs.espace48);
 
     return PublicPage(
       title: 'Offrir un bon cadeau',
       children: [
-        GiftHero(onCompose: () => _scrollTo(_formSection), onBalance: () => _scrollTo(_balanceSection)),
-        spaced(const GiftPerks(), top: wide ? 72 : 40),
-        spaced(form, top: wide ? null : 48),
-        spaced(const GiftTimeline()),
-        if (payable != null && payable.isNotEmpty) spaced(GiftProgramme(payable: payable)),
-        spaced(const GiftUnivers()),
-        spaced(const GiftHowItWorks()),
-        spaced(const GiftFaq()),
-        spaced(const PublicGrid(child: NewsletterSignup(title: 'Vous avez reçu un bon ? Recevez la newsletter qui annonce les balades'))),
-        spaced(KeyedSubtree(key: _balanceSection, child: const GiftBalanceBand())),
+        SizedBox(height: PublicLayout.top(context)),
+        PublicGrid(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const PageHeading(
+                title: 'Offrez une balade nature, ils choisiront la date',
+                lead: 'Un bon du montant de votre choix, valable 12 mois sur toutes les balades avec paiement en ligne, quel que soit le guide.',
+              ),
+              const SizedBox(height: Valeurs.espace8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: UnderlinedLink(label: 'J\'ai reçu un bon', onTap: () => bringIntoView(_balanceSection), acts: true),
+              ),
+              const SizedBox(height: Valeurs.espace24),
+              availability.when(
+                loading: () => const PublicLoading(),
+                error: (e, _) => Message(
+                  e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de joindre le serveur. Réessayez dans un instant.',
+                  kind: MessageKind.error,
+                  action: OutlinedButton(onPressed: () => ref.invalidate(giftVoucherAvailabilityProvider), child: const Text('Réessayer')),
+                ),
+                data: (available) => available
+                    ? _buildForm(context, upcoming.valueOrNull, payable, loaded: !upcoming.isLoading)
+                    : const Message('L\'achat de bons cadeaux est momentanément indisponible. Revenez un peu plus tard.', kind: MessageKind.warning),
+              ),
+              gap,
+              const GiftPerks(),
+              gap,
+              const GiftTimeline(),
+              gap,
+              if (payable != null && payable.isNotEmpty) ...[GiftProgramme(payable: payable), gap],
+              const GiftUnivers(),
+              gap,
+              const GiftHowItWorks(),
+              gap,
+              const GiftFaq(),
+              gap,
+              const NewsletterSignup(title: 'Vous avez reçu un bon ? Recevez la newsletter qui annonce les balades'),
+              const SizedBox(height: Valeurs.espace24),
+              KeyedSubtree(key: _balanceSection, child: const GiftBalanceBlock()),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -184,228 +174,148 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
   }
 
   Widget _buildForm(BuildContext context, List<Ramble>? upcoming, List<Ramble>? payable, {required bool loaded}) {
-    final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
     final purchase = ref.watch(giftVoucherPurchaseProvider);
     final amount = purchase.amount;
-    Widget group(String label) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Text(label, style: text.titleLarge),
-    );
+    const gap = SizedBox(height: Valeurs.espace16);
+
     final preview = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Votre bon, tel qu\'il sera imprimé', style: text.labelMedium?.copyWith(color: Charte.muted)),
-        const SizedBox(height: 12),
+        const SectionHeading(title: 'L\'aperçu du bon'),
+        const SizedBox(height: Valeurs.espace12),
         VoucherPreview(amount: amount ?? defaultSuggestedAmount, faded: amount == null, fromLine: purchase.fromLine, message: purchase.message),
-        if (loaded) VoucherIdeas(payable: payable, amount: amount ?? defaultSuggestedAmount),
+        const SizedBox(height: Valeurs.espace12),
+        Text('Le code arrive par email, une fois le bon payé.', style: text.bodySmall),
       ],
     );
+    final ideas = loaded ? VoucherIdeas(payable: payable, amount: amount ?? defaultSuggestedAmount) : const SizedBox.shrink();
 
     final fields = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        group('Le montant'),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth > 500 ? 4 : 2;
-            final width = (constraints.maxWidth - 10 * (columns - 1)) / columns;
-            return Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final suggestion in suggestedAmounts)
-                  _AmountChip(
-                    amount: '${suggestion.amount}\u00a0€',
-                    who: suggestion.who,
-                    width: width,
-                    selected: purchase.suggested == suggestion.amount,
-                    onTap: () => _purchase.choose(suggestion.amount),
-                  ),
-                _AmountChip(amount: 'Autre', who: 'de 10\u00a0€ à 300\u00a0€', width: width, selected: purchase.freeAmountChosen, onTap: () => _purchase.choose(null)),
-              ],
-            );
-          },
+        const SectionHeading(title: 'Composez votre bon cadeau'),
+        gap,
+        Wrap(
+          spacing: Valeurs.espace8,
+          runSpacing: Valeurs.espace8,
+          children: [
+            for (final suggestion in suggestedAmounts)
+              ChoiceButton(
+                label: '${suggestion.amount}\u00a0€',
+                detail: suggestion.who,
+                selected: purchase.suggested == suggestion.amount,
+                onTap: () => _purchase.choose(suggestion.amount),
+              ),
+            ChoiceButton(label: 'Autre', detail: 'de 10\u00a0€ à 300\u00a0€', selected: purchase.freeAmountChosen, onTap: () => _purchase.choose(null)),
+          ],
         ),
         if (purchase.freeAmountChosen) ...[
-          const SizedBox(height: 14),
-          TextFormField(
+          gap,
+          LabelledField(
+            label: 'Montant en euros',
             controller: _freeAmount,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Montant en euros', suffixText: '€', helperText: 'De 10\u00a0€ à 300\u00a0€, en euros entiers'),
+            suffix: '€',
+            help: 'De 10\u00a0€ à 300\u00a0€, en euros entiers',
             validator: (value) {
               final euros = int.tryParse(value?.trim() ?? '');
-              if (euros == null || euros < giftVoucherMinimumAmount || euros > giftVoucherMaximumAmount) return 'Un nombre entier d\'euros, de 10\u00a0€ à 300\u00a0€';
+              if (euros == null || euros < giftVoucherMinimumAmount || euros > giftVoucherMaximumAmount) {
+                return 'Un nombre entier d\'euros, de 10\u00a0€ à 300\u00a0€';
+              }
               return null;
             },
           ),
         ],
-        if (amount != null && loaded)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
-                  child: Icon(Icons.info_outline, size: 18, color: Charte.iconGreen),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(_coverage(purchase, upcoming, payable, amount), style: text.bodyMedium?.copyWith(color: Charte.muted)),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 28),
-        group('Sur le bon (facultatif)'),
-        TextFormField(
+        if (amount != null && loaded) ...[
+          const SizedBox(height: Valeurs.espace12),
+          Text(_coverage(purchase, upcoming, payable, amount), style: text.bodySmall),
+        ],
+        const SizedBox(height: Valeurs.espace24),
+        LabelledField(
+          label: 'Pour qui ? (facultatif)',
           controller: _beneficiary,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           maxLength: giftVoucherNameMaxLength,
-          decoration: const InputDecoration(labelText: 'Pour qui ?', helperText: 'Prénom ou nom'),
           validator: (_) => _apiError('beneficiary_name'),
         ),
-        const SizedBox(height: 6),
-        TextFormField(
+        gap,
+        LabelledField(
+          label: 'Votre message (facultatif)',
           controller: _message,
           maxLines: 4,
           maxLength: giftVoucherMessageMaxLength,
-          decoration: const InputDecoration(labelText: 'Votre message', alignLabelWithHint: true),
           validator: (_) => _apiError('message'),
         ),
-        const SizedBox(height: 20),
-        group('Vos coordonnées'),
-        TextFormField(
+        gap,
+        LabelledField(
+          label: 'Votre nom',
           controller: _name,
+          help: 'Écrit sur le bon : « de la part de … »',
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.name],
           maxLength: giftVoucherNameMaxLength,
-          decoration: const InputDecoration(labelText: 'Votre nom *', helperText: 'Écrit sur le bon : « de la part de … »'),
           validator: (value) => (value?.trim().isEmpty ?? true) ? 'Indiquez votre nom' : _apiError('buyer_name'),
         ),
-        const SizedBox(height: 6),
-        TextFormField(
+        gap,
+        LabelledField(
+          label: 'Votre email',
           controller: _email,
+          help: 'Le bon vous y est envoyé, à vous de le transmettre',
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(labelText: 'Votre email *', helperText: 'Le bon vous y est envoyé, à vous de le transmettre'),
           validator: (value) => emailInputError(value, whenEmpty: 'Indiquez votre email'),
         ),
-        // Its own Material: the ticket band paints its colour under the form, hiding the ink of the tile otherwise
-        Material(
-          type: MaterialType.transparency,
-          child: CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: purchase.newsletter,
-            onChanged: (ticked) => _purchase.subscribeToNewsletter(ticked ?? false),
-            title: const Text('M\'inscrire à la newsletter qui annonce les balades'),
-            subtitle: const Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.'),
-          ),
+        const SizedBox(height: Valeurs.espace8),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          checkboxScaleFactor: 24 / 18,
+          horizontalTitleGap: Valeurs.espace12,
+          value: purchase.newsletter,
+          onChanged: (ticked) => _purchase.subscribeToNewsletter(ticked ?? false),
+          title: Text('M\'inscrire à la newsletter qui annonce les balades', style: text.bodyLarge),
+          subtitle: Text('Pour savoir quand elles arrivent, et en parler à qui recevra le bon. Désinscription en un clic.', style: text.bodySmall),
         ),
-        if (!wide) ...[const SizedBox(height: 28), preview],
-        if (purchase.purchaseError != null) ...[
-          const SizedBox(height: 16),
-          KeyedSubtree(
-            key: _purchaseError,
-            child: PurchaseNotice(message: purchase.purchaseError!),
-          ),
-        ],
-        const SizedBox(height: 28),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: CallToActionButton(
-            label: amount == null ? 'Passer au paiement' : 'Payer $amount\u00a0€',
-            icon: Icons.lock_outline,
-            expand: !wide,
-            onPressed: purchase.isSending ? null : _continueToPayment,
-          ),
+        if (purchase.purchaseError != null) ...[gap, Message(purchase.purchaseError!, key: _purchaseError, kind: MessageKind.error)],
+        gap,
+        CallToActionButton(
+          label: purchase.isSending
+              ? 'En cours…'
+              : amount == null
+              ? 'Passer au paiement'
+              : 'Payer $amount\u00a0€',
+          expand: true,
+          onPressed: purchase.isSending ? null : _continueToPayment,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: Valeurs.espace8),
         Text('Paiement par carte. Le bon arrive par email dans les minutes qui suivent.', style: text.bodySmall),
       ],
     );
-
-    final form = Form(
-      key: _formKey,
-      child: AutofillGroup(child: fields),
-    );
-    if (!wide) return form;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580), child: form),
-          ),
-        ),
-        const SizedBox(width: 64),
-        SizedBox(width: 460, child: preview),
-      ],
-    );
-  }
-}
-
-/// A suggested amount on two lines, « 40 € » over « un duo », filled in shadow green once chosen.
-class _AmountChip extends StatelessWidget {
-  const _AmountChip({required this.amount, required this.who, required this.width, required this.selected, required this.onTap});
-
-  final String amount;
-  final String who;
-  final double width;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final foreground = selected ? Charte.surface : Charte.ink;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '$amount, $who',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: FocusRing(
-        borderRadius: BorderRadius.circular(12),
-        child: Material(
-          color: selected ? Charte.shadowGreen : Charte.surface,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: width,
-              constraints: const BoxConstraints(minHeight: 68),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: selected ? Charte.shadowGreen : Charte.line, width: 1.5),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    amount,
-                    style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: foreground),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    who,
-                    textAlign: TextAlign.center,
-                    style: text.bodySmall?.copyWith(fontSize: 13.5, color: selected ? Charte.surface : Charte.muted),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+    final form = PublicBlock(
+      child: Form(
+        key: _formKey,
+        child: AutofillGroup(child: fields),
       ),
+    );
+
+    // On a phone, the ideas go after the form: the preview, then what to fill in
+    if (!PublicLayout.isWide(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          preview,
+          const SizedBox(height: Valeurs.espace24),
+          form,
+          ideas,
+        ],
+      );
+    }
+    return PublicColumns(
+      content: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [preview, ideas]),
+      aside: form,
     );
   }
 }

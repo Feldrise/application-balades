@@ -1,7 +1,8 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// A participant of a reservation in the management area: name, and tariff on the right.
@@ -28,12 +29,12 @@ class ManagedParticipantRow extends StatelessWidget {
           leading ??
               SizedBox(
                 width: 32,
-                child: Icon(Icons.person_outline, size: 16, color: Charte.muted.withValues(alpha: muted ? 0.6 : 1)),
+                child: Icon(LucideIcons.user, size: 16, color: Valeurs.couleurTexteSecond.withValues(alpha: muted ? 0.6 : 1)),
               ),
           Expanded(
             child: Text(
               '${participant.firstName} ${participant.lastName}',
-              style: theme.textTheme.bodyMedium?.copyWith(color: muted ? Charte.muted : null),
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted ? Valeurs.couleurTexteSecond : null),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

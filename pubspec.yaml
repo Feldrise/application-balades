@@ -46,7 +46,7 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: assets/source/logo-pastille.png
-    background_color: "#F6F8F4"
+    background_color: "#EFF4EC"
     theme_color: "#0B6D14"
 
 flutter:
@@ -57,31 +57,25 @@ flutter:
     - assets/images/univers/
     - assets/images/exemples/
     - assets/illustrations/
+    - assets/personnages/
+    - assets/vivant/
     - assets/fonts/OFL-Lato.txt
-    - assets/fonts/OFL-Lora.txt
     - assets/fonts/OFL-ZillaSlab.txt
-  # Zilla Slab, Lato and Lora are embedded, subsetted to Latin (SIL Open Font License, see assets/fonts/OFL-*.txt), so the first
-  # frame already uses them: no font swap.
+    - assets/fonts/LICENSE-Lucide.txt
+  # Zilla Slab and Lato are embedded, subsetted to Latin (SIL Open Font License, see assets/fonts/OFL-*.txt), so the first
+  # frame already uses them: no font swap. Lucide is whole here: the build keeps only the icons of lib/themes/lucide_icons.dart.
   fonts:
     - family: Lato
       fonts:
         - asset: assets/fonts/Lato-Regular.ttf
         - asset: assets/fonts/Lato-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Lato-ExtraBold.ttf
-          weight: 800
         - asset: assets/fonts/Lato-Black.ttf
           weight: 900
     - family: Zilla Slab
       fonts:
-        - asset: assets/fonts/ZillaSlab-SemiBold.ttf
-          weight: 600
         - asset: assets/fonts/ZillaSlab-Bold.ttf
           weight: 700
-    - family: Lora
+    - family: Lucide
       fonts:
-        - asset: assets/fonts/Lora-Regular.ttf
-        - asset: assets/fonts/Lora-Italic.ttf
-          style: italic
-        - asset: assets/fonts/Lora-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/Lucide.ttf

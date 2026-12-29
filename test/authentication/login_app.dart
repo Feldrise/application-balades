@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -16,6 +17,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../management/management_app.dart';
+import '../support/fields.dart';
 
 export '../management/management_app.dart' show withFakeApi, currentLocation, phone, desktop;
 
@@ -94,7 +96,7 @@ Future<void> pumpSignedOutApp(WidgetTester tester, {required LoginApi api, requi
         reservationsServiceProvider.overrideWithValue(ReservationsService(client: MockClient(api.handle))),
       ],
       // The production routed app, so a login that changes the authentication state behaves as in the app
-      child: RoutedApp(theme: a2Theme(), locale: const Locale('fr'), initialLocation: location),
+      child: RoutedApp(theme: appTheme(), locale: const Locale('fr'), initialLocation: location),
     ),
   );
   await tester.pumpAndSettle();
@@ -102,14 +104,17 @@ Future<void> pumpSignedOutApp(WidgetTester tester, {required LoginApi api, requi
 
 /// Types [email] on the login screen and asks for the code.
 Future<void> enterEmail(WidgetTester tester, String email) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Adresse email'), email);
-  await tester.tap(find.widgetWithText(FilledButton, 'Recevoir le code'));
+  await tester.enterText(fieldNamed('Adresse email'), email);
+  await tester.tap(find.widgetWithText(CallToActionButton, 'Recevoir le code'));
   await tester.pumpAndSettle();
 }
 
 /// Types [code] on the code step and logs in.
 Future<void> enterCode(WidgetTester tester, String code) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Code à 6 chiffres'), code);
-  await tester.tap(find.descendant(of: find.byType(Form), matching: find.widgetWithText(FilledButton, 'Se connecter')));
+  await tester.enterText(fieldNamed('Code à 6 chiffres'), code);
+  final button = find.widgetWithText(CallToActionButton, 'Se connecter');
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
   await tester.pumpAndSettle();
 }

@@ -1,6 +1,7 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,9 +58,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 Finder _reserve(String label) => find.widgetWithText(CallToActionButton, label);
 
-/// A date of the booking panel, by its accessible label, e.g. « Sam 19 déc ».
-Finder _date(String day) => find.bySemanticsLabel(RegExp('^$day'));
-
 void main() {
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     group('the balade page $name', () {
@@ -71,18 +69,34 @@ void main() {
         });
       });
 
-      testWidgets('lists every date of the balade, the one of the page selected, and opens the others', (tester) async {
+      testWidgets('its ticket is for the date of the page, and the other dates of the balade open theirs', (tester) async {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
-          expect(find.text('Les dates'), findsOneWidget);
-          expect(tester.getSemantics(_date('Sam 19 déc')), isSemantics(isSelected: true));
-          expect(tester.getSemantics(_date('Lun 21 déc')), isSemantics(isSelected: false));
-          expect(_date('Mer 23 déc, 10h, complet'), findsOneWidget);
-          expect(_date('Dim 20 déc'), findsNothing, reason: 'another title is another balade');
+          expect(find.descendant(of: find.byType(Ticket), matching: find.text('Samedi 19 décembre')), findsOneWidget);
+          expect(find.text('Aussi le'), findsOneWidget);
+          expect(find.text('lundi 21 décembre à 10h'), findsOneWidget);
+          expect(find.text('mercredi 23 décembre à 10h, complet'), findsOneWidget);
+          expect(find.textContaining('dimanche 20 décembre'), findsNothing, reason: 'another title is another balade');
 
-          await _tap(tester, _date('Lun 21 déc'));
+          await _tap(tester, find.text('lundi 21 décembre à 10h'));
           expect(currentLocation(tester), '/balades/8');
-          expect(tester.getSemantics(_date('Lun 21 déc')), isSemantics(isSelected: true));
+          expect(find.descendant(of: find.byType(Ticket), matching: find.text('Lundi 21 décembre')), findsOneWidget);
         });
+      });
+
+      testWidgets('the price of the oval, « dès 6 € », is written again in ink on the ticket', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await _onPage(tester, size, '/balades/7', _sortie, (api) async {
+          expect(find.bySemanticsLabel('dès 6\u00a0€'), findsOneWidget);
+          final inked = find.byElementPredicate((element) {
+            final widget = element.widget;
+            return widget is Text &&
+                widget.data == '6\u00a0€' &&
+                widget.style?.color == Valeurs.couleurEncre &&
+                element.findAncestorWidgetOfExactType<Ticket>() != null;
+          });
+          expect(inked, findsOneWidget);
+        });
+        semantics.dispose();
       });
 
       testWidgets('says when, where, the places left exactly and the tariffs, and books on its own page', (tester) async {
@@ -171,13 +185,12 @@ void main() {
           }
           expect(find.textContaining('Parking de l\'étang'), findsOneWidget, reason: 'the meeting point, with the place');
           expect(find.textContaining('Société Mycologique de Rennes'), findsOneWidget, reason: 'the presentation written in the app');
-          expect(find.text('Pour offrir\u00a0?'), size == phone ? findsOneWidget : findsNothing);
         });
       });
 
       testWidgets('goes back to the catalogue', (tester) async {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
-          await _tap(tester, size == phone ? find.byTooltip('Toutes les balades') : find.text('Toutes les balades'));
+          await _tap(tester, find.text('Toutes les balades'));
           expect(currentLocation(tester), '/balades');
         });
       });
@@ -226,14 +239,14 @@ void main() {
     });
   });
 
-  testWidgets('on desktop, the panel shows 6 dates around the one of the page, and « Voir les N dates » the others', (tester) async {
+  testWidgets('beside the ticket, the 5 other dates around the one of the page, and « Voir les N dates » all of them', (tester) async {
     await _onPage(tester, desktop, '/balades/20', () => [for (var i = 0; i < 9; i++) _champignons(20 + i, inDays: 20 + i)], (api) async {
-      expect(_date('Sam 19 déc'), findsOneWidget);
-      expect(_date('Jeu 24 déc'), findsOneWidget);
-      expect(_date('Ven 25 déc'), findsNothing);
+      expect(find.text('dimanche 20 décembre à 10h'), findsOneWidget);
+      expect(find.text('jeudi 24 décembre à 10h'), findsOneWidget);
+      expect(find.text('vendredi 25 décembre à 10h'), findsNothing);
 
       await _tap(tester, find.text('Voir les 9 dates'));
-      expect(_date('Dim 27 déc'), findsOneWidget);
+      expect(find.text('dimanche 27 décembre à 10h'), findsOneWidget);
     });
   });
 }

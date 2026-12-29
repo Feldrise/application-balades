@@ -8,6 +8,7 @@ import '../public/public_app.dart';
 import '../reservations/booker_app.dart';
 import '../support/fake_card_payments.dart';
 import 'voucher_payment_api.dart';
+import '../support/fields.dart';
 
 /// Within the confirmation period of the balade of 1 December 2026.
 final _now = Clock.fixed(DateTime.utc(2026, 11, 29, 10));
@@ -31,10 +32,10 @@ Future<void> _tap(WidgetTester tester, Finder button) async {
 
 /// Types the code in the gift voucher field and checks what the voucher would pay.
 Future<void> _check(WidgetTester tester, String code) async {
-  final field = find.widgetWithText(TextField, 'Code du bon cadeau');
+  final field = fieldNamed('Code du bon cadeau');
   await tester.ensureVisible(field);
   await tester.enterText(field, code);
-  await _tap(tester, find.widgetWithText(OutlinedButton, 'Vérifier'));
+  await _tap(tester, find.widgetWithText(OutlinedButton, 'Vérifier le code'));
 }
 
 void main() {
@@ -49,7 +50,7 @@ void main() {
       expect(find.text('Ce bon paie 10\u00a0€. Il restera 0\u00a0€ sur le bon et 8,50\u00a0€ à payer.'), findsOneWidget);
       expect(api.used, isEmpty, reason: 'nothing is taken before the booker uses the voucher');
 
-      await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
+      await _tap(tester, find.widgetWithText(OutlinedButton, 'Utiliser ce bon'));
 
       expect(api.used, ['ABCDEFGHJKMNPQRS']);
       expect(find.text('10\u00a0€ pris sur le bon ABCD-EFGH-JKMN-PQRS. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
@@ -66,7 +67,7 @@ void main() {
       await withClock(_now, () async {
         await pumpManagementApp(tester, api: api, location: '/mes-reservations/12/paiement', user: booker, size: phone, cardPayments: cards);
         await _check(tester, 'ABCD-EFGH-JKMN-PQRS');
-        await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
+        await _tap(tester, find.widgetWithText(OutlinedButton, 'Utiliser ce bon'));
 
         await _tap(tester, find.text('Carte de test complète'));
         final pay = find.widgetWithText(CallToActionButton, 'Payer 8,50\u00a0€');
@@ -86,11 +87,11 @@ void main() {
     final api = VoucherPaymentApi(balances: {'AAAA-BBBB-CCCC-DDDD': 1000, 'EEEE-FFFF-GGGG-HHHH': 5000});
     await _onPayment(tester, api, () async {
       await _check(tester, 'AAAA-BBBB-CCCC-DDDD');
-      await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
+      await _tap(tester, find.widgetWithText(OutlinedButton, 'Utiliser ce bon'));
       await _check(tester, 'EEEE-FFFF-GGGG-HHHH');
 
       expect(find.text('Ce bon paie 8,50\u00a0€. Il restera 41,50\u00a0€ sur le bon et votre réservation sera payée.'), findsOneWidget);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Utiliser ce bon'));
+      await _tap(tester, find.widgetWithText(OutlinedButton, 'Utiliser ce bon'));
 
       expect(api.used, ['AAAABBBBCCCCDDDD', 'EEEEFFFFGGGGHHHH']);
       expect(find.text('10\u00a0€ pris sur le bon AAAA-BBBB-CCCC-DDDD. Solde restant sur le bon : 0\u00a0€.'), findsOneWidget);
@@ -115,7 +116,7 @@ void main() {
         await _check(tester, 'ABCD-EFGH-JKMN-PQRS');
 
         expect(find.text(message), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, 'Utiliser ce bon'), findsNothing);
+        expect(find.widgetWithText(OutlinedButton, 'Utiliser ce bon'), findsNothing);
         expect(find.widgetWithText(CallToActionButton, 'Payer 18,50\u00a0€'), findsOneWidget, reason: 'the card still pays it all');
       });
     });

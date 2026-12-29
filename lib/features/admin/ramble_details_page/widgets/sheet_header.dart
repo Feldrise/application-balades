@@ -1,8 +1,9 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -26,13 +27,12 @@ class SheetHeader extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Charte.shadowGreen,
+        color: Valeurs.couleurVert,
         image: cover == null || cover.isEmpty ? null : DecorationImage(image: NetworkImage('$kBaseUrl/uploads/ramble/${ramble.id}/$cover'), fit: BoxFit.cover, onError: (_, _) {}),
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x8800341d), Color(0xf200341d)]),
-        ),
+        // The veil that keeps the white words legible over any cover
+        color: Valeurs.couleurEncre.withValues(alpha: 0.72),
         padding: EdgeInsets.fromLTRB(gutter - 8, MediaQuery.paddingOf(context).top + 4, gutter - 8, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +42,7 @@ class SheetHeader extends StatelessWidget {
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Colors.white, visualDensity: VisualDensity.compact),
                   onPressed: () => context.go('/admin'),
-                  icon: const Icon(Icons.arrow_back, size: 18),
+                  icon: const Icon(LucideIcons.arrowLeft, size: 18),
                   label: const Text('Balades'),
                 ),
                 const Spacer(),
@@ -71,7 +71,7 @@ class SheetHeader extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.event, size: 15, color: Colors.white70),
+                          const Icon(LucideIcons.calendar, size: 15, color: Valeurs.couleurSurface),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(date == null ? 'Date à définir' : DateFormat("EEEE d MMMM · HH'h'mm", 'fr').format(date), style: white, overflow: TextOverflow.ellipsis),
@@ -84,12 +84,12 @@ class SheetHeader extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.place, size: 15, color: Charte.accentBottom),
+                              const Icon(LucideIcons.mapPin, size: 15, color: Valeurs.couleurSurface),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   place,
-                                  style: white?.copyWith(color: Charte.accentBottom, decoration: TextDecoration.underline, decorationColor: Charte.accentBottom),
+                                  style: white?.copyWith(decoration: TextDecoration.underline, decorationColor: Valeurs.couleurSurface),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),

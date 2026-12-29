@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'dart:convert';
 
 import 'package:balade/features/guides/models/guide/guide.dart';
@@ -69,7 +70,7 @@ void main() {
           expect(find.text('Confirmée, à payer'), findsOneWidget);
           expect(find.textContaining('Vous confirmez qui vient'), findsNothing);
           expect(find.textContaining('Votre réservation est confirmée.'), findsOneWidget);
-          expect(find.descendant(of: find.byType(StepsTimeline), matching: find.byIcon(Icons.check)), findsNWidgets(2));
+          expect(find.descendant(of: find.byType(StepsTimeline), matching: find.byIcon(LucideIcons.check)), findsNWidgets(2));
         },
       );
     });
@@ -295,12 +296,12 @@ void main() {
     );
   });
 
-  testWidgets('« + Ajouter des participants » leads to the booking page of the balade', (tester) async {
+  testWidgets('« Ajouter des participants » leads to the booking page of the balade', (tester) async {
     await _onDetail(
       tester,
       api: _api(),
       check: () async {
-        await _tap(tester, find.text('+ Ajouter des participants'));
+        await _tap(tester, find.text('Ajouter des participants'));
         expect(currentLocation(tester), '/balades/3/reserver');
       },
     );
@@ -351,7 +352,7 @@ void main() {
       await pumpPublicApp(tester, api: api, location: '/mes-reservations/12', size: phone);
 
       expect(find.text('Connectez-vous pour voir votre réservation'), findsOneWidget);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Se connecter'));
+      await _tap(tester, find.widgetWithText(CallToActionButton, 'Se connecter'));
       expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations%2F12');
     });
   });

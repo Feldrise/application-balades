@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
@@ -8,7 +9,7 @@ import 'package:balade/features/admin/reservations_management/widgets/reservatio
 import 'package:balade/features/admin/reservations_management/widgets/reservation_stat_chips.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -89,16 +90,16 @@ class _AdminReservationsPageState extends ConsumerState<AdminReservationsPage> {
               IconButton(
                 tooltip: 'Actualiser',
                 onPressed: _reload,
-                icon: const Icon(Icons.refresh, color: Colors.white70),
+                icon: const Icon(LucideIcons.refreshCw, color: Valeurs.couleurSurface),
               ),
             if (isPhone)
               IconButton(
                 tooltip: 'Exporter',
                 onPressed: _export,
-                icon: const Icon(Icons.download, color: Colors.white),
+                icon: const Icon(LucideIcons.download, color: Colors.white),
               )
             else
-              ManagementHeaderButton(label: 'Exporter', icon: Icons.download, onPressed: _export),
+              ManagementHeaderButton(label: 'Exporter', icon: LucideIcons.download, onPressed: _export),
           ],
           bottom: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,7 +139,7 @@ class _Content extends ConsumerWidget {
     if (state.error != null) {
       return Center(
         child: ManagementEmptyState(
-          icon: Icons.cloud_off,
+          icon: LucideIcons.cloudOff,
           title: 'Impossible de charger les réservations',
           message: state.error,
           action: FilledButton(onPressed: onReload, child: const Text('Réessayer')),
@@ -181,8 +182,8 @@ class _Content extends ConsumerWidget {
                 ),
               TextButton.icon(
                 onPressed: onFilters,
-                style: TextButton.styleFrom(foregroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
-                icon: const Icon(Icons.tune, size: 18),
+                style: TextButton.styleFrom(foregroundColor: Valeurs.couleurVert, visualDensity: VisualDensity.compact),
+                icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
                 label: Text(activeFilters == 0 ? 'Filtres' : 'Filtres · $activeFilters'),
               ),
             ],
@@ -191,7 +192,7 @@ class _Content extends ConsumerWidget {
             ManagementPanel(
               children: [
                 ManagementEmptyState(
-                  icon: Icons.assignment_outlined,
+                  icon: LucideIcons.clipboardList,
                   title: 'Aucune réservation',
                   message: state.filters.hasActiveFilters
                       ? 'Aucune réservation ne correspond à ces filtres.'
@@ -247,13 +248,13 @@ class _Pagination extends ConsumerWidget {
           IconButton(
             tooltip: 'Page précédente',
             onPressed: pagination.hasPreviousPage ? () => notifier.previousPage(token: token) : null,
-            icon: const Icon(Icons.chevron_left),
+            icon: const Icon(LucideIcons.chevronLeft),
           ),
           Text('Page ${pagination.page} sur ${pagination.totalPages}', style: Theme.of(context).textTheme.bodySmall),
           IconButton(
             tooltip: 'Page suivante',
             onPressed: pagination.hasNextPage ? () => notifier.nextPage(token: token) : null,
-            icon: const Icon(Icons.chevron_right),
+            icon: const Icon(LucideIcons.chevronRight),
           ),
         ],
       ),

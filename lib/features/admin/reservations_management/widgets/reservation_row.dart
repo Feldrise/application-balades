@@ -1,8 +1,9 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/status_change/reservation_status_change.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -30,7 +31,7 @@ class ReservationPayment extends StatelessWidget {
       textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.ink),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: paid ? Valeurs.couleurVert : Valeurs.couleurEncre),
     );
   }
 }
@@ -68,13 +69,13 @@ class ReservationRow extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.event_outlined, size: 14, color: Charte.muted),
+              const Icon(LucideIcons.calendar, size: 14, color: Valeurs.couleurTexteSecond),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(_when(reservation), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               const SizedBox(width: 12),
-              const Icon(Icons.group_outlined, size: 14, color: Charte.muted),
+              const Icon(LucideIcons.users, size: 14, color: Valeurs.couleurTexteSecond),
               const SizedBox(width: 4),
               Text(_participants(reservation), style: theme.textTheme.bodySmall),
               const SizedBox(width: 12),
@@ -117,7 +118,7 @@ class ReservationTableHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ManagementColumnLabel(label),
-            if (active) Icon(sortAscending ? Icons.arrow_upward : Icons.arrow_downward, size: 12, color: Charte.muted),
+            if (active) Icon(sortAscending ? LucideIcons.arrowUp : LucideIcons.arrowDown, size: 12, color: Valeurs.couleurTexteSecond),
           ],
         ),
       );
@@ -161,7 +162,7 @@ class ReservationTableRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      color: selected ? Charte.paleGreen.withValues(alpha: 0.5) : null,
+      color: selected ? Valeurs.couleurFond : null,
       child: InkWell(
         onTap: onOpen,
         child: Padding(

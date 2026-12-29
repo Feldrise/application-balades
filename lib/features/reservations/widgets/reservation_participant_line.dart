@@ -1,11 +1,11 @@
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/reservations/reservation_draft.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// « Les participants »: « Je participe moi-même » when [canBeBooker], then the first and last name of each line, its
-/// tariff in a pill when the balade has a choice of tariffs. The tariff is set by the counters only.
+/// tariff when the balade has a choice of tariffs. The tariff is set by the counters only.
 class ParticipantsFields extends StatelessWidget {
   const ParticipantsFields({super.key, required this.draft, required this.onChanged, this.canBeBooker = true, this.firstNumber = 1});
 
@@ -20,33 +20,32 @@ class ParticipantsFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
     final bookerComes = canBeBooker && draft.participants.first.isBooker;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Prénom et nom de chacun, pour la liste du guide.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.muted)),
-        const SizedBox(height: 8),
+        Text('Prénom et nom de chacun, pour la liste du guide.', style: Theme.of(context).textTheme.bodyLarge),
+        const SizedBox(height: Valeurs.espace8),
         if (canBeBooker)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            dense: true,
+            checkboxScaleFactor: 24 / 18,
+            horizontalTitleGap: Valeurs.espace12,
             value: bookerComes,
             onChanged: (value) => onChanged(0, isBooker: value ?? false),
-            title: const Text('Je participe moi-même'),
+            title: Text('Je participe moi-même', style: Theme.of(context).textTheme.bodyLarge),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Valeurs.espace8),
         for (final (i, participant) in draft.participants.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : Valeurs.espace16),
             child: _NameLine(
               key: ValueKey(participant.key),
               participant: participant,
               title: i == 0 && bookerComes ? 'Vous' : 'Participant ${firstNumber + i}',
               isBooker: i == 0 && bookerComes,
-              tariff: draft.hasTariffChoice ? '${participant.priceLabel}, ${formatEuros(_amountOf(participant.priceLabel))}' : null,
-              gap: wide ? 14 : 10,
+              tariff: draft.hasTariffChoice ? '${participant.priceLabel.toLowerCase()}, ${formatEuros(_amountOf(participant.priceLabel))}' : null,
               onChanged: ({firstName, lastName}) => onChanged(i, firstName: firstName, lastName: lastName),
             ),
           ),
@@ -58,15 +57,7 @@ class ParticipantsFields extends StatelessWidget {
 }
 
 class _NameLine extends StatefulWidget {
-  const _NameLine({
-    super.key,
-    required this.participant,
-    required this.title,
-    required this.isBooker,
-    required this.tariff,
-    required this.gap,
-    required this.onChanged,
-  });
+  const _NameLine({super.key, required this.participant, required this.title, required this.isBooker, required this.tariff, required this.onChanged});
 
   final DraftParticipant participant;
   final String title;
@@ -74,7 +65,6 @@ class _NameLine extends StatefulWidget {
   /// The line of the booker: the browser or the phone may fill in their own name.
   final bool isBooker;
   final String? tariff;
-  final double gap;
   final void Function({String? firstName, String? lastName}) onChanged;
 
   @override
@@ -103,51 +93,57 @@ class _NameLineState extends State<_NameLine> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    String? Function(String?) required(String message) =>
+        (value) => (value?.trim().isEmpty ?? true) ? message : null;
+    final firstName = LabelledField(
+      label: 'Prénom',
+      controller: _firstName,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      autofillHints: widget.isBooker ? const [AutofillHints.givenName] : null,
+      onChanged: (value) => widget.onChanged(firstName: value),
+      validator: required('Prénom requis'),
+    );
+    final lastName = LabelledField(
+      label: 'Nom',
+      controller: _lastName,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      autofillHints: widget.isBooker ? const [AutofillHints.familyName] : null,
+      onChanged: (value) => widget.onChanged(lastName: value),
+      validator: required('Nom requis'),
+    );
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(widget.title, style: text.titleSmall),
-            if (widget.tariff != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(color: Charte.paleGreen, borderRadius: BorderRadius.circular(99)),
-                child: Text(widget.tariff!, style: text.labelSmall?.copyWith(letterSpacing: 0, color: Charte.shadowGreen)),
-              ),
-          ],
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: widget.title, style: text.titleMedium),
+              if (widget.tariff != null) TextSpan(text: ', ${widget.tariff}'),
+            ],
+          ),
+          style: text.bodyLarge,
         ),
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _firstName,
-                decoration: const InputDecoration(labelText: 'Prénom'),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                autofillHints: widget.isBooker ? const [AutofillHints.givenName] : null,
-                onChanged: (value) => widget.onChanged(firstName: value),
-                validator: (value) => (value?.trim().isEmpty ?? true) ? 'Prénom requis' : null,
-              ),
-            ),
-            SizedBox(width: widget.gap),
-            Expanded(
-              child: TextFormField(
-                controller: _lastName,
-                decoration: const InputDecoration(labelText: 'Nom'),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                autofillHints: widget.isBooker ? const [AutofillHints.familyName] : null,
-                onChanged: (value) => widget.onChanged(lastName: value),
-                validator: (value) => (value?.trim().isEmpty ?? true) ? 'Nom requis' : null,
-              ),
-            ),
-          ],
+        const SizedBox(height: Valeurs.espace4),
+        LayoutBuilder(
+          // Side by side, unless a large text leaves no room to read the names
+          builder: (context, constraints) => constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 240
+              ? Column(
+                  children: [
+                    firstName,
+                    const SizedBox(height: Valeurs.espace12),
+                    lastName,
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: firstName),
+                    const SizedBox(width: Valeurs.espace16),
+                    Expanded(child: lastName),
+                  ],
+                ),
         ),
       ],
     );

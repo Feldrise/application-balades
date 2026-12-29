@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'dart:convert';
 
 import 'package:balade/features/admin/design/design.dart';
@@ -190,7 +191,7 @@ void main() {
         expect(find.text('Brocéliande'), findsOneWidget);
         expect(tester.getTopLeft(find.text('Lieu et logistique')).dy, lessThan(tester.getTopLeft(rennes).dy));
         expect(tester.getTopLeft(rennes).dy, lessThan(tester.getTopLeft(_field('Lieu général')).dy));
-        expect(find.byIcon(Icons.check), findsNothing, reason: 'no zone chosen beforehand');
+        expect(find.byIcon(LucideIcons.check), findsNothing, reason: 'no zone chosen beforehand');
         expect(tester.takeException(), isNull);
       });
     });

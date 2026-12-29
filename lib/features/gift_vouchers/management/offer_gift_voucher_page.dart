@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
@@ -94,7 +95,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
         children: [
           ManagementPageHeader(
             title: 'Offrir un bon',
-            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(Icons.arrow_back)),
+            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(LucideIcons.arrowLeft)),
           ),
           Expanded(
             child: SingleChildScrollView(

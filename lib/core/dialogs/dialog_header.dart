@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:flutter/material.dart';
 
 class DialogHeader extends StatelessWidget {
@@ -38,7 +39,7 @@ class DialogHeader extends StatelessWidget {
           // The closing button
           if (isClosable)
             IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(LucideIcons.x),
               iconSize: 22,
               color: Theme.of(context).colorScheme.onSurface,
               onPressed: () {

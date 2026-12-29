@@ -63,7 +63,7 @@ void main() {
     final api = FakeApi();
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/nulle-part', size: phone);
-      expect(tester.getSemantics(find.text('Cette page n\'existe pas')), isSemantics(label: 'Cette page n\'existe pas', isHeader: true));
+      expect(tester.getSemantics(find.text('Cette page est introuvable')), isSemantics(label: 'Cette page est introuvable', isHeader: true));
     });
     semantics.dispose();
   });
@@ -72,7 +72,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     final api = FakeApi(rambles: [balade(1, inDays: 10)]);
     await withFakeApi(api, () async {
-      await pumpPublicApp(tester, api: api, location: '/balades', size: phone);
+      await pumpPublicApp(tester, api: api, location: '/balades', size: desktop);
       await tester.enterText(find.byType(TextField).first, 'champignons');
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp('Rechercher une balade')), findsOneWidget);

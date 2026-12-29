@@ -1,8 +1,9 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/widgets/ramble_sheet_actions.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,16 +45,16 @@ class SheetRamblePanel extends ConsumerWidget {
                   children: [
                     if (canEdit)
                       FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: Charte.shadowGreen, visualDensity: VisualDensity.compact),
+                        style: FilledButton.styleFrom(backgroundColor: Valeurs.couleurVert, visualDensity: VisualDensity.compact),
                         onPressed: () => context.go('/admin/modifier-balade/${ramble.id}'),
-                        icon: const Icon(Icons.edit, size: 16),
+                        icon: const Icon(LucideIcons.pencil, size: 16),
                         label: const Text('Modifier'),
                       ),
                     if (canDuplicate)
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
                         onPressed: () => duplicateRamble(context, ref, ramble),
-                        icon: const Icon(Icons.copy, size: 16),
+                        icon: const Icon(LucideIcons.copy, size: 16),
                         label: const Text('Dupliquer'),
                       ),
                   ],
@@ -77,12 +78,12 @@ class SheetRamblePanel extends ConsumerWidget {
             onTap: () => launchUrl(Uri.parse(documents!), mode: LaunchMode.externalApplication),
             child: Row(
               children: [
-                const Icon(Icons.description_outlined, size: 18, color: Charte.shadowGreen),
+                const Icon(LucideIcons.fileText, size: 18, color: Valeurs.couleurVert),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Documents complémentaires', style: theme.textTheme.labelLarge?.copyWith(color: Charte.shadowGreen)),
+                  child: Text('Documents complémentaires', style: theme.textTheme.labelLarge?.copyWith(color: Valeurs.couleurVert)),
                 ),
-                const Icon(Icons.open_in_new, size: 16, color: Charte.shadowGreen),
+                const Icon(LucideIcons.externalLink, size: 16, color: Valeurs.couleurVert),
               ],
             ),
           ),

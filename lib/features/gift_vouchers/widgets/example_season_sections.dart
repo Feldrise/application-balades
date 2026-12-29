@@ -1,9 +1,10 @@
+import 'package:balade/features/gift_vouchers/widgets/gift_sale_sections.dart';
 import 'package:balade/features/gift_vouchers/example_season.dart';
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -21,134 +22,52 @@ class GiftTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
     final text = Theme.of(context).textTheme;
     final steps = [
-      (Icons.card_giftcard, 'Aujourd\'hui', 'Vous offrez le bon. Il est valable 12 mois.'),
+      ('Aujourd\'hui', 'Vous offrez le bon. Il est valable 12 mois.'),
       (
-        Icons.event_note_outlined,
         'Au fil de l\'année',
         'Les balades sont publiées au fur et à mesure, au moins un mois avant la date, souvent plus : le temps de choisir et de s\'organiser.',
       ),
-      (
-        Icons.forest_outlined,
-        'Surtout de mars à novembre',
-        'La belle saison. En $exampleYear : $exampleOutings sorties, dont $examplePayableOutings payables avec un bon.',
-      ),
-      (Icons.event_busy_outlined, voucherEndMonth(), 'Fin de validité. Le solde reste utilisable jusque-là.'),
+      ('Surtout de mars à novembre', 'La belle saison. En $exampleYear : $exampleOutings sorties, dont $examplePayableOutings payables avec un bon.'),
+      (voucherEndMonth(), 'Fin de validité. Le solde reste utilisable jusque-là.'),
     ];
-
-    Widget dot(IconData icon, bool first) => Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: first ? Charte.yellow : Charte.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: Charte.shadowGreen, width: 2),
-      ),
-      child: Icon(icon, size: 22, color: Charte.shadowGreen),
-    );
-    Widget words(String when, String what) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          when,
-          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: Charte.shadowGreen),
-        ),
-        const SizedBox(height: 4),
-        Text(what, style: text.bodyMedium?.copyWith(color: Charte.muted)),
-      ],
-    );
-
-    final frise = wide
-        ? Stack(
-            children: [
-              Positioned(left: 22, right: 22, top: 21, child: Container(height: 2, color: Charte.line)),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, (icon, at, what)) in steps.indexed) ...[
-                    if (i > 0) const SizedBox(width: 24),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [dot(icon, i == 0), const SizedBox(height: 12), words(at, what)]),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          )
-        : Column(
-            children: [
-              for (final (i, (icon, at, what)) in steps.indexed)
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        children: [
-                          dot(icon, i == 0),
-                          if (i < steps.length - 1) Expanded(child: Container(width: 2, color: Charte.line)),
-                        ],
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Padding(padding: const EdgeInsets.only(top: 6, bottom: 20), child: words(at, what)),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          );
-
-    return PublicGrid(
+    return PublicBlock(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeading(title: 'Quand pourront-ils l\'utiliser ?'),
-          SizedBox(height: wide ? 36 : 24),
-          frise,
+          const SizedBox(height: Valeurs.espace16),
+          GiftColumns(
+            children: [
+              for (final (moment, what) in steps)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(moment, style: text.titleMedium),
+                    Text(what, style: text.bodyLarge),
+                  ],
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-/// A photo of the example season, rounded, with an optional title over its bottom left.
+/// A photo of the example season, at the format of its box. Its title is written beside it, never over it.
 class ExamplePhoto extends StatelessWidget {
-  const ExamplePhoto(this.asset, {super.key, this.radius = 16, this.caption});
+  const ExamplePhoto(this.asset, {super.key, this.borderRadius = const BorderRadius.all(Radius.circular(Valeurs.coinVignette))});
 
   final String asset;
-  final double radius;
-  final String? caption;
+  final BorderRadius borderRadius;
 
   @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(asset, fit: BoxFit.cover, excludeFromSemantics: true),
-          if (caption != null)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 28, 14, 12),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xcc0d1a10)]),
-                ),
-                child: Text(
-                  caption!,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: borderRadius,
+    child: SizedBox.expand(child: Image.asset(asset, fit: BoxFit.cover, excludeFromSemantics: true)),
+  );
 }
 
 /// « Ce que le bon leur ouvre »: a card by univers, its photo, its pitch and its balades of the example season, told
@@ -158,44 +77,26 @@ class GiftUnivers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
-    final text = Theme.of(context).textTheme;
-    return PublicGrid(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeading(title: 'Ce que le bon leur ouvre'),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(Icons.history, size: 16, color: Charte.muted),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  exampleNotice,
-                  style: text.bodySmall?.copyWith(color: Charte.muted, fontStyle: FontStyle.italic),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: wide ? 32 : 20),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth > 1000 ? 3 : (constraints.maxWidth > 600 ? 2 : 1);
-              final width = (constraints.maxWidth - 24 * (columns - 1)) / columns;
-              return Wrap(
-                spacing: 24,
-                runSpacing: 28,
-                children: [for (final univers in Univers.values) SizedBox(width: width, child: _UniversCard(univers))],
-              );
-            },
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeading(title: 'Ce que le bon leur ouvre'),
+        const SizedBox(height: Valeurs.espace8),
+        Text(exampleNotice, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: Valeurs.espace16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final room = constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+            final columns = room > 1000 ? 3 : (room > 600 ? 2 : 1);
+            final width = (constraints.maxWidth - Valeurs.espace24 * (columns - 1)) / columns;
+            return Wrap(
+              spacing: Valeurs.espace24,
+              runSpacing: Valeurs.espace24,
+              children: [for (final univers in Univers.values) SizedBox(width: width, child: _UniversCard(univers))],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -208,31 +109,28 @@ class _UniversCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: Charte.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Charte.line),
-      ),
+    return PublicBlock(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AspectRatio(
-            aspectRatio: 16 / 10,
-            child: ExamplePhoto(univers.photo, radius: 19, caption: univers.title),
+            aspectRatio: 4 / 3,
+            child: ExamplePhoto(univers.photo, borderRadius: const BorderRadius.vertical(top: Radius.circular(Valeurs.coinBloc))),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            padding: const EdgeInsets.all(Valeurs.espace24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(univers.pitch, style: text.bodyMedium?.copyWith(color: Charte.muted)),
-                const SizedBox(height: 12),
-                Text('En $exampleYear', style: text.labelMedium?.copyWith(color: Charte.shadowGreen, letterSpacing: 1)),
-                const SizedBox(height: 6),
+                Semantics(header: true, headingLevel: 3, child: Text(univers.title, style: text.titleLarge)),
+                const SizedBox(height: Valeurs.espace8),
+                Text(univers.pitch, style: text.bodyLarge),
+                const SizedBox(height: Valeurs.espace12),
+                Text('En $exampleYear', style: text.bodySmall),
                 for (final balade in univers.balades)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    padding: const EdgeInsets.only(top: Valeurs.espace8),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -240,16 +138,13 @@ class _UniversCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(balade.title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                              Text('${balade.place} · ${balade.months}', style: text.bodySmall?.copyWith(color: Charte.muted)),
+                              Text(balade.title, style: text.titleSmall),
+                              Text('${balade.place} · ${balade.months}', style: text.bodySmall),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${balade.adult}\u00a0€',
-                          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w900, color: Charte.shadowGreen),
-                        ),
+                        const SizedBox(width: Valeurs.espace8),
+                        Text('${balade.adult}\u00a0€', style: text.titleSmall),
                       ],
                     ),
                   ),
@@ -278,31 +173,24 @@ class VoucherIdeas extends StatelessWidget {
     if (ideas.isEmpty) return const SizedBox.shrink();
     final tariffs = offersOnTheExamples(payable) ? ' (tarifs $exampleYear)' : '';
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: const EdgeInsets.only(top: Valeurs.espace24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Avec $amount\u00a0€, par exemple$tariffs', style: text.labelMedium?.copyWith(color: Charte.muted)),
-          const SizedBox(height: 10),
+          Text('Avec $amount\u00a0€, par exemple$tariffs', style: text.titleMedium),
           for (final idea in ideas)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(top: Valeurs.espace12),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 64,
-                    height: 48,
-                    child: idea.example != null
-                        ? ExamplePhoto(idea.example!.photoAsset, radius: 10)
-                        : RambleCover(ramble: idea.ramble!, borderRadius: BorderRadius.circular(10)),
-                  ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 64, height: 48, child: idea.example != null ? ExamplePhoto(idea.example!.photoAsset) : RambleCover(ramble: idea.ramble)),
+                  const SizedBox(width: Valeurs.espace12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(idea.title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                        Text('${adultPlaces(idea.places)} à ${euros(idea.adult)}', style: text.bodySmall?.copyWith(color: Charte.muted)),
+                        Text(idea.title, style: text.titleSmall),
+                        Text('${adultPlaces(idea.places)} à ${euros(idea.adult)}', style: text.bodyLarge),
                       ],
                     ),
                   ),

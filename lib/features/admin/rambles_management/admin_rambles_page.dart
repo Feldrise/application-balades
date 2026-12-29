@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/admin/rambles_management/widgets/ramble_row.dart';
@@ -28,7 +29,7 @@ class AdminRamblesPage extends ConsumerWidget {
         ManagementPageHeader(
           title: 'Balades',
           subtitle: rambles.hasValue ? '$count ${count > 1 ? 'balades' : 'balade'} · ${query.filter.label.toLowerCase()}' : null,
-          actions: [if (canCreate) ManagementHeaderButton(label: 'Nouvelle balade', icon: Icons.add, onPressed: () => context.go('/admin/nouvelle-balade'))],
+          actions: [if (canCreate) ManagementHeaderButton(label: 'Nouvelle balade', icon: LucideIcons.plus, onPressed: () => context.go('/admin/nouvelle-balade'))],
           bottom: ManagementHeaderSearchField(
             hint: 'Rechercher une balade, un lieu, un guide',
             onChanged: (value) => ref.read(rambleListQueryProvider.notifier).update((q) => q.copyWith(search: value)),
@@ -40,7 +41,7 @@ class AdminRamblesPage extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => Center(
               child: ManagementEmptyState(
-                icon: Icons.cloud_off,
+                icon: LucideIcons.cloudOff,
                 title: 'Impossible de charger les balades',
                 message: 'Vérifiez votre connexion puis réessayez.',
                 action: FilledButton(onPressed: () => ref.invalidate(managedRamblesProvider), child: const Text('Réessayer')),
@@ -77,7 +78,7 @@ class _RamblesList extends ConsumerWidget {
             ManagementPanel(
               children: [
                 ManagementEmptyState(
-                  icon: Icons.landscape_outlined,
+                  icon: LucideIcons.mountain,
                   title: 'Aucune balade',
                   message: 'Aucune balade ne correspond à ces filtres.',
                   action: OutlinedButton(onPressed: () => ref.invalidate(rambleListQueryProvider), child: const Text('Effacer les filtres')),

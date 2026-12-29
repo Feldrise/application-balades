@@ -1,15 +1,21 @@
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
-/// The keyboard focus ring of the custom controls: a 2 px [color] outline drawn [gap] px outside [child] while the
+/// The keyboard focus ring of the custom controls: a 3 px [color] outline drawn [gap] px outside [child] while the
 /// focus is on it, or on the [InkWell] inside it, and only in keyboard navigation (never after a touch). Nothing
 /// changes at rest.
 ///
 /// Wrap the control from outside its clipping `Material`, so the ring is not cut off: `FocusRing(borderRadius:
-/// BorderRadius.circular(16), child: Material(…, child: InkWell(…)))`. On the shadow green of the footer, pass
-/// `color: Charte.yellow`.
+/// BorderRadius.circular(Valeurs.coinBloc), child: Material(…, child: InkWell(…)))`. On the green of the footer, pass
+/// `color: Valeurs.couleurSurface`.
 class FocusRing extends StatefulWidget {
-  const FocusRing({super.key, required this.child, this.borderRadius = const BorderRadius.all(Radius.circular(8)), this.color = Charte.ink, this.gap = 2});
+  const FocusRing({
+    super.key,
+    required this.child,
+    this.borderRadius = const BorderRadius.all(Radius.circular(Valeurs.coinVignette)),
+    this.color = Valeurs.couleurEncre,
+    this.gap = 3,
+  });
 
   final Widget child;
 
@@ -19,7 +25,7 @@ class FocusRing extends StatefulWidget {
   final double gap;
 
   /// The width of the ring.
-  static const double width = 2;
+  static const double width = 3;
 
   @override
   State<FocusRing> createState() => _FocusRingState();

@@ -1,8 +1,9 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -42,7 +43,7 @@ class RambleRow extends StatelessWidget {
               children: [
                 Text(
                   ramble.title,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -99,7 +100,7 @@ class RambleTableRow extends StatelessWidget {
               children: [
                 Text(
                   ramble.title,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -164,8 +165,8 @@ class RambleThumbnail extends StatelessWidget {
     final placeholder = Container(
       width: size,
       height: size,
-      color: Charte.paleGreen,
-      child: Icon(Icons.landscape, size: size / 2, color: Charte.shadowGreen),
+      color: Valeurs.couleurFond,
+      child: Icon(LucideIcons.mountain, size: size / 2, color: Valeurs.couleurVert),
     );
     final cover = ramble.coverImage;
     return ClipRRect(

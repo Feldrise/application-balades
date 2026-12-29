@@ -1,4 +1,4 @@
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// One figure of a [NumbersStrip].
@@ -32,12 +32,12 @@ class NumbersStrip extends StatelessWidget {
             for (final n in numbers)
               Container(
                 width: width,
-                color: n.highlighted ? Charte.paleGreen : null,
+                color: n.highlighted ? Valeurs.couleurFond : null,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(n.value, style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, color: n.color ?? Charte.ink)),
+                    Text(n.value, style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, color: n.color ?? Valeurs.couleurEncre)),
                     Text(n.label, style: theme.textTheme.bodySmall, maxLines: 2),
                   ],
                 ),

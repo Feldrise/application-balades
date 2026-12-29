@@ -23,7 +23,7 @@ Future<void> main() async {
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
-  static final _theme = a2Theme();
+  static final _theme = appTheme();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

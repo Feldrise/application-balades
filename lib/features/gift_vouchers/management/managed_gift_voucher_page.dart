@@ -1,9 +1,10 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/gift_vouchers/management/gift_voucher_access_gate.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,13 +45,13 @@ class _VoucherDetail extends ConsumerWidget {
         children: [
           ManagementPageHeader(
             title: voucher.value?.code ?? 'Bon cadeau',
-            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(Icons.arrow_back)),
+            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(LucideIcons.arrowLeft)),
           ),
           Expanded(
             child: voucher.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => ManagementEmptyState(
-                icon: Icons.error_outline,
+                icon: LucideIcons.circleAlert,
                 title: 'Impossible de charger ce bon cadeau',
                 message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null,
               ),
@@ -73,7 +74,7 @@ class _VoucherDetail extends ConsumerWidget {
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(foregroundColor: ManagementColors.cancelled),
                               onPressed: () => _cancel(context, ref, voucher),
-                              icon: const Icon(Icons.block, size: 18),
+                              icon: const Icon(LucideIcons.ban, size: 18),
                               label: const Text('Annuler le bon'),
                             ),
                           ),
@@ -111,7 +112,7 @@ class _Summary extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 130, child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted))),
+          SizedBox(width: 130, child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond))),
           Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
         ],
       ),
@@ -156,7 +157,7 @@ class _Uses extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: Charte.muted);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -176,7 +177,7 @@ class _Uses extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(use.rambleTitle, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                            Text(use.rambleTitle, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                             Text(
                               [if (use.rambleDate != null) _day.format(use.rambleDate!.toLocal()), use.guideName, 'réservation n° ${use.reservationId}'].join(' · '),
                               style: muted,
