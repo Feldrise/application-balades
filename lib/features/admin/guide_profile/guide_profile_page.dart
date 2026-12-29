@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/forms/form_layout.dart';
@@ -99,7 +100,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
     final permission = ref.watch(permissionProvider);
 
     if (guideState.status == CurrentGuideStatus.loading) {
-      return _page(body: const Center(child: CircularProgressIndicator()));
+      return _page(body: const Center(child: Loading()));
     }
 
     if (guideState.status == CurrentGuideStatus.unlinked) {
@@ -166,7 +167,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
                                 alignment: Alignment.centerRight,
                                 child: FilledButton.icon(
                                   onPressed: _paymentSaving ? null : _savePaymentConfig,
-                                  icon: _paymentSaving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LucideIcons.creditCard),
+                                  icon: _paymentSaving ? const Loading.small() : const Icon(LucideIcons.creditCard),
                                   label: const Text('Enregistrer la configuration de paiement'),
                                 ),
                               ),

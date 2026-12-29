@@ -1,4 +1,3 @@
-import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -105,18 +104,11 @@ class RambleTableRow extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            WholeWords(
-              child: Text(ramble.title, style: TableText.name(context), maxLines: TableText.lines(context)),
-            ),
-            if (place.isNotEmpty)
-              WholeWords(
-                child: Text(place, style: TableText.detail(context), maxLines: TableText.lines(context)),
-              ),
+            CellText(ramble.title, style: TableText.name(context)),
+            if (place.isNotEmpty) CellText(place, style: TableText.detail(context)),
           ],
         ),
-        WholeWords(
-          child: Text(_guides(ramble), style: TableText.cell(context), maxLines: TableText.lines(context, most: 2)),
-        ),
+        CellText(_guides(ramble), style: TableText.cell(context), most: 2),
         PlacesCount(ramble: ramble),
         RambleStatusLabel(ramble: ramble, dense: true),
       ],

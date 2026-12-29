@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
@@ -120,13 +120,15 @@ class PageHeading extends StatelessWidget {
         Semantics(
           header: true,
           headingLevel: 1,
-          child: WholeWords(child: Text(title, style: text.displayLarge)),
+          child: CleanBreaks(child: Text(title, style: text.displayLarge)),
         ),
         if (lead != null) ...[
           const SizedBox(height: Valeurs.espace16),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: Text(lead!, style: text.bodyLarge?.copyWith(fontSize: PublicLayout.isWide(context) ? Valeurs.texte20 : Valeurs.texte17)),
+            child: CleanBreaks(
+              child: Text(lead!, style: text.bodyLarge?.copyWith(fontSize: PublicLayout.isWide(context) ? Valeurs.texte20 : Valeurs.texte17)),
+            ),
           ),
         ],
       ],
@@ -147,7 +149,7 @@ class SectionHeading extends StatelessWidget {
     final heading = Semantics(
       header: true,
       headingLevel: 2,
-      child: WholeWords(child: Text(title, style: Theme.of(context).textTheme.headlineMedium)),
+      child: CleanBreaks(child: Text(title, style: Theme.of(context).textTheme.headlineMedium)),
     );
     if (trailing == null) return heading;
     return SizedBox(

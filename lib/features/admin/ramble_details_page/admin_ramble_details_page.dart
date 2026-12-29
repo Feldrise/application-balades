@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
@@ -56,7 +57,7 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
   Widget build(BuildContext context) {
     final sheet = ref.watch(rambleSheetProvider(widget.rambleId));
     return sheet.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: Loading()),
       error: (error, _) => ManagementScrollPage(
         header: ManagementPageHeader(
           title: 'Feuille de balade',
@@ -76,7 +77,7 @@ class _AdminRambleDetailsPageState extends ConsumerState<AdminRambleDetailsPage>
     final canDuplicate = canEdit && canCreateBalade(permission, ref.watch(isFunctionalGuideProvider));
     final canCancel = !ramble.isCancelled && canDeleteRamble(permission, ramble, guideId);
     final presence = _presence = canMarkPresence(permission, ramble, guideId) ? ref.watch(presenceSyncProvider(widget.rambleId)) : null;
-    final desktop = ManagementBreakpoints.isDesktop(context);
+    final desktop = ManagementBreakpoints.hasTable(context);
 
     final reservations = SheetReservations(sheet: sheet, wide: desktop, onChanged: _reload, presence: presence);
     final ramblePanel = SheetRamblePanel(

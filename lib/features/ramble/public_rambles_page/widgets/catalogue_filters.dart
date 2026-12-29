@@ -117,7 +117,8 @@ class _CatalogueFiltersState extends State<CatalogueFilters> {
                           child: Text(
                             // Folded, the choices still show
                             chosen.isEmpty ? 'Choisir un lieu, une date, un guide' : 'Vos choix : ${chosen.join(', ')}',
-                            style: text.labelLarge?.copyWith(color: Valeurs.couleurVert),
+                            // A place chosen reads in ink, at 7:1
+                            style: text.labelLarge?.copyWith(color: chosen.isEmpty ? Valeurs.couleurVert : Valeurs.couleurEncre),
                           ),
                         ),
                         const SizedBox(width: Valeurs.espace8),

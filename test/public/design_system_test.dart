@@ -1,3 +1,4 @@
+import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -12,6 +13,7 @@ import '../gift_vouchers/gift_voucher_api.dart';
 import '../management/management_app.dart';
 import '../reservations/booker_app.dart';
 import '../support/fonts.dart';
+import '../support/large_text.dart';
 import 'public_app.dart';
 
 /// What the design system asks of every public page: one yellow button, one scene, texts and targets big enough, a page
@@ -57,6 +59,9 @@ const _visited = [
   '/nulle-part',
 ];
 const _booked = ['/mes-reservations', '/mes-reservations/12', '/mes-reservations/12/confirmer', '/mes-reservations/13/paiement', '/mes-reservations/14/payee'];
+
+/// What holds texts that belong to a drawing: the voucher drawn to scale, and the initials in place of a portrait.
+const _drawings = {VoucherPreview, GuidePhoto};
 
 /// Opens [location] as a visitor, or as the booker of three reservations, and runs [check] on it.
 Future<void> _onPage(WidgetTester tester, String location, {required bool booked, required Size size, required Future<void> Function() check}) =>
@@ -111,11 +116,24 @@ void main() {
       });
     }
 
-    testWidgets('$location, $who: holds at 390 px with a text twice as large', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _onPage(tester, location, booked: booked, size: phone, check: () async => expectNoOverflow(tester));
-    });
+    for (final (name, size) in [('at 390 px', const Size(390, 9000)), ('on desktop', const Size(1440, 9000))]) {
+      testWidgets('$location, $who: $name, a text twice as large is twice as large, and reads whole', (tester) async {
+        await atTwiceTheText(
+          tester,
+          () => _onPage(
+            tester,
+            location,
+            booked: booked,
+            size: size,
+            check: () async {
+              expect(shrunkTexts(tester, drawings: _drawings), isEmpty);
+              expect(unreadableTexts(tester).where((text) => !text.contains('XXXX-XXXX')), isEmpty);
+              expectNoOverflow(tester);
+            },
+          ),
+        );
+      });
+    }
 
     testWidgets('$location, $who: every target is 44 px at least, and has a name', (tester) async {
       final semantics = tester.ensureSemantics();

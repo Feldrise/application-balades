@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/motion.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/dashed_shape.dart';
@@ -75,7 +75,7 @@ class _CallToActionButtonState extends State<CallToActionButton> {
                   child: Center(
                     widthFactor: widget.expand ? null : 1,
                     heightFactor: 1,
-                    child: WholeWords(
+                    child: CleanBreaks(
                       child: Text(widget.label, style: style, textAlign: TextAlign.center),
                     ),
                   ),

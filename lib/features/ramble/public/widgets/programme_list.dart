@@ -239,7 +239,7 @@ class _OtherDates extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('Aussi', style: muted),
-        for (final date in dates.take(_shown)) UnderlinedLink(label: label(date), isDate: true, onTap: () => context.go('/balades/${date.id}')),
+        for (final date in dates.take(_shown)) UnderlinedLink(label: label(date), inInk: true, onTap: () => context.go('/balades/${date.id}')),
         if (more > 0) Text('et ${more == 1 ? 'une autre date' : '$more autres dates'}', style: muted),
       ],
     );

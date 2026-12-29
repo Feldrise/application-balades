@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
@@ -30,7 +30,7 @@ class StatusText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = WholeWords(
+    final words = CleanBreaks(
       child: Text(
         label,
         textAlign: textAlign,

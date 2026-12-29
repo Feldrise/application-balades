@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:file_picker/file_picker.dart';
@@ -46,7 +47,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
                   child: Builder(
                     builder: (context) {
                       if (_isLoading) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(child: Loading());
                       }
 
                       if (widget.imageFile != null) {
@@ -55,8 +56,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
 
                       return Image.network(
                         widget.networkImageUrl,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Icon(LucideIcons.cloudUpload, color: Valeurs.couleurTexteSecond, size: widget.size * 0.7),
+                        errorBuilder: (context, error, stackTrace) => Icon(LucideIcons.cloudUpload, color: Valeurs.couleurTexteSecond, size: widget.size * 0.7),
                         fit: BoxFit.cover,
                       );
                     },

@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/features/admin/design/management_field.dart';
 import 'package:balade/features/navigation/public/choice_button.dart';
 import 'package:balade/features/navigation/public/message.dart';
@@ -381,9 +382,8 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     child: TextFormField(
                       controller: _meetingLocationController,
                       decoration: InputDecoration(
-                        hintMaxLines: 8,
                         maintainHintSize: false,
-                        hintText: 'https://maps.google.com/… ou 48.8566, 2.3522',
+                        hint: CleanBreaks(child: Text('https://maps.google.com/… ou 48.8566, 2.3522', style: Theme.of(context).inputDecorationTheme.hintStyle)),
                         helperText: _meetingLatitudeController.text.isNotEmpty && _meetingLongitudeController.text.isNotEmpty
                             ? 'Latitude et longitude renseignées ci-dessous'
                             : null,

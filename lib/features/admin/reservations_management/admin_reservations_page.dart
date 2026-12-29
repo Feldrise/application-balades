@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -102,7 +103,7 @@ class _AdminReservationsPageState extends ConsumerState<AdminReservationsPage> {
             children: [
               const ReservationStatusFilter(),
               const SizedBox(height: Valeurs.espace8),
-              _Content(onOpen: _open, onReload: _reload, onSort: _onSort, onFilters: _openFilters, onClearFilters: _clearFilters, table: isDesktop),
+              _Content(onOpen: _open, onReload: _reload, onSort: _onSort, onFilters: _openFilters, onClearFilters: _clearFilters, desktop: isDesktop),
             ],
           ),
         ),
@@ -119,7 +120,7 @@ class _Content extends ConsumerWidget {
     required this.onSort,
     required this.onFilters,
     required this.onClearFilters,
-    required this.table,
+    required this.desktop,
   });
 
   final ValueChanged<Reservation> onOpen;
@@ -127,7 +128,10 @@ class _Content extends ConsumerWidget {
   final ValueChanged<String> onSort;
   final VoidCallback onFilters;
   final VoidCallback onClearFilters;
-  final bool table;
+
+  /// The bulk actions and the sorts of a desktop screen: in the headings of the table, or above the rows that take its
+  /// place with a large text.
+  final bool desktop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -140,7 +144,8 @@ class _Content extends ConsumerWidget {
       return ManagementLoadError(title: 'Impossible de charger les réservations', message: state.error!, retry: onReload);
     }
 
-    final selectable = table && canBulkReservations(ref);
+    final table = ManagementBreakpoints.hasTable(context);
+    final selectable = desktop && canBulkReservations(ref);
     final bulk = selectable ? ref.watch(bulkActionsProvider) : null;
     final notifier = ref.read(bulkActionsProvider.notifier);
     final activeFilters = activeSheetFilters(state.filters);
@@ -157,7 +162,7 @@ class _Content extends ConsumerWidget {
         if (state.isLoading)
           const Padding(
             padding: EdgeInsets.only(right: Valeurs.espace12),
-            child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            child: Loading.small(),
           ),
         TextButton.icon(
           onPressed: onFilters,
@@ -192,6 +197,26 @@ class _Content extends ConsumerWidget {
     Widget sortable(String label, String key) =>
         SortableHeading(label: label, active: state.sort.sortBy == key, ascending: state.sort.sortAscending, onSort: () => onSort(key));
     final first = selectable ? 1 : 0;
+    final selectAll = FocusRing(
+      gap: -FocusRing.width,
+      child: Checkbox(
+        key: const ValueKey('select-all-reservations'),
+        semanticLabel: 'Choisir toutes les réservations',
+        value: allSelected,
+        onChanged: (_) => allSelected ? notifier.clearSelection() : notifier.selectAll([for (final r in reservations) r.id]),
+      ),
+    );
+    final byBooker = sortable('Personne qui réserve', 'contact_email');
+    final byStatus = sortable('Statut', 'status');
+    Widget selection(Reservation reservation) => FocusRing(
+      gap: -FocusRing.width,
+      child: Checkbox(
+        key: ValueKey('select-reservation-${reservation.id}'),
+        semanticLabel: 'Choisir la réservation de ${bookerName(reservation)}',
+        value: bulk!.selectedReservationIds.contains(reservation.id),
+        onChanged: (_) => notifier.toggleSelection(reservation.id),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,39 +225,31 @@ class _Content extends ConsumerWidget {
           caption: '$total réservation${total > 1 ? 's' : ''}',
           trailing: filters,
           columns: table ? reservationColumns(selectable: selectable) : null,
-          headings: {
-            if (selectable)
-              0: FocusRing(
-                gap: -FocusRing.width,
-                child: Checkbox(
-                  key: const ValueKey('select-all-reservations'),
-                  semanticLabel: 'Choisir toutes les réservations',
-                  value: allSelected,
-                  onChanged: (_) => allSelected ? notifier.clearSelection() : notifier.selectAll([for (final r in reservations) r.id]),
-                ),
-              ),
-            first: sortable('Personne qui réserve', 'contact_email'),
-            first + 3: sortable('Statut', 'status'),
-          },
+          headings: {if (selectable) 0: selectAll, first: byBooker, first + 3: byStatus},
           rows: [
+            if (desktop && !table)
+              Wrap(
+                spacing: Valeurs.espace24,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [if (selectable) selectAll else const SizedBox.shrink(), byBooker, byStatus],
+              ),
             for (final reservation in reservations)
               if (table)
                 ReservationTableRow(
                   reservation: reservation,
-                  selection: selectable
-                      ? FocusRing(
-                          gap: -FocusRing.width,
-                          child: Checkbox(
-                            key: ValueKey('select-reservation-${reservation.id}'),
-                            semanticLabel: 'Choisir la réservation de ${bookerName(reservation)}',
-                            value: bulk!.selectedReservationIds.contains(reservation.id),
-                            onChanged: (_) => notifier.toggleSelection(reservation.id),
-                          ),
-                        )
-                      : null,
+                  selection: selectable ? selection(reservation) : null,
                   selected: bulk?.selectedReservationIds.contains(reservation.id) ?? false,
                   onOpen: () => onOpen(reservation),
                   onChanged: changed,
+                )
+              else if (selectable)
+                Row(
+                  children: [
+                    selection(reservation),
+                    Expanded(
+                      child: ReservationRow(reservation: reservation, onOpen: () => onOpen(reservation), onChanged: changed),
+                    ),
+                  ],
                 )
               else
                 ReservationRow(reservation: reservation, onOpen: () => onOpen(reservation), onChanged: changed),

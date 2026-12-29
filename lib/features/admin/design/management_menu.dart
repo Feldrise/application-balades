@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -48,7 +48,7 @@ class ManagementMenu extends StatelessWidget {
       right: false,
       child: SizedBox(
         // A little wider for a large text, that keeps the same size from one place to the other
-        width: words ? 216 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.25) : 76,
+        width: words ? 216 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4) : 76,
         child: CustomScrollView(
           slivers: [
             SliverPadding(
@@ -79,8 +79,7 @@ class ManagementMenu extends StatelessWidget {
 
   Widget _bottom(BuildContext context) {
     final style = _Entry.style(context, _EntryLayout.column);
-    // As the bars of Material: past this size the words would take the page
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    final scaler = MediaQuery.textScalerOf(context);
 
     double widthOf(String label) {
       final painter = TextPainter(
@@ -93,52 +92,49 @@ class ManagementMenu extends StatelessWidget {
       return width < Valeurs.pageCible ? Valeurs.pageCible : width.ceilToDouble() + 6;
     }
 
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: scaler),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(Valeurs.espace4),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Each entry as wide as its longest word asks; a second line when they do not all fit
-              final lines = <List<int>>[[]];
-              final widths = [for (final (_, label) in entries) widthOf(label)];
-              var used = 0.0;
-              for (var i = 0; i < entries.length; i++) {
-                if (used + widths[i] > constraints.maxWidth && lines.last.isNotEmpty) {
-                  lines.add([]);
-                  used = 0;
-                }
-                lines.last.add(i);
-                used += widths[i];
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(Valeurs.espace4),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Each entry as wide as its longest word asks; a second line when they do not all fit
+            final lines = <List<int>>[[]];
+            final widths = [for (final (_, label) in entries) widthOf(label)];
+            var used = 0.0;
+            for (var i = 0; i < entries.length; i++) {
+              if (used + widths[i] > constraints.maxWidth && lines.last.isNotEmpty) {
+                lines.add([]);
+                used = 0;
               }
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final line in lines)
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final i in line)
-                            Expanded(
-                              flex: widths[i].round(),
-                              child: _Entry(
-                                icon: entries[i].$1,
-                                label: entries[i].$2,
-                                current: i == selected,
-                                onTap: () => onSelected(i),
-                                layout: _EntryLayout.column,
-                              ),
+              lines.last.add(i);
+              used += widths[i];
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final line in lines)
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final i in line)
+                          Expanded(
+                            flex: widths[i].round(),
+                            child: _Entry(
+                              icon: entries[i].$1,
+                              label: entries[i].$2,
+                              current: i == selected,
+                              onTap: () => onSelected(i),
+                              layout: _EntryLayout.column,
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
-                ],
-              );
-            },
-          ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -164,7 +160,7 @@ class _Entry extends StatelessWidget {
     final color = current ? Valeurs.couleurVert : Valeurs.couleurSurface;
     final corners = BorderRadius.circular(Valeurs.coinBouton);
     final sign = Icon(icon, color: color);
-    Widget word({TextAlign? align}) => WholeWords(
+    Widget word({TextAlign? align}) => CleanBreaks(
       child: Text(
         label,
         textAlign: align,

@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/themes/valeurs.dart';
@@ -14,7 +14,7 @@ class UnderlinedLink extends StatelessWidget {
     this.color = Valeurs.couleurVert,
     this.acts = false,
     this.semanticLabel,
-    this.isDate = false,
+    this.inInk = false,
   });
 
   final String label;
@@ -24,22 +24,22 @@ class UnderlinedLink extends StatelessWidget {
   final String? semanticLabel;
 
   /// A date, a place or a price reads in ink, at 7:1, even in a link: only its line keeps the [color].
-  final bool isDate;
+  final bool inInk;
 
   @override
   Widget build(BuildContext context) {
     return _TextTarget(
       onTap: onTap,
       link: !acts,
-      child: WholeWords(
+      child: CleanBreaks(
         child: Text(
           label,
           semanticsLabel: semanticLabel,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: isDate ? Valeurs.couleurEncre : color,
+            color: inInk ? Valeurs.couleurEncre : color,
             decoration: TextDecoration.underline,
             decorationColor: color,
-            decorationThickness: isDate ? 2 : 1.5,
+            decorationThickness: inInk ? 2 : 1.5,
           ),
         ),
       ),

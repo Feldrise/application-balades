@@ -11,6 +11,10 @@ abstract final class ManagementBreakpoints {
 
   static bool isDesktop(BuildContext context) => MediaQuery.sizeOf(context).width >= desktop;
 
+  /// Whether a table with columns holds on the screen: on desktop, unless the text is so large that its columns would cut
+  /// their words. The rows of a phone take its place.
+  static bool hasTable(BuildContext context) => isDesktop(context) && MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) >= 900;
+
   /// Horizontal padding of the page content.
   static double gutter(BuildContext context) => isDesktop(context) ? Valeurs.espace32 : Valeurs.espace16;
 }

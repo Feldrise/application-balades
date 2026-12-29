@@ -1,4 +1,3 @@
-import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/presence_sync.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/roll_call_widgets.dart';
@@ -153,12 +152,8 @@ class _ReservationRow extends StatelessWidget {
     final who = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        WholeWords(
-          child: Text(bookerName(reservation), style: TableText.name(context), maxLines: TableText.lines(context)),
-        ),
-        WholeWords(
-          child: Text(reservation.contactEmail, style: TableText.detail(context), maxLines: TableText.lines(context)),
-        ),
+        CellText(bookerName(reservation), style: TableText.name(context)),
+        CellText(reservation.contactEmail, style: TableText.detail(context)),
       ],
     );
     final badge = ChangeableStatusBadge(reservation: reservation, onChanged: (_) => onChanged());

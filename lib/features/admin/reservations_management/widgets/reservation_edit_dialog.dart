@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
@@ -69,7 +70,8 @@ class _ReservationEditDialogState extends ConsumerState<ReservationEditDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(reservation.contactEmail, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              if (reservation.ramble != null) Text(reservation.ramble!.title, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (reservation.ramble != null)
+                Text(reservation.ramble!.title, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               const SizedBox(height: 16),
               Text('Participants', style: theme.textTheme.titleSmall),
               if (reservation.hasSuccessfulPayment) ...[
@@ -88,10 +90,7 @@ class _ReservationEditDialogState extends ConsumerState<ReservationEditDialog> {
       ),
       actions: [
         TextButton(onPressed: _isLoading ? null : () => Navigator.of(context).pop(), child: const Text('Annuler')),
-        FilledButton(
-          onPressed: _isLoading ? null : _save,
-          child: _isLoading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Enregistrer'),
-        ),
+        FilledButton(onPressed: _isLoading ? null : _save, child: _isLoading ? const Loading.small() : const Text('Enregistrer')),
       ],
     );
   }

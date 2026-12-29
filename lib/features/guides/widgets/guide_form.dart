@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'dart:convert';
 
@@ -124,7 +125,7 @@ class GuideFormState extends ConsumerState<GuideForm> {
                   label: 'Prénom',
                   child: TextFormField(
                     controller: _firstNameController,
-                    decoration: const InputDecoration(hintText: 'Ex: Jean'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: 'Ex: Jean'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -133,7 +134,7 @@ class GuideFormState extends ConsumerState<GuideForm> {
                   label: 'Nom',
                   child: TextFormField(
                     controller: _lastNameController,
-                    decoration: const InputDecoration(hintText: 'Ex: Dupont'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: 'Ex: Dupont'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -142,7 +143,10 @@ class GuideFormState extends ConsumerState<GuideForm> {
                   label: 'Adresse e-mail',
                   child: TextFormField(
                     controller: _emailController,
-                    decoration: const InputDecoration(hintText: 'jean.dupont@email.com'),
+                    decoration: InputDecoration(
+                      maintainHintSize: false,
+                      hint: CleanBreaks(child: Text('jean.dupont@email.com', style: Theme.of(context).inputDecorationTheme.hintStyle)),
+                    ),
                     keyboardType: TextInputType.emailAddress,
                     validator: (value) => FormValidator.emailValidator(value, isRequired: true),
                   ),
@@ -152,7 +156,7 @@ class GuideFormState extends ConsumerState<GuideForm> {
                   label: 'Téléphone',
                   child: PhoneFormField(
                     controller: _phoneController,
-                    decoration: const InputDecoration(hintText: '06 12 34 56 78'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: '06 12 34 56 78'),
                     validator: (value) => FormValidator.phoneValidator(value, isRequired: false),
                   ),
                 ),
@@ -183,7 +187,9 @@ class GuideFormState extends ConsumerState<GuideForm> {
                       for (final level in kCertificationLevelLabels.keys)
                         DropdownMenuItem(
                           value: level,
-                          child: Row(children: [Icon(kCertificationLevelIcons[level], size: 20), const SizedBox(width: 8), Text(kCertificationLevelLabels[level] ?? '')]),
+                          child: Row(
+                            children: [Icon(kCertificationLevelIcons[level], size: 20), const SizedBox(width: 8), Text(kCertificationLevelLabels[level] ?? '')],
+                          ),
                         ),
                     ],
                     onChanged: (value) {
@@ -201,7 +207,12 @@ class GuideFormState extends ConsumerState<GuideForm> {
                     label: 'Spécialités',
                     child: TextFormField(
                       controller: _specialtiesController,
-                      decoration: const InputDecoration(hintText: 'Ex: Botanique, Ornithologie, Mycologie...', alignLabelWithHint: true),
+                      decoration: const InputDecoration(
+                        hintMaxLines: 8,
+                        maintainHintSize: false,
+                        hintText: 'Ex: Botanique, Ornithologie, Mycologie...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 2,
                     ),
                   ),
@@ -212,7 +223,12 @@ class GuideFormState extends ConsumerState<GuideForm> {
                     label: 'Langues parlées',
                     child: TextFormField(
                       controller: _languagesController,
-                      decoration: const InputDecoration(hintText: 'Ex: Français, Anglais, Espagnol...', alignLabelWithHint: true),
+                      decoration: const InputDecoration(
+                        hintMaxLines: 8,
+                        maintainHintSize: false,
+                        hintText: 'Ex: Français, Anglais, Espagnol...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 2,
                     ),
                   ),
@@ -223,7 +239,12 @@ class GuideFormState extends ConsumerState<GuideForm> {
                     label: 'Expérience professionnelle',
                     child: TextFormField(
                       controller: _experienceController,
-                      decoration: const InputDecoration(hintText: 'Décrivez votre parcours et vos expériences en tant que guide nature...', alignLabelWithHint: true),
+                      decoration: const InputDecoration(
+                        hintMaxLines: 8,
+                        maintainHintSize: false,
+                        hintText: 'Décrivez votre parcours et vos expériences en tant que guide nature...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 4,
                     ),
                   ),
@@ -239,7 +260,12 @@ class GuideFormState extends ConsumerState<GuideForm> {
                     label: 'Biographie',
                     child: TextFormField(
                       controller: _bioController,
-                      decoration: const InputDecoration(hintText: 'Présentez-vous aux futurs participants de vos balades...', alignLabelWithHint: true),
+                      decoration: const InputDecoration(
+                        hintMaxLines: 8,
+                        maintainHintSize: false,
+                        hintText: 'Présentez-vous aux futurs participants de vos balades...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 6,
                     ),
                   ),
@@ -254,7 +280,7 @@ class GuideFormState extends ConsumerState<GuideForm> {
                   label: 'Nom du contact d\'urgence',
                   child: TextFormField(
                     controller: _emergencyContactNameController,
-                    decoration: const InputDecoration(hintText: 'Ex: Marie Dupont'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: 'Ex: Marie Dupont'),
                   ),
                 ),
 
@@ -262,7 +288,7 @@ class GuideFormState extends ConsumerState<GuideForm> {
                   label: 'Téléphone du contact d\'urgence',
                   child: PhoneFormField(
                     controller: _emergencyContactPhoneController,
-                    decoration: const InputDecoration(hintText: '06 12 34 56 78'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: '06 12 34 56 78'),
                     validator: (value) => FormValidator.phoneValidator(value, isRequired: false),
                   ),
                 ),

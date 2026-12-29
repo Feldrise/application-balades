@@ -1,4 +1,5 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -28,7 +29,7 @@ class GuideSmallCard extends StatelessWidget {
           future: GuidesService.instance.fetchGuide(guideId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: Loading());
             }
 
             if (snapshot.hasError || !snapshot.hasData) {
@@ -53,7 +54,7 @@ class GuideSmallCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      WholeWords(
+                      CleanBreaks(
                         child: Text('${guide.firstName} ${guide.lastName}', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       ),
                       if (certification != null)

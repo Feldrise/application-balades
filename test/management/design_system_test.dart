@@ -15,6 +15,7 @@ import '../gift_vouchers/gift_voucher_api.dart';
 import '../public/public_app.dart' show expectNoOverflow;
 import '../support/fake_url_launcher.dart';
 import '../support/fonts.dart';
+import '../support/large_text.dart';
 import 'management_app.dart';
 
 /// What the design system asks of the Espace guide: a green menu and dense tables, no scene, no ticket, no cover photo,
@@ -173,11 +174,18 @@ void main() {
       });
     }
 
-    testWidgets('$location, for $who: holds at 390 px with a text twice as large', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _onPage(tester, location, user, phone, () async => expectNoOverflow(tester));
-    });
+    for (final (name, size) in [('at 390 px', const Size(390, 9000)), ('on desktop', const Size(1440, 9000))]) {
+      testWidgets('$location, for $who: $name, a text twice as large is twice as large, and reads whole', (tester) async {
+        await atTwiceTheText(
+          tester,
+          () => _onPage(tester, location, user, size, () async {
+            expect(shrunkTexts(tester), isEmpty);
+            expect(unreadableTexts(tester), isEmpty);
+            expectNoOverflow(tester);
+          }),
+        );
+      });
+    }
 
     for (final (name, size) in [('on a phone', const Size(390, 9000)), ('on desktop', const Size(1440, 9000))]) {
       testWidgets('$location, for $who $name: every target is 44 px at least, and has a name', (tester) async {
@@ -240,6 +248,40 @@ void main() {
     await _onPage(tester, '/admin/reservations', _paymentsAdmin, desktop, () async {
       final step = tester.getTopLeft(find.text('Claire Exemple')).dy - tester.getTopLeft(find.text('Nadia Exemple')).dy;
       expect(step, lessThanOrEqualTo(56));
+    });
+  });
+
+  testWidgets('a long address reads whole in the table, at 13 px', (tester) async {
+    const address = 'marie-antoinette.de-la-foret-domaniale@association-des-amis-de-la-nature.example';
+    final api = _api()..reservations[0] = {..._reservations()[0], 'contact_email': address};
+    for (final location in ['/admin/reservations', '/admin/balade/1']) {
+      await withFakeApi(api, () async {
+        await pumpManagementApp(tester, api: api, location: location, user: _paymentsAdmin, size: desktop);
+        expect(find.text(address), findsOneWidget);
+        expect(shrunkTexts(tester, below: Valeurs.texte13), isEmpty, reason: location);
+        expect(unreadableTexts(tester), isEmpty, reason: location);
+        expectNoOverflow(tester);
+      });
+    }
+  });
+
+  testWidgets('with a text twice as large on desktop, one still sorts the reservations and acts on several', (tester) async {
+    await atTwiceTheText(
+      tester,
+      () => _onPage(tester, '/admin/reservations', _paymentsAdmin, desktop, () async {
+        expect(find.text('Statut'), findsWidgets);
+        await tester.tap(find.byKey(const ValueKey('select-all-reservations')));
+        await tester.pumpAndSettle();
+        expect(find.byWidgetPredicate((w) => w is Checkbox && w.value == true), findsNWidgets(5));
+        expect(shrunkTexts(tester), isEmpty);
+        expectNoOverflow(tester);
+      }),
+    );
+  });
+
+  testWidgets('the meeting point of a feuille de balade reads in ink', (tester) async {
+    await _onPage(tester, '/admin/balade/1', _paymentsAdmin, phone, () async {
+      expect(tester.widget<Text>(find.text('Parking de l\'étang').first).style?.color, Valeurs.couleurEncre);
     });
   });
 

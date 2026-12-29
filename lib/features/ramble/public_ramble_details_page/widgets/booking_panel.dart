@@ -161,7 +161,7 @@ class _OtherDatesState extends State<_OtherDates> {
         Semantics(header: true, headingLevel: 2, child: Text('Aussi le', style: Theme.of(context).textTheme.titleMedium)),
         for (final date in shown)
           UnderlinedLink(
-            isDate: true,
+            inInk: true,
             label: [
               '${dayInSentence(date.localDate!)} à ${date.hourText}',
               if (date.isFull) 'complet' else if (date.isFew) date.placesText.toLowerCase(),

@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/dialogs/closable_dialog.dart';
@@ -74,7 +75,7 @@ class _EditGuideDialogState extends ConsumerState<EditGuideDialog> {
           child: Builder(
             builder: (context) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+                return const SizedBox(height: 200, child: Center(child: Loading()));
               }
 
               if (snapshot.hasError) {
@@ -125,9 +126,7 @@ class _EditGuideDialogState extends ConsumerState<EditGuideDialog> {
                         padding: const EdgeInsets.only(top: 8),
                         child: FilledButton.icon(
                           onPressed: _linkingUser || _selectedUser == null ? null : _linkUser,
-                          icon: _linkingUser
-                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(LucideIcons.link2),
+                          icon: _linkingUser ? const Loading.small() : const Icon(LucideIcons.link2),
                           label: const Text('Lier'),
                         ),
                       ),

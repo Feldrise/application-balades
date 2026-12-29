@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/themes/dashed_shape.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
@@ -8,7 +9,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// The programme of a [month]: only the days of balades can be touched, in bold on the light background, outlined in red
+/// The programme of a [month]: only the days of balades can be touched, in bold ink on the light background, outlined in red
 /// dashes when everything is full that day; arrows to the previous and next month. Touching a day selects it, touching
 /// it again goes back to the whole month.
 class MonthCalendar extends StatelessWidget {
@@ -53,9 +54,10 @@ class MonthCalendar extends StatelessWidget {
       final number = Text('$day', maxLines: 1, softWrap: false);
       if (balades.isEmpty) {
         return ExcludeSemantics(
-          child: SizedBox(
-            height: 48,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: Center(
+              heightFactor: 1,
               child: DefaultTextStyle.merge(style: text.bodySmall, child: number),
             ),
           ),
@@ -95,11 +97,12 @@ class MonthCalendar extends StatelessWidget {
               child: InkWell(
                 onTap: () => onDaySelected(selected ? null : date),
                 child: ExcludeSemantics(
-                  child: SizedBox(
-                    height: Valeurs.pageCible,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Valeurs.pageCible),
                     child: Center(
+                      heightFactor: 1,
                       child: DefaultTextStyle.merge(
-                        style: text.labelMedium?.copyWith(fontWeight: FontWeight.w900, color: selected ? Valeurs.couleurSurface : color),
+                        style: text.labelMedium?.copyWith(fontWeight: FontWeight.w900, color: selected ? Valeurs.couleurSurface : Valeurs.couleurEncre),
                         child: number,
                       ),
                     ),
@@ -124,10 +127,9 @@ class MonthCalendar extends StatelessWidget {
               icon: const Icon(LucideIcons.chevronLeft),
             ),
             Expanded(
-              // Shrinks rather than breaking « Novembre » in the middle with a large text.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(capitalized(DateFormat('MMMM yyyy', 'fr').format(month)), maxLines: 1, softWrap: false, style: text.titleMedium),
+              // The year goes under the month with a large text
+              child: CleanBreaks(
+                child: Text(capitalized(DateFormat('MMMM yyyy', 'fr').format(month)), textAlign: TextAlign.center, style: text.titleMedium),
               ),
             ),
             IconButton(
@@ -137,41 +139,36 @@ class MonthCalendar extends StatelessWidget {
             ),
           ],
         ),
-        // The figures of a day fit a cell of about 40 px: they grow with the text up to 150 %, the label of each day
-        // telling the whole date anyway.
-        MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.5,
-          child: Column(
-            children: [
-              ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (final letter in const ['L', 'M', 'M', 'J', 'V', 'S', 'D'])
-                      Expanded(
-                        child: Text(
-                          letter,
-                          textAlign: TextAlign.center,
-                          style: text.labelSmall?.copyWith(fontWeight: FontWeight.w700),
-                        ),
+        Column(
+          children: [
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (final letter in const ['L', 'M', 'M', 'J', 'V', 'S', 'D'])
+                    Expanded(
+                      child: Text(
+                        letter,
+                        textAlign: TextAlign.center,
+                        style: text.labelSmall?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 4),
-              for (var week = 0; week * 7 < offset + days; week++)
-                Row(
-                  children: [
-                    for (var weekday = 0; weekday < 7; weekday++)
-                      Expanded(
-                        child: switch (week * 7 + weekday - offset + 1) {
-                          final day when day >= 1 && day <= days => cell(day),
-                          _ => const SizedBox(height: 48),
-                        },
-                      ),
-                  ],
-                ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 4),
+            for (var week = 0; week * 7 < offset + days; week++)
+              Row(
+                children: [
+                  for (var weekday = 0; weekday < 7; weekday++)
+                    Expanded(
+                      child: switch (week * 7 + weekday - offset + 1) {
+                        final day when day >= 1 && day <= days => cell(day),
+                        _ => const SizedBox(height: 48),
+                      },
+                    ),
+                ],
+              ),
+          ],
         ),
         // Dashes tell a full day: their meaning is written when there is one
         if (someFull)

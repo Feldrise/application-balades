@@ -1,4 +1,6 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
+import 'package:balade/features/gift_vouchers/widgets/voucher_status.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/themes/valeurs.dart';
@@ -90,15 +92,11 @@ class VoucherBalanceCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final expiry = DateFormat('d MMMM y', 'fr').format(voucher.expiresAt.toLocal());
     final active = voucher.status == 'active';
-    final (label, tone, explanation) = switch (voucher.status) {
-      'expired' => ('Expiré', StatusTone.over, 'Ce bon a expiré : il ne peut plus être utilisé.'),
-      'exhausted' => ('Épuisé', StatusTone.plain, 'Ce bon a été entièrement utilisé.'),
-      'cancelled' => ('Annulé', StatusTone.over, 'Ce bon a été annulé : il ne peut plus être utilisé.'),
-      _ => (
-        'Valable',
-        StatusTone.good,
-        'Utilisable sur toutes les balades avec paiement en ligne. Saisissez le code au moment de payer une réservation confirmée.',
-      ),
+    final explanation = switch (voucher.status) {
+      'expired' => 'Ce bon a expiré : il ne peut plus être utilisé.',
+      'exhausted' => 'Ce bon a été entièrement utilisé.',
+      'cancelled' => 'Ce bon a été annulé : il ne peut plus être utilisé.',
+      _ => 'Utilisable sur toutes les balades avec paiement en ligne. Saisissez le code au moment de payer une réservation confirmée.',
     };
 
     return Semantics(
@@ -117,7 +115,7 @@ class VoucherBalanceCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  StatusText(label, tone: tone),
+                  StatusText(giftVoucherStatusLabel(voucher.status), tone: giftVoucherStatusTone(voucher.status)),
                   Text('Solde ${euros(voucher.balance / 100)}', style: text.headlineMedium),
                   Text('sur ${euros(voucher.initialAmount / 100)} au départ', style: text.bodyLarge),
                   Text(voucher.status == 'expired' ? 'Expiré le $expiry' : 'Valable jusqu\'au $expiry', style: text.bodyLarge),
@@ -126,7 +124,7 @@ class VoucherBalanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Valeurs.espace16),
-          Text(voucher.code, style: text.titleMedium),
+          CleanBreaks(child: Text(voucher.code, style: text.titleMedium)),
           Text(explanation, style: text.bodySmall),
           if (active) ...[
             const SizedBox(height: Valeurs.espace16),

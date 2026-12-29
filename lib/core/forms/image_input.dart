@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:file_picker/file_picker.dart';
@@ -48,7 +49,7 @@ class _ImageInputState extends State<ImageInput> {
                 child: Builder(
                   builder: (context) {
                     if (_isLoading) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(child: Loading());
                     }
 
                     if (widget.imageFile != null) {

@@ -33,7 +33,8 @@ class SheetHeader extends StatelessWidget {
             spacing: Valeurs.espace8,
             children: [
               Text(date == null ? 'Date à définir' : '${dayLong(date)}, ${ramble.hourText}', style: Theme.of(context).textTheme.bodyMedium),
-              if (place != null && place.isNotEmpty) UnderlinedLink(label: place, semanticLabel: '$place, ouvrir la carte', onTap: () => openMeetingPoint(context, ramble)),
+              if (place != null && place.isNotEmpty)
+                UnderlinedLink(label: place, semanticLabel: '$place, ouvrir la carte', inInk: true, onTap: () => openMeetingPoint(context, ramble)),
             ],
           ),
           numbers,

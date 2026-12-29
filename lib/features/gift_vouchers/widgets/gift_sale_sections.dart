@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
@@ -56,7 +56,7 @@ class GiftPerks extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: text.titleMedium),
-                    WholeWords(child: Text(detail, style: text.bodyLarge)),
+                    CleanBreaks(child: Text(detail, style: text.bodyLarge)),
                   ],
                 ),
               ),
@@ -96,7 +96,7 @@ class GiftHowItWorks extends StatelessWidget {
                     const SizedBox(height: Valeurs.espace12),
                     Text('${i + 1}. $title', style: text.titleLarge),
                     const SizedBox(height: Valeurs.espace4),
-                    WholeWords(child: Text(detail, style: text.bodyLarge)),
+                    CleanBreaks(child: Text(detail, style: text.bodyLarge)),
                   ],
                 ),
             ],

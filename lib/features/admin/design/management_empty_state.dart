@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +53,6 @@ class ManagementLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.all(Valeurs.espace48),
-    child: Center(child: CircularProgressIndicator()),
+    child: Center(child: Loading()),
   );
 }

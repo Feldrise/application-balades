@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -155,7 +155,7 @@ class _BarLink extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: Valeurs.espace8),
-                    WholeWords(child: Text(label, style: style)),
+                    CleanBreaks(child: Text(label, style: style)),
                     const SizedBox(height: 5),
                     Container(height: 3, color: current ? Valeurs.couleurVert : null),
                   ],

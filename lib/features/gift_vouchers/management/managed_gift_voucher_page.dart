@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -86,16 +87,27 @@ class _Summary extends StatelessWidget {
     final theme = Theme.of(context);
     Widget line(String label, String value) => Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: MediaQuery.textScalerOf(context).scale(110),
-            child: Text(label, style: theme.textTheme.labelSmall),
-          ),
-          Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
-        ],
-      ),
+      // One under the other with a large text, for a date to keep its line
+      child: narrowForText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: theme.textTheme.labelSmall),
+                CleanBreaks(child: Text(value, style: theme.textTheme.bodyMedium)),
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: MediaQuery.textScalerOf(context).scale(110),
+                  child: Text(label, style: theme.textTheme.labelSmall),
+                ),
+                Expanded(
+                  child: CleanBreaks(child: Text(value, style: theme.textTheme.bodyMedium)),
+                ),
+              ],
+            ),
     );
 
     final offered = voucher.kind == 'offered';

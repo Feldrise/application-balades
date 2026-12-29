@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/features/navigation/public/choice_button.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'dart:async';
@@ -165,12 +166,14 @@ class _VoucherRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(voucher.code, style: TableText.name(context))),
+              Expanded(
+                child: CleanBreaks(child: Text(voucher.code, style: TableText.name(context))),
+              ),
               const SizedBox(width: Valeurs.espace8),
               GiftVoucherStatusBadge(status: voucher.status, dense: true),
             ],
           ),
-          Text([giftVoucherKindLabel(voucher.kind), ?voucher.email].join(', '), style: detail),
+          CleanBreaks(child: Text([giftVoucherKindLabel(voucher.kind), ?voucher.email].join(', '), style: detail)),
           Text(
             '${formatMoney(voucher.balance)} sur ${formatMoney(voucher.initialAmount)}, expire le ${DateFormat('dd/MM/yyyy').format(voucher.expiresAt.toLocal())}',
             style: detail,

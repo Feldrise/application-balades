@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/core/phone_utils.dart';
@@ -131,7 +131,7 @@ class _Detail extends ConsumerWidget {
                   child: Semantics(
                     header: true,
                     headingLevel: 1,
-                    child: WholeWords(child: Text(title, style: text.displayLarge)),
+                    child: CleanBreaks(child: Text(title, style: text.displayLarge)),
                   ),
                 ),
               ),
@@ -487,7 +487,7 @@ class _GuideContact extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(guide.fullName, style: text.titleMedium),
-              for (final line in [?phone, if (guide.email.isNotEmpty) guide.email]) Text(line, style: text.bodyLarge),
+              for (final line in [?phone, if (guide.email.isNotEmpty) guide.email]) CleanBreaks(child: Text(line, style: text.bodyLarge)),
               Wrap(
                 spacing: Valeurs.espace24,
                 children: [

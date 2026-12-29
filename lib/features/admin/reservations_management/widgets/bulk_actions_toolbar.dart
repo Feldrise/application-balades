@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
@@ -204,7 +205,7 @@ class _MoreOptionsDialogState extends ConsumerState<_MoreOptionsDialog> {
                   await _perform(context, ref, _action, reason: _reason);
                   navigator.pop();
                 },
-          child: bulk.isLoading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(deleting ? 'Supprimer' : 'Appliquer'),
+          child: bulk.isLoading ? const Loading.small() : Text(deleting ? 'Supprimer' : 'Appliquer'),
         ),
       ],
     );

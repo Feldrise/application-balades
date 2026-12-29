@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -35,7 +36,7 @@ class _EditRamblePageState extends ConsumerState<EditRamblePage> {
               child: Builder(
                 builder: (context) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: Loading());
                   }
 
                   if (snapshot.hasError) {

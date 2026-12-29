@@ -1,6 +1,8 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/features/navigation/public/status_text.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
+import 'package:balade/features/gift_vouchers/widgets/voucher_status.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,7 +20,7 @@ class GiftVoucherAccessGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(giftVoucherAccessProvider);
     return access.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: Loading()),
       error: (_, _) => _refused(),
       data: (access) => (offering ? access.offer : access.manage) ? builder(context, access) : _refused(),
     );
@@ -50,15 +52,7 @@ class GiftVoucherStatusBadge extends StatelessWidget {
   final bool dense;
 
   @override
-  Widget build(BuildContext context) => StatusText(
-    giftVoucherStatusLabel(status),
-    tone: switch (status) {
-      'cancelled' || 'expired' => StatusTone.over,
-      'exhausted' => StatusTone.plain,
-      _ => StatusTone.good,
-    },
-    dense: dense,
-  );
+  Widget build(BuildContext context) => StatusText(giftVoucherStatusLabel(status), tone: giftVoucherStatusTone(status), dense: dense);
 }
 
 /// Why the gift vouchers could not be loaded, and « Réessayer ».

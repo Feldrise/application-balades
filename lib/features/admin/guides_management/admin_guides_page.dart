@@ -1,4 +1,3 @@
-import 'package:balade/core/widgets/whole_words.dart';
 import 'package:balade/features/navigation/public/choice_button.dart';
 import 'package:balade/features/navigation/public/status_text.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -177,13 +176,8 @@ class _GuideRow extends StatelessWidget {
                   name,
                   style: TableText.name(context)?.copyWith(color: guide.firstName.isEmpty && guide.lastName.isEmpty ? Valeurs.couleurTexteSecond : null),
                 ),
-                WholeWords(
-                  child: Text(guide.email, style: TableText.detail(context), maxLines: TableText.lines(context)),
-                ),
-                if (specialties.isNotEmpty)
-                  WholeWords(
-                    child: Text(specialties, style: TableText.detail(context), maxLines: TableText.lines(context)),
-                  ),
+                CellText(guide.email, style: TableText.detail(context)),
+                if (specialties.isNotEmpty) CellText(specialties, style: TableText.detail(context)),
               ],
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
@@ -7,10 +7,6 @@ import 'package:flutter/semantics.dart';
 /// The texts of the tables, smaller than elsewhere so that a day of work holds on a screen: 14 px, 13 px for a heading
 /// or a detail.
 abstract final class TableText {
-  /// The lines a name or a detail takes in a cell: one, for the rows to stay dense, but as many as it asks once the text
-  /// is larger than usual, that would leave words out.
-  static int? lines(BuildContext context, {int most = 1}) => MediaQuery.textScalerOf(context).scale(1) > 1.1 ? null : most;
-
   static TextStyle? _style(BuildContext context, double size, FontWeight weight, Color color) =>
       Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: size, fontWeight: weight, height: 1.4, color: color);
 
@@ -24,7 +20,25 @@ abstract final class TableText {
   static TextStyle? heading(BuildContext context) => _style(context, Valeurs.texte13, FontWeight.w700, Valeurs.couleurTexteSecond);
 }
 
-/// A column of a [ManagementTable]: as wide as its [width], or sharing what is left by [flex].
+/// A name or a detail in a cell: one line, or [most], for the rows to stay dense, ended by « … » when it is longer. An
+/// address, that nobody guesses from its start, takes the lines it needs, and so does any text once larger than usual.
+class CellText extends StatelessWidget {
+  const CellText(this.text, {super.key, required this.style, this.most = 1});
+
+  final String text;
+  final TextStyle? style;
+  final int most;
+
+  @override
+  Widget build(BuildContext context) {
+    final whole = text.contains('@') || MediaQuery.textScalerOf(context).scale(1) > 1.1;
+    return CleanBreaks(
+      child: Text(text, style: style, maxLines: whole ? null : most, overflow: whole ? null : TextOverflow.ellipsis),
+    );
+  }
+}
+
+/// A column of a [ManagementTable]: as wide as its [width], that follows the size of the text, or sharing what is left by [flex].
 class ManagementColumn {
   const ManagementColumn(this.label, {this.width, this.flex = 1, this.isNumber = false});
 
@@ -66,7 +80,7 @@ class ManagementTable extends StatelessWidget {
               columns: columns,
               role: SemanticsRole.columnHeader,
               minHeight: 36,
-              cells: [for (final (i, column) in columns.indexed) headings[i] ?? WholeWords(child: Text(column.label, style: TableText.heading(context)))],
+              cells: [for (final (i, column) in columns.indexed) headings[i] ?? CleanBreaks(child: Text(column.label, style: TableText.heading(context)))],
             ),
           for (final (i, row) in rows.indexed) ...[if (i > 0 || columns != null) const Divider(height: 1), row],
         ],
@@ -173,7 +187,9 @@ class _Cells extends StatelessWidget {
           child: Align(alignment: column.isNumber ? Alignment.centerRight : Alignment.centerLeft, heightFactor: 1, child: cells[i]),
         ),
       );
-      return column.width == null ? Expanded(flex: column.flex, child: content) : SizedBox(width: column.width, child: content);
+      return column.width == null
+          ? Expanded(flex: column.flex, child: content)
+          : SizedBox(width: MediaQuery.textScalerOf(context).scale(column.width!), child: content);
     }
 
     return Semantics(

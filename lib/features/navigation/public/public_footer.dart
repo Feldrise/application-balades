@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/navigation/public/public_grid.dart';
@@ -121,7 +121,7 @@ class _FooterLink extends StatelessWidget {
               alignment: Alignment.centerLeft,
               widthFactor: 1,
               heightFactor: 1,
-              child: WholeWords(child: Text(label, style: style)),
+              child: CleanBreaks(child: Text(label, style: style)),
             ),
           ),
         ),

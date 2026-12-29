@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/themes/valeurs.dart';
@@ -88,9 +89,11 @@ class _GiftVoucherCollectorSettingState extends ConsumerState<_GiftVoucherCollec
               ),
               const SizedBox(height: 16),
               choice.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) =>
-                    Message(kind: MessageKind.error, e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de charger les guides. Réessayez dans un instant.'),
+                loading: () => const Center(child: Loading()),
+                error: (e, _) => Message(
+                  kind: MessageKind.error,
+                  e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de charger les guides. Réessayez dans un instant.',
+                ),
                 data: (choice) => _buildChoice(choice),
               ),
             ],
@@ -132,15 +135,13 @@ class _GiftVoucherCollectorSettingState extends ConsumerState<_GiftVoucherCollec
             }),
           ),
         ),
-        if (selected == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Sans guide encaisseur, les bons cadeaux ne peuvent pas être achetés.')),
+        if (selected == null)
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('Sans guide encaisseur, les bons cadeaux ne peuvent pas être achetés.')),
         if (_error != null) ...[const SizedBox(height: 12), Message(kind: MessageKind.error, _error!)],
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerRight,
-          child: FilledButton(
-            onPressed: _isSaving || !_changed ? null : _save,
-            child: _isSaving ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Enregistrer'),
-          ),
+          child: FilledButton(onPressed: _isSaving || !_changed ? null : _save, child: _isSaving ? const Loading.small() : const Text('Enregistrer')),
         ),
       ],
     );

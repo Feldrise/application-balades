@@ -27,7 +27,8 @@ class AdminRamblesPage extends ConsumerWidget {
       header: ManagementPageHeader(
         title: 'Balades',
         actions: [
-          if (canCreate) FilledButton.icon(onPressed: () => context.go('/admin/nouvelle-balade'), icon: const Icon(LucideIcons.plus), label: const Text('Nouvelle balade')),
+          if (canCreate)
+            FilledButton.icon(onPressed: () => context.go('/admin/nouvelle-balade'), icon: const Icon(LucideIcons.plus), label: const Text('Nouvelle balade')),
         ],
         below: ManagementSearchField(
           label: 'Rechercher une balade, un lieu, un guide',
@@ -79,7 +80,7 @@ class _RamblesList extends ConsumerWidget {
         ],
       );
     }
-    final table = ManagementBreakpoints.isDesktop(context);
+    final table = ManagementBreakpoints.hasTable(context);
     return ManagementTable(
       caption: _count(groups.fold<int>(0, (sum, g) => sum + g.rambles.length), filter),
       columns: table ? rambleColumns : null,

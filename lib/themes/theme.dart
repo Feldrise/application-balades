@@ -1,4 +1,4 @@
-import 'package:balade/core/widgets/whole_words.dart';
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/dashed_shape.dart';
 import 'package:balade/themes/valeurs.dart';
@@ -115,11 +115,11 @@ ButtonStyle _buttonStyle(TextTheme text, {required Color background, required Co
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Valeurs.espace24, vertical: Valeurs.espace8)),
     textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(fontSize: Valeurs.texte17, fontWeight: FontWeight.w900, height: 1.2)),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    foregroundBuilder: _wholeWords,
+    foregroundBuilder: _cleanBreaks,
   );
 }
 
-Widget _wholeWords(BuildContext context, Set<WidgetState> states, Widget? child) => WholeWords(child: child ?? const SizedBox.shrink());
+Widget _cleanBreaks(BuildContext context, Set<WidgetState> states, Widget? child) => CleanBreaks(child: child ?? const SizedBox.shrink());
 
 /// The parts of the theme that follow the size of the text, for the public pages.
 ThemeData _withText(ThemeData base, TextTheme text) => base.copyWith(
@@ -140,7 +140,7 @@ ThemeData _withText(ThemeData base, TextTheme text) => base.copyWith(
       minimumSize: const Size(Valeurs.pageCible, Valeurs.pageCible),
       textStyle: text.labelLarge?.copyWith(height: 1.2),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(Valeurs.coinBouton))),
-      foregroundBuilder: _wholeWords,
+      foregroundBuilder: _cleanBreaks,
     ).copyWith(side: _outlinedOnceReached),
   ),
   inputDecorationTheme: base.inputDecorationTheme.copyWith(

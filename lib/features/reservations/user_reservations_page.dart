@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -40,7 +41,7 @@ class UserReservationsPage extends ConsumerWidget {
         SizedBox(height: PublicLayout.isWide(context) ? Valeurs.espace32 : Valeurs.espace12),
         const PageHeading(title: 'Mes réservations'),
         const SizedBox(height: Valeurs.espace8),
-        Text('Connecté avec ${authed.user.email}', style: Theme.of(context).textTheme.bodySmall),
+        CleanBreaks(child: Text('Connecté avec ${authed.user.email}', style: Theme.of(context).textTheme.bodySmall)),
         const SizedBox(height: Valeurs.espace32),
         reservations.when(
           loading: () => const PublicLoading(),
