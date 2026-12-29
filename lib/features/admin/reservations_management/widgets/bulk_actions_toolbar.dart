@@ -2,7 +2,7 @@ import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +26,7 @@ class BulkActionsToolbar extends ConsumerWidget {
 
     final theme = Theme.of(context);
     return Material(
-      color: Charte.shadowGreen,
+      color: Valeurs.couleurVert,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -39,7 +39,7 @@ class BulkActionsToolbar extends ConsumerWidget {
               Text(_selection(bulk.selectionCount), style: theme.textTheme.titleSmall?.copyWith(color: Colors.white)),
               TextButton(
                 onPressed: ref.read(bulkActionsProvider.notifier).clearSelection,
-                style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                style: TextButton.styleFrom(foregroundColor: Valeurs.couleurSurface),
                 child: const Text('Désélectionner'),
               ),
               const SizedBox(width: 12),
@@ -88,7 +88,7 @@ class _QuickButton extends ConsumerWidget {
       key: ValueKey('bulk-action-${action.api}'),
       style: OutlinedButton.styleFrom(
         foregroundColor: Colors.white,
-        side: const BorderSide(color: Colors.white54),
+        side: const BorderSide(color: Valeurs.couleurSurface),
       ),
       onPressed: () async {
         if (await _confirm(context, action, ref.read(bulkActionsProvider).selectionCount) && context.mounted) await _perform(context, ref, action.api);

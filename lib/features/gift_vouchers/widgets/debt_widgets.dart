@@ -1,7 +1,7 @@
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -24,8 +24,15 @@ class DebtSectionLabel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: theme.textTheme.labelMedium?.copyWith(color: Charte.shadowGreen, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
-          if (note != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted))),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(color: Valeurs.couleurVert, letterSpacing: 0.8, fontWeight: FontWeight.w700),
+          ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(note!, style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond)),
+            ),
         ],
       ),
     );
@@ -58,7 +65,7 @@ class DebtLineTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(line.rambleTitle, style: theme.textTheme.bodyMedium),
-                Text(debtLineDetail(line), style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted)),
+                Text(debtLineDetail(line), style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond)),
               ],
             ),
           ),
@@ -96,7 +103,9 @@ class GuideBalancePanel extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                    Expanded(
+                      child: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       formatMoney(balance.total),
@@ -104,8 +113,12 @@ class GuideBalancePanel extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted)),
-                if (action != null) Padding(padding: const EdgeInsets.only(top: 8), child: Align(alignment: Alignment.centerLeft, child: action)),
+                if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond)),
+                if (action != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Align(alignment: Alignment.centerLeft, child: action),
+                  ),
               ],
             ),
           ),
@@ -138,10 +151,10 @@ class PayoutRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                Text(title, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                 Text(
                   'Virement du ${debtDay.format(payout.paidOn)} · $uses ligne${uses > 1 ? 's' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond),
                 ),
               ],
             ),
@@ -150,15 +163,19 @@ class PayoutRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                formatMoney(payout.amount),
-                style: theme.textTheme.bodyMedium?.copyWith(decoration: payout.isCancelled ? TextDecoration.lineThrough : null),
-              ),
+              Text(formatMoney(payout.amount), style: theme.textTheme.bodyMedium?.copyWith(decoration: payout.isCancelled ? TextDecoration.lineThrough : null)),
               if (payout.isCancelled)
-                Text('Annulé', style: theme.textTheme.labelSmall?.copyWith(color: ManagementColors.cancelled, fontWeight: FontWeight.w700))
+                Text(
+                  'Annulé',
+                  style: theme.textTheme.labelSmall?.copyWith(color: ManagementColors.cancelled, fontWeight: FontWeight.w700),
+                )
               else if (onCancel != null)
                 TextButton(
-                  style: TextButton.styleFrom(foregroundColor: ManagementColors.cancelled, visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                  style: TextButton.styleFrom(
+                    foregroundColor: ManagementColors.cancelled,
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
                   onPressed: onCancel,
                   child: const Text('Annuler'),
                 ),

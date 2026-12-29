@@ -1,6 +1,5 @@
 import 'package:balade/features/navigation/public/public.dart';
-import 'package:balade/features/reservations/widgets/reservation_notices.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// A page of the purchase of a gift voucher around [child], narrow and centred, with the footer.
@@ -14,31 +13,19 @@ class NarrowPurchasePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = PublicLayout.isWide(context);
     return PublicPage(
       title: title,
       children: [
-        SizedBox(height: wide ? 48 : 28),
+        SizedBox(height: PublicLayout.top(context)),
         PublicGrid(
           child: Center(
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 620), child: child),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: PublicColumns.asideWidth + 2 * Valeurs.espace64 + Valeurs.espace48),
+              child: child,
+            ),
           ),
         ),
       ],
     );
   }
-}
-
-/// What went wrong, or why the purchase cannot be made, in dark red; announced by screen readers as soon as it shows.
-class PurchaseNotice extends StatelessWidget {
-  const PurchaseNotice({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    container: true,
-    child: ReservationNotice(icon: Icons.info_outline, color: Charte.darkRed, message: message),
-  );
 }

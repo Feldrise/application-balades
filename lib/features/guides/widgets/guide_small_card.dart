@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/core/widgets/loading_overlay.dart';
 import 'package:balade/features/guides/dialogs/edit_guide_dialog.dart';
@@ -40,7 +41,7 @@ class GuideSmallCard extends StatelessWidget {
                   radius: 20,
                   backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                   backgroundImage: guide.avatar != null && guide.avatar!.isNotEmpty ? NetworkImage("$kBaseUrl/uploads/guide/$guideId/${guide.avatar!}") : null,
-                  child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(Icons.person, color: Theme.of(context).colorScheme.primary, size: 20) : null,
+                  child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(LucideIcons.user, color: Theme.of(context).colorScheme.primary, size: 20) : null,
                 ),
 
                 const SizedBox(width: 12),
@@ -53,7 +54,7 @@ class GuideSmallCard extends StatelessWidget {
                     children: [
                       Text(
                         '${guide.firstName} ${guide.lastName}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
@@ -94,7 +95,7 @@ class GuideSmallCard extends StatelessWidget {
                         onGuideEdited!();
                       }
                     },
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(LucideIcons.pencil),
                     iconSize: 18,
                     tooltip: 'Modifier ce guide',
                     style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
@@ -106,7 +107,7 @@ class GuideSmallCard extends StatelessWidget {
                 if (onRemove != null)
                   IconButton(
                     onPressed: onRemove,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(LucideIcons.x),
                     iconSize: 18,
                     tooltip: 'Retirer ce guide',
                     style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),

@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
@@ -101,7 +102,7 @@ class _GiftVoucherCollectorSettingState extends ConsumerState<_GiftVoucherCollec
               choice.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => ReservationNotice(
-                  icon: Icons.error_outline,
+                  icon: LucideIcons.circleAlert,
                   color: theme.colorScheme.error,
                   message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : 'Impossible de charger les guides. Réessayez dans un instant.',
                 ),
@@ -143,7 +144,7 @@ class _GiftVoucherCollectorSettingState extends ConsumerState<_GiftVoucherCollec
           }),
         ),
         if (selected == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Sans guide encaisseur, les bons cadeaux ne peuvent pas être achetés.')),
-        if (_error != null) ...[const SizedBox(height: 12), ReservationNotice(icon: Icons.error_outline, color: Theme.of(context).colorScheme.error, message: _error!)],
+        if (_error != null) ...[const SizedBox(height: 12), ReservationNotice(icon: LucideIcons.circleAlert, color: Theme.of(context).colorScheme.error, message: _error!)],
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerRight,

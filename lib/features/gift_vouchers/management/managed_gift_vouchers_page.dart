@@ -1,5 +1,6 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'dart:async';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -71,7 +72,7 @@ class _VoucherListState extends ConsumerState<_VoucherList> {
         children: [
           ManagementPageHeader(
             title: 'Bons cadeaux',
-            actions: [if (widget.canOffer) ManagementHeaderButton(label: 'Offrir un bon', icon: Icons.card_giftcard, onPressed: () => context.go('/admin/bons-cadeaux/offrir'))],
+            actions: [if (widget.canOffer) ManagementHeaderButton(label: 'Offrir un bon', icon: LucideIcons.gift, onPressed: () => context.go('/admin/bons-cadeaux/offrir'))],
             bottom: KeyedSubtree(
               key: const Key('gift-voucher-search'),
               child: ManagementHeaderSearchField(hint: 'Code ou email', onChanged: _search),
@@ -84,10 +85,10 @@ class _VoucherListState extends ConsumerState<_VoucherList> {
                 ManagementPanel(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.payments_outlined, color: Charte.shadowGreen),
+                      leading: const Icon(LucideIcons.banknote, color: Valeurs.couleurVert),
                       title: const Text('Reversements'),
                       subtitle: const Text('Ce que vous devez aux guides et vos virements'),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(LucideIcons.chevronRight),
                       onTap: () => context.go('/admin/bons-cadeaux/reversements'),
                     ),
                   ],
@@ -115,12 +116,12 @@ class _VoucherListState extends ConsumerState<_VoucherList> {
                 vouchers.when(
                   loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
                   error: (e, _) => ManagementEmptyState(
-                    icon: Icons.error_outline,
+                    icon: LucideIcons.circleAlert,
                     title: 'Impossible de charger les bons cadeaux',
                     message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null,
                   ),
                   data: (vouchers) => vouchers.isEmpty
-                      ? const ManagementEmptyState(icon: Icons.card_giftcard, title: 'Aucun bon cadeau', message: 'Aucun bon ne correspond à cette recherche.')
+                      ? const ManagementEmptyState(icon: LucideIcons.gift, title: 'Aucun bon cadeau', message: 'Aucun bon ne correspond à cette recherche.')
                       : ManagementPanel(children: [for (final voucher in vouchers) _VoucherRow(voucher: voucher)]),
                 ),
               ],
@@ -159,7 +160,7 @@ class _VoucherRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: Charte.muted);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond);
     return InkWell(
       onTap: () => context.go('/admin/bons-cadeaux/${voucher.id}'),
       child: Padding(
@@ -180,7 +181,7 @@ class _VoucherRow extends StatelessWidget {
             Wrap(
               spacing: 8,
               children: [
-                Text(giftVoucherKindLabel(voucher.kind), style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+                Text(giftVoucherKindLabel(voucher.kind), style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
                 if (voucher.email != null) Text(voucher.email!, style: muted),
               ],
             ),

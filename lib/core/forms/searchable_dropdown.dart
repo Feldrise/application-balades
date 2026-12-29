@@ -1,3 +1,5 @@
+import 'package:balade/themes/valeurs.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -83,7 +85,7 @@ class _SearchableDropdownState<T extends Object> extends State<SearchableDropdow
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(12.0),
                 ),
-                side: BorderSide(color: Colors.grey),
+                side: BorderSide(color: Valeurs.couleurTexteSecond),
               ),
               color: Theme.of(context).colorScheme.surface,
               elevation: 6,
@@ -148,7 +150,7 @@ class _SearchableDropdownState<T extends Object> extends State<SearchableDropdow
               hintText: "${widget.label}...",
               labelText: widget.label,
               suffixIcon: const Icon(
-                Icons.arrow_drop_down,
+                LucideIcons.chevronDown,
               )),
           validator: widget.isRequired
               ? (textValue) {

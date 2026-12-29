@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
@@ -5,7 +6,7 @@ import 'package:balade/features/gift_vouchers/management/gift_voucher_access_gat
 import 'package:balade/features/gift_vouchers/management/payouts_page.dart';
 import 'package:balade/features/gift_vouchers/widgets/debt_widgets.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,18 +42,18 @@ class _NewPayout extends ConsumerWidget {
         children: [
           ManagementPageHeader(
             title: balance == null ? 'Reversement' : 'Reversement à ${balance.guideName}',
-            leading: IconButton(tooltip: 'Retour aux reversements', onPressed: () => context.go('/admin/bons-cadeaux/reversements'), icon: const Icon(Icons.arrow_back)),
+            leading: IconButton(tooltip: 'Retour aux reversements', onPressed: () => context.go('/admin/bons-cadeaux/reversements'), icon: const Icon(LucideIcons.arrowLeft)),
           ),
           Expanded(
             child: debts.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => ManagementEmptyState(
-                icon: Icons.error_outline,
+                icon: LucideIcons.circleAlert,
                 title: 'Impossible de charger ce qui est dû',
                 message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null,
               ),
               data: (_) => balance == null
-                  ? const ManagementEmptyState(icon: Icons.check_circle_outline, title: 'Rien à reverser', message: 'Rien n\'est dû à ce guide.')
+                  ? const ManagementEmptyState(icon: LucideIcons.circleCheck, title: 'Rien à reverser', message: 'Rien n\'est dû à ce guide.')
                   : _PayoutForm(balance: balance),
             ),
           ),
@@ -142,7 +143,7 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
                       key: const Key('payout-day'),
                       title: const Text('Date du virement'),
                       subtitle: Text(debtDay.format(_paidOn)),
-                      trailing: const Icon(Icons.calendar_today_outlined),
+                      trailing: const Icon(LucideIcons.calendarDays),
                       onTap: _pickDay,
                     ),
                   ],
@@ -167,7 +168,7 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'Le montant d\'un reversement doit être positif : les recrédits après reversement se déduisent du prochain.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: Charte.muted),
+                      style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond),
                     ),
                   ),
                 if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),

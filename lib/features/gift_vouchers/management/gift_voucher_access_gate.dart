@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +31,7 @@ class GiftVoucherAccessGate extends ConsumerWidget {
       children: [
         ManagementPageHeader(title: title),
         const ManagementEmptyState(
-          icon: Icons.lock_outline,
+          icon: LucideIcons.lock,
           title: 'Accès réservé',
           message: 'Les bons cadeaux sont réservés au guide encaisseur et aux administrateurs qui gèrent les paiements.',
         ),

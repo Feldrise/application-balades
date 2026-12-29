@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart' show Icons, IconData;
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:flutter/material.dart' show IconData;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'guide.freezed.dart';
@@ -14,11 +15,11 @@ const Map<String, String> kCertificationLevelLabels = {
 };
 
 const Map<String, IconData> kCertificationLevelIcons = {
-  'debutant': Icons.school,
-  'intermediaire': Icons.star_half,
-  'avance': Icons.star,
-  'expert': Icons.stars,
-  'professionnel': Icons.verified,
+  'debutant': LucideIcons.graduationCap,
+  'intermediaire': LucideIcons.starHalf,
+  'avance': LucideIcons.star,
+  'expert': LucideIcons.award,
+  'professionnel': LucideIcons.badgeCheck,
 };
 
 @freezed

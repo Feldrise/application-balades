@@ -48,12 +48,12 @@ void main() {
         cards: cards,
         check: () async {
           expect(find.text('Plus qu\'à payer'), findsOneWidget);
-          expect(find.text('Léo Martin'), findsOneWidget);
+          expect(find.text('Léo Martin, enfant'), findsOneWidget);
           expect(find.text('Vous avez un bon cadeau ?'), findsOneWidget);
           expect(find.text('Carte bancaire'), findsOneWidget);
           expect(find.textContaining('même après la balade'), findsOneWidget);
 
-          final recap = tester.getTopLeft(find.text('Léo Martin'));
+          final recap = tester.getTopLeft(find.text('Léo Martin, enfant'));
           final voucher = tester.getTopLeft(find.text('Vous avez un bon cadeau ?'));
           final card = tester.getTopLeft(find.text('Carte bancaire'));
           expect(voucher.dy, lessThan(card.dy), reason: 'the gift voucher comes before the card');
@@ -69,7 +69,7 @@ void main() {
           expect(cards.paid, hasLength(1));
           expect(currentLocation(tester), '/mes-reservations/12/payee');
           expect(find.text('Merci, c\'est payé'), findsOneWidget);
-          expect(find.text('Parking de l\'étang, Paimpont'), findsOneWidget);
+          expect(find.textContaining('Parking de l\'étang, Paimpont'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
 
           await _tap(tester, find.text('Offrir une balade à quelqu\'un'));
@@ -86,7 +86,7 @@ void main() {
       check: () async {
         await _tap(tester, find.text('Carte de test complète'));
         await _tap(tester, _call('Payer 18,50\u00a0€'));
-        await _tap(tester, find.widgetWithText(FilledButton, 'Voir ma réservation'));
+        await _tap(tester, find.widgetWithText(OutlinedButton, 'Voir ma réservation'));
         expect(currentLocation(tester), '/mes-reservations/12');
       },
     );
@@ -131,7 +131,7 @@ void main() {
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/mes-reservations/12/paiement', size: phone);
 
-      await _tap(tester, find.widgetWithText(FilledButton, 'Se connecter'));
+      await _tap(tester, find.widgetWithText(CallToActionButton, 'Se connecter'));
       expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations%2F12%2Fpaiement');
     });
   });

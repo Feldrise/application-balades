@@ -1,10 +1,11 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/widgets/app_logo.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/admin/layout/management_navigation.dart';
 import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:balade/features/guides/providers/current_guide_provider.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,9 +59,8 @@ class ManagementLayout extends ConsumerWidget {
   }
 }
 
-/// The active tab of the navigation: a light pill outlined by a hairline in the accent green of the logo, the only
-/// place of the accent green in the Espace guide.
-const _activeTab = StadiumBorder(side: BorderSide(color: Charte.accentBottom, width: 1.5));
+/// The active tab of the navigation: a light pill outlined in white.
+const _activeTab = StadiumBorder(side: BorderSide(color: Valeurs.couleurSurface, width: 1.5));
 
 class _UnlinkedBanner extends StatelessWidget {
   const _UnlinkedBanner();
@@ -70,7 +70,7 @@ class _UnlinkedBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return MaterialBanner(
       content: const Text('Votre compte n\'est pas encore lié à un profil guide. Contactez un administrateur.'),
-      leading: Icon(Icons.warning_amber, color: scheme.error),
+      leading: Icon(LucideIcons.triangleAlert, color: scheme.error),
       backgroundColor: scheme.errorContainer,
       actions: const [SizedBox.shrink()],
     );
@@ -88,7 +88,7 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = Theme.of(context).textTheme.labelMedium;
     return NavigationBar(
-      backgroundColor: Charte.shadowGreen,
+      backgroundColor: Valeurs.couleurVert,
       indicatorColor: Colors.white.withValues(alpha: 0.16),
       indicatorShape: _activeTab,
       selectedIndex: selected,
@@ -98,7 +98,7 @@ class _BottomBar extends StatelessWidget {
       destinations: [
         for (final d in destinations)
           NavigationDestination(
-            icon: Icon(d.icon, color: Colors.white70),
+            icon: Icon(d.icon, color: Valeurs.couleurSurface),
             selectedIcon: Icon(d.selectedIcon, color: Colors.white),
             label: d.label,
           ),
@@ -123,14 +123,14 @@ class _Sidebar extends StatelessWidget {
       extended: extended,
       minWidth: 80,
       minExtendedWidth: 232,
-      backgroundColor: Charte.shadowGreen,
+      backgroundColor: Valeurs.couleurVert,
       indicatorColor: Colors.white.withValues(alpha: 0.16),
       indicatorShape: _activeTab,
       selectedIndex: selected,
       onDestinationSelected: onSelected,
       labelType: NavigationRailLabelType.none,
       selectedLabelTextStyle: label?.copyWith(color: Colors.white),
-      unselectedLabelTextStyle: label?.copyWith(color: Colors.white70, fontWeight: FontWeight.w400),
+      unselectedLabelTextStyle: label?.copyWith(color: Valeurs.couleurSurface, fontWeight: FontWeight.w400),
       leading: Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 20),
         child: Container(
@@ -146,15 +146,15 @@ class _Sidebar extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: extended
                 ? TextButton.icon(
-                    style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                    style: TextButton.styleFrom(foregroundColor: Valeurs.couleurSurface),
                     onPressed: () => context.go('/'),
-                    icon: const Icon(Icons.public),
+                    icon: const Icon(LucideIcons.globe),
                     label: const Text('Voir le site public'),
                   )
                 : IconButton(
                     tooltip: 'Voir le site public',
                     onPressed: () => context.go('/'),
-                    icon: const Icon(Icons.public, color: Colors.white70),
+                    icon: const Icon(LucideIcons.globe, color: Valeurs.couleurSurface),
                   ),
           ),
         ),
@@ -162,7 +162,7 @@ class _Sidebar extends StatelessWidget {
       destinations: [
         for (final d in destinations)
           NavigationRailDestination(
-            icon: Icon(d.icon, color: Colors.white70),
+            icon: Icon(d.icon, color: Valeurs.couleurSurface),
             selectedIcon: Icon(d.selectedIcon, color: Colors.white),
             label: Text(d.label),
           ),

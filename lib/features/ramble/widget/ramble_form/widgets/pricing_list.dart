@@ -1,4 +1,5 @@
 // Widget for dynamic pricing list
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/form_validator.dart';
 import 'package:flutter/material.dart';
 
@@ -18,7 +19,7 @@ class PricingList extends StatelessWidget {
             Text('Tarifs', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(width: 8),
             IconButton(
-              icon: const Icon(Icons.add),
+              icon: const Icon(LucideIcons.plus),
               tooltip: 'Ajouter un tarif',
               onPressed: () {
                 final newList = List<(TextEditingController, TextEditingController)>.from(prices)..add((TextEditingController(), TextEditingController()));
@@ -49,7 +50,7 @@ class PricingList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete),
+                icon: const Icon(LucideIcons.trash2),
                 tooltip: 'Supprimer',
                 onPressed: prices.length > 1
                     ? () {

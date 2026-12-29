@@ -1,6 +1,7 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// Short label of a reservation status, as the management area shows it.
@@ -17,7 +18,7 @@ Color reservationStatusColor(ReservationStatus? status) => switch (status) {
   ReservationStatus.pending => ManagementColors.pending,
   ReservationStatus.waitingList => ManagementColors.waitingList,
   ReservationStatus.cancelled => ManagementColors.cancelled,
-  null => Charte.muted,
+  null => Valeurs.couleurTexteSecond,
 };
 
 /// The status badge of a reservation. With [onTap] it becomes the clickable variant (a ▾ marks it),
@@ -34,7 +35,7 @@ class ReservationStatusBadge extends StatelessWidget {
     final parsed = ReservationStatus.tryParse(status);
     final color = reservationStatusColor(parsed);
     final label = reservationStatusLabel(parsed);
-    final style = Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800);
+    final style = Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w700);
 
     final badge = Container(
       padding: EdgeInsets.fromLTRB(8, 3, onTap == null ? 8 : 4, 3),
@@ -43,7 +44,7 @@ class ReservationStatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label, style: style),
-          if (onTap != null) Icon(Icons.arrow_drop_down, size: 18, color: color),
+          if (onTap != null) Icon(LucideIcons.chevronDown, size: 18, color: color),
         ],
       ),
     );

@@ -8,7 +8,7 @@ class AppLogo extends StatelessWidget {
   /// The round badge alone, for narrow places such as the sidebar of the Espace guide.
   const AppLogo.badge({super.key, this.height = 40, this.width}) : _asset = 'assets/images/logo-pastille.webp';
 
-  final double height;
+  final double? height;
   final double? width;
   final String _asset;
 

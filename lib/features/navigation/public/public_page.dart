@@ -1,5 +1,5 @@
 import 'package:balade/features/navigation/public/public_footer.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -27,17 +27,8 @@ class PublicPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final footer = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Room for the man with binoculars standing on the footer
-        SizedBox(height: PublicFooter.illustrationOverhang(context) + 24),
-        const PublicFooter(),
-      ],
-    );
-
     final page = Scaffold(
-      backgroundColor: Charte.background,
+      backgroundColor: Valeurs.couleurFond,
       bottomNavigationBar: bottomBar,
       body: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
@@ -50,7 +41,10 @@ class PublicPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-                footer,
+                const Padding(
+                  padding: EdgeInsets.only(top: Valeurs.espace64),
+                  child: _FooterInOrder(),
+                ),
               ],
             ),
           ),
@@ -74,8 +68,16 @@ class PageTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (ModalRoute.isCurrentOf(context) ?? true) {
-      SystemChrome.setApplicationSwitcherDescription(ApplicationSwitcherDescription(label: title, primaryColor: Charte.shadowGreen.toARGB32()));
+      SystemChrome.setApplicationSwitcherDescription(ApplicationSwitcherDescription(label: title, primaryColor: Valeurs.couleurVert.toARGB32()));
     }
     return child;
   }
+}
+
+/// The footer, gone through with the keyboard column by column.
+class _FooterInOrder extends StatelessWidget {
+  const _FooterInOrder();
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: const PublicFooter());
 }

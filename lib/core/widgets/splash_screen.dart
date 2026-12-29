@@ -1,5 +1,5 @@
 import 'package:balade/core/widgets/app_logo.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// Shown while the session is restored: the same logo on the same background as the loading screen of
@@ -10,7 +10,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: Charte.background,
+      color: Valeurs.couleurFond,
       child: Center(child: AppLogo(height: 56)),
     );
   }

@@ -504,12 +504,12 @@ final giftVoucherAccessProvider = FutureProvider<GiftVoucherAccess>((ref) async 
   }
 });
 
-/// « Actif », « Expiré », « Épuisé » or « Annulé ».
+/// « Valable », « Expiré », « Épuisé » or « Annulé ».
 String giftVoucherStatusLabel(String status) => switch (status) {
   'expired' => 'Expiré',
   'exhausted' => 'Épuisé',
   'cancelled' => 'Annulé',
-  _ => 'Actif',
+  _ => 'Valable',
 };
 
 /// The lengths the API accepts for the texts printed on the voucher, for it to fit its single page.

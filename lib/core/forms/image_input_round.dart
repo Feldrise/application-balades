@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +54,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
                       return Image.network(
                         widget.networkImageUrl,
                         errorBuilder: (context, error, stackTrace) =>
-                            Icon(Icons.cloud_upload_outlined, color: Theme.of(context).colorScheme.surfaceContainer, size: widget.size * 0.7),
+                            Icon(LucideIcons.cloudUpload, color: Theme.of(context).colorScheme.surfaceContainer, size: widget.size * 0.7),
                         fit: BoxFit.cover,
                       );
                     },
@@ -66,7 +67,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
             Positioned(
               top: 0,
               right: 0,
-              child: IconButton.filled(onPressed: _pickImage, icon: const Icon(Icons.edit)),
+              child: IconButton.filled(onPressed: _pickImage, icon: const Icon(LucideIcons.pencil)),
             ),
           ],
         ),

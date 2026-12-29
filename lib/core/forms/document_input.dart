@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -38,7 +39,7 @@ class _DocumentInputState extends State<DocumentInput> {
             onPressed: () {
               widget.onChanged?.call(null);
             },
-            icon: const Icon(Icons.delete),
+            icon: const Icon(LucideIcons.trash2),
           ),
         ],
       ],

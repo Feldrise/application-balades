@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../management/management_app.dart';
 import '../public/public_app.dart';
 import 'booker_app.dart';
+import '../support/fields.dart';
 
 /// Today in the tests: Wednesday 2 December 2026.
 final _today = Clock.fixed(DateTime(2026, 12, 2, 9));
@@ -54,10 +55,10 @@ Finder _book(String label) => find.byWidgetPredicate((w) => w is CallToActionBut
 
 Future<void> _fill(WidgetTester tester, List<String> firstNames, {String email = 'claire@example.com'}) async {
   for (final (i, name) in firstNames.indexed) {
-    await tester.enterText(find.widgetWithText(TextFormField, 'Prénom').at(i), name);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nom').at(i), 'Martin');
+    await tester.enterText(fieldNamed('Prénom').at(i), name);
+    await tester.enterText(fieldNamed('Nom').at(i), 'Martin');
   }
-  await tester.enterText(find.widgetWithText(TextFormField, 'Votre email'), email);
+  await tester.enterText(fieldNamed('Votre email'), email);
   await tester.pumpAndSettle();
 }
 
@@ -142,7 +143,12 @@ void main() {
         expect(find.text('12,50\u00a0€'), findsWidgets);
         expect(find.text('estimé, rien à payer aujourd\'hui'), findsOneWidget);
         await _tap(tester, find.byTooltip('Ajouter une personne (Enfant)'));
-        expect(find.text('18,50\u00a0€'), findsOneWidget);
+        expect(find.descendant(of: find.byType(PublicBottomBar), matching: find.text('18,50\u00a0€')), findsOneWidget);
+        expect(
+          find.descendant(of: find.byType(Ticket), matching: find.text('18,50\u00a0€')),
+          findsOneWidget,
+          reason: 'the ticket repeats it',
+        );
       },
     );
   });
@@ -153,11 +159,13 @@ void main() {
       size: phone,
       api: () => BookerApi(ramble: _balade()),
       check: (api) async {
-        await tester.enterText(find.widgetWithText(TextFormField, 'Votre email'), 'claire@example.com');
+        await tester.enterText(fieldNamed('Votre email'), 'claire@example.com');
         await _tap(tester, _book('Réserver'));
 
         expect(api.created, isEmpty);
         expect(find.text('Prénom requis'), findsOneWidget);
+        final focused = FocusManager.instance.primaryFocus!.context!.findAncestorWidgetOfExactType<LabelledField>();
+        expect(focused?.label, 'Prénom', reason: 'the focus goes to the first field to correct');
         expect(currentLocation(tester), '/balades/3/reserver');
       },
     );
@@ -188,8 +196,8 @@ void main() {
           expect(find.text('Qui s\'ajoute\u00a0?'), findsOneWidget);
           expect(find.textContaining('compte déjà 2 participants'), findsOneWidget);
           expect(find.text('Je participe moi-même'), findsNothing, reason: 'the booker already comes');
-          await tester.enterText(find.widgetWithText(TextFormField, 'Prénom'), 'Paul');
-          await tester.enterText(find.widgetWithText(TextFormField, 'Nom'), 'Martin');
+          await tester.enterText(fieldNamed('Prénom'), 'Paul');
+          await tester.enterText(fieldNamed('Nom'), 'Martin');
           await _tap(tester, _book('Ajouter'));
 
           expect(api.added.single['participants'], [

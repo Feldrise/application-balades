@@ -1,6 +1,5 @@
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/home/home_page.dart';
-import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -112,7 +111,7 @@ void main() {
           expect(find.textContaining(RegExp(r'dès\s6\sans'), findRichText: true), findsOneWidget);
           expect(find.text('Offrez une balade, ils choisiront la date', findRichText: true), findsOneWidget);
 
-          await _tap(tester, find.descendant(of: find.byType(HomePage), matching: find.widgetWithText(CallToActionButton, 'Offrir un bon cadeau')));
+          await _tap(tester, find.descendant(of: find.byType(HomePage), matching: find.widgetWithText(OutlinedButton, 'Offrir un bon cadeau')));
           expect(currentLocation(tester), '/bon-cadeau');
         });
       });

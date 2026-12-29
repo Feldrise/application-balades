@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/forms/form_layout.dart';
 import 'package:balade/core/widgets/error_snackbar.dart';
 import 'package:balade/features/admin/design/design.dart';
@@ -11,7 +12,7 @@ import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:balade/features/guides/widgets/guide_form.dart';
 import 'package:balade/core/forms/form_large_field.dart';
 import 'package:balade/core/forms/form_section.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -106,10 +107,10 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
         body: Center(
           child: SingleChildScrollView(
             child: ManagementEmptyState(
-              icon: Icons.link_off,
+              icon: LucideIcons.link2Off,
               title: 'Profil non lié',
               message: 'Votre compte n\'est pas encore associé à un profil guide.',
-              action: OutlinedButton.icon(onPressed: _refreshRights, icon: const Icon(Icons.refresh), label: const Text('Rafraîchir mes droits')),
+              action: OutlinedButton.icon(onPressed: _refreshRights, icon: const Icon(LucideIcons.refreshCw), label: const Text('Rafraîchir mes droits')),
             ),
           ),
         ),
@@ -119,7 +120,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
     if (guideState.status == CurrentGuideStatus.error || guideState.guide == null) {
       return _page(
         body: Center(
-          child: ManagementEmptyState(icon: Icons.cloud_off, title: 'Impossible de charger votre profil guide', message: 'Vérifiez votre connexion puis réessayez.'),
+          child: ManagementEmptyState(icon: LucideIcons.cloudOff, title: 'Impossible de charger votre profil guide', message: 'Vérifiez votre connexion puis réessayez.'),
         ),
       );
     }
@@ -133,7 +134,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
         IconButton(
           tooltip: 'Rafraîchir mes droits',
           onPressed: _refreshRights,
-          icon: const Icon(Icons.refresh, color: Colors.white),
+          icon: const Icon(LucideIcons.refreshCw, color: Colors.white),
         ),
       ],
       body: Column(
@@ -171,7 +172,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
                                 alignment: Alignment.centerRight,
                                 child: FilledButton.icon(
                                   onPressed: _paymentSaving ? null : _savePaymentConfig,
-                                  icon: _paymentSaving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.payment),
+                                  icon: _paymentSaving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(LucideIcons.creditCard),
                                   label: const Text('Enregistrer la configuration de paiement'),
                                 ),
                               ),
@@ -209,10 +210,10 @@ class _OwedLink extends StatelessWidget {
           child: ManagementPanel(
             children: [
               ListTile(
-                leading: const Icon(Icons.card_giftcard, color: Charte.shadowGreen),
+                leading: const Icon(LucideIcons.gift, color: Valeurs.couleurVert),
                 title: const Text('Bons cadeaux : ce qui m\'est dû'),
                 subtitle: const Text('Les bons utilisés sur vos balades et leurs reversements'),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(LucideIcons.chevronRight),
                 onTap: () => context.go('/admin/mon-profil/bons-cadeaux'),
               ),
             ],

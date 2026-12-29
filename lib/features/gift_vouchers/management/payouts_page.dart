@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
@@ -37,7 +38,7 @@ class _Payouts extends ConsumerWidget {
     final payouts = ref.watch(giftVoucherPayoutsProvider);
     const loading = Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
     Widget failed(Object e) =>
-        ManagementEmptyState(icon: Icons.error_outline, title: 'Impossible de charger les reversements', message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null);
+        ManagementEmptyState(icon: LucideIcons.circleAlert, title: 'Impossible de charger les reversements', message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -46,7 +47,7 @@ class _Payouts extends ConsumerWidget {
         children: [
           ManagementPageHeader(
             title: 'Reversements',
-            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(Icons.arrow_back)),
+            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(LucideIcons.arrowLeft)),
           ),
           Expanded(
             child: ListView(
@@ -95,7 +96,7 @@ class _Payouts extends ConsumerWidget {
     return [
       const DebtSectionLabel('À REVERSER'),
       if (debts.debts.isEmpty)
-        const ManagementEmptyState(icon: Icons.check_circle_outline, title: 'Rien à reverser', message: 'Aucune utilisation de bon cadeau acheté n\'est due aux autres guides.')
+        const ManagementEmptyState(icon: LucideIcons.circleCheck, title: 'Rien à reverser', message: 'Aucune utilisation de bon cadeau acheté n\'est due aux autres guides.')
       else
         for (final debt in debts.debts)
           GuideBalancePanel(
@@ -105,7 +106,7 @@ class _Payouts extends ConsumerWidget {
             action: OutlinedButton.icon(
               key: Key('pay-out-${debt.collectorGuideId}-${debt.guideId}'),
               onPressed: () => context.go('/admin/bons-cadeaux/reversements/nouveau?collecteur=${debt.collectorGuideId}&guide=${debt.guideId}'),
-              icon: const Icon(Icons.payments_outlined, size: 18),
+              icon: const Icon(LucideIcons.banknote, size: 18),
               label: const Text('Enregistrer un reversement'),
             ),
           ),

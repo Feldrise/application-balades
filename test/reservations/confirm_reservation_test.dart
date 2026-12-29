@@ -119,7 +119,7 @@ void main() {
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/mes-reservations/12/confirmer', size: phone);
 
-      await _tap(tester, find.widgetWithText(FilledButton, 'Se connecter'));
+      await _tap(tester, find.widgetWithText(CallToActionButton, 'Se connecter'));
       expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations%2F12%2Fconfirmer');
     });
   });

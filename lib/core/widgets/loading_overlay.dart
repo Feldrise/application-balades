@@ -1,3 +1,4 @@
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 class LoadingOverlay extends StatefulWidget {
@@ -36,7 +37,7 @@ class LoadingOverlayState extends State<LoadingOverlay> {
         if (_isLoading)
           const Opacity(
             opacity: 0.8,
-            child: ModalBarrier(dismissible: false, color: Colors.black),
+            child: ModalBarrier(dismissible: false, color: Valeurs.couleurEncre),
           ),
         if (_isLoading)
           const Center(

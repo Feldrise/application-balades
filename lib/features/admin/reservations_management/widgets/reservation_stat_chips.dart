@@ -2,7 +2,7 @@ import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -64,7 +64,7 @@ class _StatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = selected ? Charte.shadowGreen : Colors.white;
+    final foreground = selected ? Valeurs.couleurVert : Colors.white;
     return Semantics(
       button: true,
       selected: selected,

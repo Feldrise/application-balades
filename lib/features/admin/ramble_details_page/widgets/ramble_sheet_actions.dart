@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/api_error_message.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
@@ -191,7 +192,7 @@ class _DuplicateDialogState extends State<_DuplicateDialog> {
           DateTimeFormField(
             initialValue: _date,
             dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-            decoration: const InputDecoration(labelText: 'Date de la balade', suffixIcon: Icon(Icons.calendar_today)),
+            decoration: const InputDecoration(labelText: 'Date de la balade', suffixIcon: Icon(LucideIcons.calendarDays)),
             mode: DateTimeFieldPickerMode.dateAndTime,
             onChanged: (value) => _date = value,
           ),
@@ -201,7 +202,7 @@ class _DuplicateDialogState extends State<_DuplicateDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).pop((_title.text.trim(), _date)),
-          icon: const Icon(Icons.copy),
+          icon: const Icon(LucideIcons.copy),
           label: const Text('Dupliquer'),
         ),
       ],

@@ -1,10 +1,11 @@
 import 'package:balade/core/form_validator.dart';
+import 'package:balade/core/motion.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/authentication/authentication_service.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/authentication/landing.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,17 +78,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _update(VoidCallback change) {
     if (!mounted) return;
     setState(change);
-    if (_error != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final target = _errorKey.currentContext;
-        if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut, alignment: 0.2);
-      });
-    }
+    if (_error != null) bringIntoView(_errorKey, alignment: 0.2);
   }
 
   /// Sends the code straight away to a known email, asks for the new account otherwise.
   Future<void> _submitEmail() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateOrFocus(_formKey)) return;
     await _run(() async {
       try {
         final exists = await AuthenticationService.instance.checkEmailExists(_email);
@@ -104,7 +100,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _submitNewAccount() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateOrFocus(_formKey)) return;
     await _run(() async {
       try {
         await _sendCode();
@@ -139,7 +135,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _verifyCode() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateOrFocus(_formKey)) return;
     await _run(() async {
       try {
         final result = await AuthenticationService.instance.verifyAuthentication(_email, _codeController.text.trim());
@@ -172,39 +168,31 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return PublicPage(
       title: 'Connexion',
       children: [
-        SizedBox(height: PublicLayout.isWide(context) ? 56 : 24),
+        SizedBox(height: PublicLayout.top(context)),
         PublicGrid(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Charte.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Charte.line),
-                ),
-                clipBehavior: Clip.antiAlias,
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: PublicBlock(
                 child: Form(
                   key: _formKey,
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Header(step: _step),
-                      Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_error != null) ...[_ErrorMessage(_error!, key: _errorKey), const SizedBox(height: 16)],
-                            ...switch (_step) {
-                              _Step.email => _emailStep(),
-                              _Step.newAccount => _newAccountStep(context),
-                              _Step.code => _codeStep(context),
-                            },
-                          ],
-                        ),
-                      ),
+                      const PageHeading(title: 'Connexion'),
+                      const SizedBox(height: Valeurs.espace8),
+                      Text(switch (_step) {
+                        _Step.email => 'Saisissez votre email, nous vous envoyons un code de connexion.',
+                        _Step.newAccount => 'Première visite : quelques informations pour créer votre compte.',
+                        _Step.code => 'Saisissez le code reçu par email.',
+                      }, style: Theme.of(context).textTheme.bodyLarge),
+                      _gap,
+                      if (_error != null) ...[Message(_error!, key: _errorKey, kind: MessageKind.error), _gap],
+                      ...switch (_step) {
+                        _Step.email => _emailStep(),
+                        _Step.newAccount => _newAccountStep(context),
+                        _Step.code => _codeStep(context),
+                      },
                     ],
                   ),
                 ),
@@ -216,65 +204,69 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     );
   }
 
+  static const _gap = SizedBox(height: Valeurs.espace16);
+
+  /// The only thing to do here, so in yellow; it says what is going on once touched.
+  Widget _button(String label, Future<void> Function() onPressed) =>
+      CallToActionButton(label: _isLoading ? 'Un instant…' : label, expand: true, onPressed: _isLoading ? null : onPressed);
+
   List<Widget> _emailStep() => [
-    TextFormField(
+    LabelledField(
+      label: 'Adresse email',
       controller: _emailController,
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.email],
       validator: (value) => (value ?? '').trim().isEmpty ? 'Saisissez votre adresse email' : FormValidator.emailValidator(value!.trim()),
-      onFieldSubmitted: (_) => _submitEmail(),
-      decoration: const InputDecoration(labelText: 'Adresse email', prefixIcon: Icon(Icons.email_outlined)),
+      onSubmitted: (_) => _submitEmail(),
     ),
-    const SizedBox(height: 20),
-    _PrimaryButton(label: 'Recevoir le code', icon: Icons.send_outlined, isLoading: _isLoading, onPressed: _submitEmail),
+    _gap,
+    _button('Recevoir le code', _submitEmail),
   ];
 
   List<Widget> _newAccountStep(BuildContext context) => [
-    Text('Nouveau compte', style: Theme.of(context).textTheme.titleMedium),
-    const SizedBox(height: 4),
-    Text('Aucun compte n\'existe pour $_email. Présentez-vous pour le créer.', style: Theme.of(context).textTheme.bodySmall),
-    const SizedBox(height: 16),
-    TextFormField(
+    const SectionHeading(title: 'Nouveau compte'),
+    const SizedBox(height: Valeurs.espace8),
+    Text('Aucun compte n\'existe pour $_email. Présentez-vous pour le créer.', style: Theme.of(context).textTheme.bodyLarge),
+    _gap,
+    LabelledField(
+      label: 'Prénom',
       controller: _firstNameController,
       textCapitalization: TextCapitalization.words,
       textInputAction: TextInputAction.next,
       autofillHints: const [AutofillHints.givenName],
       validator: (value) => (value ?? '').trim().isEmpty ? 'Le prénom est requis' : null,
-      decoration: const InputDecoration(labelText: 'Prénom', prefixIcon: Icon(Icons.person_outline)),
     ),
-    const SizedBox(height: 12),
-    TextFormField(
+    _gap,
+    LabelledField(
+      label: 'Nom (facultatif)',
       controller: _lastNameController,
       textCapitalization: TextCapitalization.words,
       textInputAction: TextInputAction.next,
       autofillHints: const [AutofillHints.familyName],
-      decoration: const InputDecoration(labelText: 'Nom (facultatif)'),
     ),
-    const SizedBox(height: 12),
-    TextFormField(
+    _gap,
+    LabelledField(
+      label: 'Téléphone (facultatif)',
       controller: _phoneController,
       keyboardType: TextInputType.phone,
       autofillHints: const [AutofillHints.telephoneNumber],
-      decoration: const InputDecoration(labelText: 'Téléphone (facultatif)'),
     ),
-    const SizedBox(height: 20),
-    _PrimaryButton(label: 'Créer le compte et recevoir le code', icon: Icons.send_outlined, isLoading: _isLoading, onPressed: _submitNewAccount),
-    const SizedBox(height: 8),
-    TextButton(onPressed: _isLoading ? null : _changeEmail, child: const Text('Changer d\'email')),
+    _gap,
+    _button('Créer le compte et recevoir le code', _submitNewAccount),
+    const SizedBox(height: Valeurs.espace8),
+    UnderlinedLink(label: 'Changer d\'email', onTap: _isLoading ? null : _changeEmail, acts: true),
   ];
 
   List<Widget> _codeStep(BuildContext context) {
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
     final expiresAt = _codeExpiresAt;
     return [
-      Text('Un code à 6 chiffres a été envoyé à $_email.', style: theme.textTheme.bodyMedium),
-      if (expiresAt != null) ...[
-        const SizedBox(height: 4),
-        Text('Le code expire à ${TimeOfDay.fromDateTime(expiresAt).format(context)}.', style: theme.textTheme.bodySmall),
-      ],
-      const SizedBox(height: 16),
-      TextFormField(
+      Text('Un code à 6 chiffres a été envoyé à $_email.', style: text.bodyLarge),
+      if (expiresAt != null) Text('Le code expire à ${TimeOfDay.fromDateTime(expiresAt).format(context)}.', style: text.bodySmall),
+      _gap,
+      LabelledField(
+        label: 'Code à 6 chiffres',
         controller: _codeController,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.done,
@@ -282,100 +274,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         maxLength: 6,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         validator: (value) => (value ?? '').trim().length != 6 ? 'Le code contient 6 chiffres' : null,
-        onFieldSubmitted: (_) => _verifyCode(),
-        decoration: const InputDecoration(labelText: 'Code à 6 chiffres', prefixIcon: Icon(Icons.lock_outline), counterText: ''),
+        onSubmitted: (_) => _verifyCode(),
       ),
-      const SizedBox(height: 20),
-      _PrimaryButton(label: 'Se connecter', icon: Icons.login, isLoading: _isLoading, onPressed: _verifyCode),
-      const SizedBox(height: 8),
+      _gap,
+      _button('Se connecter', _verifyCode),
+      const SizedBox(height: Valeurs.espace8),
       Wrap(
         alignment: WrapAlignment.spaceBetween,
+        spacing: Valeurs.espace24,
         children: [
-          TextButton(onPressed: _isLoading ? null : _changeEmail, child: const Text('Changer d\'email')),
-          TextButton(onPressed: _isLoading ? null : _resendCode, child: const Text('Renvoyer le code')),
+          UnderlinedLink(label: 'Changer d\'email', onTap: _isLoading ? null : _changeEmail, acts: true),
+          UnderlinedLink(label: 'Renvoyer le code', onTap: _isLoading ? null : _resendCode, acts: true),
         ],
       ),
     ];
-  }
-}
-
-/// The green header of the login card, in the style of the management page headers.
-class _Header extends StatelessWidget {
-  const _Header({required this.step});
-
-  final _Step step;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final subtitle = switch (step) {
-      _Step.email => 'Saisissez votre email, nous vous envoyons un code de connexion.',
-      _Step.newAccount => 'Première visite : quelques informations pour créer votre compte.',
-      _Step.code => 'Saisissez le code reçu par email.',
-    };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AccentRule(),
-          const SizedBox(height: 12),
-          Semantics(header: true, headingLevel: 1, child: Text('Connexion', style: theme.textTheme.headlineMedium)),
-          const SizedBox(height: 6),
-          Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: Charte.muted)),
-        ],
-      ),
-    );
-  }
-}
-
-class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({required this.label, required this.icon, required this.isLoading, required this.onPressed});
-
-  final String label;
-  final IconData icon;
-  final bool isLoading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton.icon(
-      onPressed: isLoading ? null : onPressed,
-      icon: isLoading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Charte.surface)) : Icon(icon, size: 18),
-      label: Text(label),
-    );
-  }
-}
-
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage(this.message, {super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    // Announced by screen readers as soon as it shows
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Charte.darkRed.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Charte.darkRed.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.error_outline, color: Charte.darkRed, size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Charte.darkRed)),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

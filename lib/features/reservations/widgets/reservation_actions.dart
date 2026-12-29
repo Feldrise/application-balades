@@ -1,4 +1,5 @@
 import 'package:balade/features/authentication/authentication_provider.dart';
+import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
@@ -50,8 +51,7 @@ String? confirmationUnavailableReason(Reservation reservation, {required DateTim
 }
 
 /// The balance of a confirmed reservation can be paid, even after the ramble.
-bool canPayBalance(Reservation reservation) =>
-    reservation.status == 'confirmed' && !reservation.hasMissingPrices && amountDue(reservation) > 0;
+bool canPayBalance(Reservation reservation) => reservation.status == 'confirmed' && !reservation.hasMissingPrices && amountDue(reservation) > 0;
 
 /// The amount in cents left to pay, computed by the API: the estimated amount minus the amount paid and kept,
 /// a partially refunded payment counting for its net amount.
@@ -113,10 +113,13 @@ String reservationErrorMessage(ReservationException error) {
 /// Runs [change] with the booker's token, refreshes "Mes réservations" and tells the refusal of the API.
 /// Returns the reservation as saved, or null when the change failed.
 Future<Reservation?> _runChange(BuildContext context, WidgetRef ref, Future<Reservation> Function(ReservationsService service, String token) change) async {
-  final messenger = ScaffoldMessenger.of(context);
+  Future<void> tellFailure(String message) async {
+    if (context.mounted) await _tellFailure(context, message);
+  }
+
   final token = ref.read(authenticationProvider)?.token;
   if (token == null) {
-    messenger.showSnackBar(const SnackBar(content: Text('Veuillez vous reconnecter.')));
+    await tellFailure('Veuillez vous reconnecter.');
     return null;
   }
 
@@ -126,12 +129,22 @@ Future<Reservation?> _runChange(BuildContext context, WidgetRef ref, Future<Rese
     ref.invalidate(reservationProvider);
     return reservation;
   } on ReservationException catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(reservationErrorMessage(e))));
+    await tellFailure(reservationErrorMessage(e));
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text('Impossible de joindre le serveur. Réessayez dans un instant.')));
+    await tellFailure('Impossible de joindre le serveur. Réessayez dans un instant.');
   }
   return null;
 }
+
+/// Tells what was not done, until the booker has read it: never a message that leaves by itself.
+Future<void> _tellFailure(BuildContext context, String message) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    title: const Text('Rien n\'a été changé'),
+    content: Text(message),
+    actions: [OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Fermer'))],
+  ),
+);
 
 Future<bool> _confirm(BuildContext context, {required String title, required String message, required String action}) async {
   final confirmed = await showDialog<bool>(
@@ -172,7 +185,8 @@ Future<void> cancelReservation(BuildContext context, WidgetRef ref, Reservation 
   final confirmed = await _confirm(
     context,
     title: 'Annuler la réservation ?',
-    message: 'Toute la réservation (${reservation.participants.length} participant${reservation.participants.length > 1 ? 's' : ''}) sera annulée et ses places libérées.',
+    message:
+        'Toute la réservation (${reservation.participants.length} participant${reservation.participants.length > 1 ? 's' : ''}) sera annulée et ses places libérées.',
     action: 'Annuler la réservation',
   );
   if (!confirmed || !context.mounted) return;
@@ -183,7 +197,7 @@ Future<void> cancelReservation(BuildContext context, WidgetRef ref, Reservation 
 
 /// After a removal or a cancellation, tells it is done; the booker of a paid reservation is invited to contact the
 /// guide on the page (see [refundToAskTheGuide]).
-void _afterRelease(BuildContext context, String done) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
+void _afterRelease(BuildContext context, String done) => showBriefMessage(ScaffoldMessenger.of(context), done);
 
 /// More was paid than the reservation now costs, after a removal or a cancellation: no refund is automatic, the
 /// booker is invited to contact the guide (ADR 0002).
@@ -207,8 +221,9 @@ Future<bool> saveParticipant(
   final saved = await _runChange(
     context,
     ref,
-    (service, token) => service.updateParticipant(reservation.id, participant.id, firstName: firstName, lastName: lastName, priceLabel: priceLabel, token: token),
+    (service, token) =>
+        service.updateParticipant(reservation.id, participant.id, firstName: firstName, lastName: lastName, priceLabel: priceLabel, token: token),
   );
-  if (saved != null && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Participant modifié')));
+  if (saved != null && context.mounted) showBriefMessage(ScaffoldMessenger.of(context), 'Participant modifié');
   return saved != null;
 }

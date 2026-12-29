@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/permission.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
@@ -71,7 +72,7 @@ class _StatusPicker extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             enabled: status != current,
-            leading: Icon(status == current ? Icons.radio_button_checked : Icons.radio_button_off, color: reservationStatusColor(status)),
+            leading: Icon(status == current ? LucideIcons.circleDot : LucideIcons.circle, color: reservationStatusColor(status)),
             title: Text(reservationStatusLabel(status)),
             subtitle: Text(status == current ? 'Statut actuel' : reservationStatusExplanation(status)),
             onTap: () => Navigator.of(context).pop(status),
@@ -173,7 +174,7 @@ class ChangeStatusButton extends ConsumerWidget {
         final updated = await changeReservationStatus(context, ref, reservation);
         if (updated != null) onChanged(updated);
       },
-      icon: const Icon(Icons.swap_horiz, size: 18),
+      icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
       label: const Text('Changer le statut'),
     );
   }

@@ -2,7 +2,6 @@ import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/widgets/gift_voucher_payment_field.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:balade/features/payments/card_payments.dart';
-import 'package:balade/features/ramble/public/public_ramble.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
@@ -10,7 +9,7 @@ import 'package:balade/features/reservations/reservation_paid_page.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:balade/features/reservations/widgets/reservation_actions.dart';
 import 'package:balade/features/reservations/widgets/tunnel_kit.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -129,40 +128,30 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
     return ref
         .watch(reservationProvider(widget.reservationId))
         .when(
-          loading: () => const TunnelPage(
-            children: [SizedBox(height: 240, child: Center(child: CircularProgressIndicator()))],
-          ),
-          error: (_, _) => TunnelPage(
-            children: [
-              BackLink(label: 'Mes réservations', onTap: () => context.go('/mes-reservations')),
-              const TunnelNotice('Impossible de charger cette réservation.', kind: NoticeKind.error),
-            ],
-          ),
+          loading: () => const TunnelPage(children: [PublicLoading()]),
+          error: (_, _) => const ReservationFailed(),
           data: _buildContent,
         );
   }
 
   Widget _buildContent(Reservation reservation) {
     final text = Theme.of(context).textTheme;
-    final wide = PublicLayout.isWide(context);
     final payment = _payment;
     final paymentEnabled = ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull?.paymentEnabled ?? false;
     final vouchersAccepted = paymentEnabled && canPayBalance(reservation);
     final due = payment?.amount ?? reservation.amountDue;
+    const gap = SizedBox(height: Valeurs.espace24);
 
     final main = <Widget>[
-      for (final used in _vouchersUsed) ...[TunnelNotice(giftVoucherUsedText(used), kind: NoticeKind.done), const SizedBox(height: 10)],
-      if (vouchersAccepted) ...[
-        GiftVoucherPaymentField(reservationId: widget.reservationId, onUsed: _voucherUsed, enabled: !_isPaying),
-        const SizedBox(height: 20),
-      ],
-      if (payment != null)
-        TunnelPanel(
+      for (final used in _vouchersUsed) ...[Message(giftVoucherUsedText(used), kind: MessageKind.done), gap],
+      if (vouchersAccepted) ...[GiftVoucherPaymentField(reservationId: widget.reservationId, onUsed: _voucherUsed, enabled: !_isPaying), gap],
+      if (payment != null) ...[
+        PublicBlock(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_vouchersUsed.isEmpty ? 'Carte bancaire' : 'Le reste par carte', style: text.titleLarge?.copyWith(color: Charte.ink)),
-              const SizedBox(height: 12),
+              SectionHeading(title: _vouchersUsed.isEmpty ? 'Carte bancaire' : 'Le reste par carte'),
+              const SizedBox(height: Valeurs.espace16),
               // A new payment (after a gift voucher) gets a new card field.
               Material(
                 key: ValueKey(payment.clientSecret),
@@ -171,49 +160,44 @@ class _ReservationPaymentPageState extends ConsumerState<ReservationPaymentPage>
                     .read(cardPaymentsProvider)
                     .cardField(publishableKey: payment.publishableKey, onChanged: (complete) => setState(() => _cardComplete = complete)),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: Valeurs.espace16),
               CallToActionButton(
-                label: 'Payer ${formatMoney(payment.amount)}',
-                expand: !wide,
+                label: _isPaying ? 'Paiement en cours…' : 'Payer ${formatMoney(payment.amount)}',
                 onPressed: _cardComplete && !_isPaying ? () => _pay(payment) : null,
               ),
+              if (!_cardComplete) ...[const SizedBox(height: Valeurs.espace8), Text('Complétez d\'abord les champs de la carte.', style: text.bodySmall)],
             ],
           ),
         ),
-      if (_isLoadingPayment)
-        const Padding(
-          padding: EdgeInsets.all(16),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      if (_error != null) ...[const SizedBox(height: 12), TunnelNotice(_error!, kind: NoticeKind.error)],
-      const SizedBox(height: 14),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ActionLink('Payer plus tard', onTap: _isPaying ? null : () => context.go('/mes-reservations/${widget.reservationId}')),
-          Text('Vous pourrez payer depuis votre réservation, même après la balade.', style: text.bodyMedium?.copyWith(color: Charte.muted)),
-        ],
+        gap,
+      ],
+      if (_isLoadingPayment) const PublicLoading(height: 96),
+      if (_error != null) ...[Message(_error!, kind: MessageKind.error), gap],
+      Align(
+        alignment: Alignment.centerLeft,
+        child: UnderlinedLink(label: 'Payer plus tard', onTap: _isPaying ? null : () => context.go('/mes-reservations/${widget.reservationId}')),
       ),
+      Text('Vous pourrez payer depuis votre réservation, même après la balade.', style: text.bodySmall),
     ];
 
     return TunnelPage(
       title: 'Plus qu\'à payer',
       children: [
         BackLink(label: 'Ma réservation', onTap: () => context.go('/mes-reservations/${widget.reservationId}')),
-        const TunnelTitle(title: 'Plus qu\'à payer'),
-        SizedBox(height: wide ? 32 : 20),
-        TwoColumns(
+        const PageHeading(title: 'Plus qu\'à payer'),
+        gap,
+        PublicColumns(
           asideFirst: true,
-          main: main,
           aside: _Recap(reservation: reservation, due: due),
+          content: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: main),
         ),
       ],
     );
   }
 }
 
-/// The recap like a ticket: the participants and their tariffs, the total, a line per use of a gift voucher, what the
-/// card paid already, and what is left to pay in the oval.
+/// The ticket of the reservation: the participants and their tariffs, the total, a line per use of a gift voucher, what
+/// the card paid already, and what is left to pay.
 class _Recap extends ConsumerWidget {
   const _Recap({required this.reservation, required this.due});
 
@@ -222,46 +206,16 @@ class _Recap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
-    final ramble = ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull;
-    final date = (reservation.ramble?.date ?? ramble?.date)?.toLocal();
     final card = paidByCard(reservation);
-
-    return TicketBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(reservation.ramble?.title ?? ramble?.title ?? 'Votre balade', style: text.titleLarge),
-          if (date != null) Text(dateAndHour(date), style: text.bodyMedium?.copyWith(color: Charte.muted)),
-          const Filet(vertical: 12),
-          for (final participant in reservation.participants)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: Text('${participant.firstName} ${participant.lastName}', style: text.bodyMedium)),
-                  const SizedBox(width: 8),
-                  Text(participant.priceMissing ? 'Tarif à préciser' : formatEuros(participant.priceAmount), style: text.bodyMedium),
-                ],
-              ),
-            ),
-          const Filet(vertical: 12),
-          AmountLine(label: 'Total', amount: formatReservationAmount(reservation)),
-          for (final use in reservation.giftVoucherUses)
-            AmountLine(label: giftVoucherUseLabel(use), amount: '-${formatMoney(use.netAmount)}', color: Charte.shadowGreen),
-          if (card > 0) AmountLine(label: 'Déjà payé par carte', amount: '-${formatMoney(card)}'),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Text('Reste à payer', style: text.titleMedium?.copyWith(color: Charte.ink)),
-              ),
-              PriceOval(amount: due / 100),
-            ],
-          ),
-        ],
-      ),
+    return ReservationTicket(
+      reservation: reservation,
+      ramble: ref.watch(reservationRambleProvider(reservation.rambleId)).valueOrNull,
+      total: 'Total',
+      after: [
+        for (final use in reservation.giftVoucherUses) AmountLine(label: giftVoucherUseLabel(use), amount: '-${formatMoney(use.netAmount)}'),
+        if (card > 0) AmountLine(label: 'Déjà payé par carte', amount: '-${formatMoney(card)}'),
+        AmountLine(label: 'Reste à payer', amount: formatMoney(due), strong: true),
+      ],
     );
   }
 }

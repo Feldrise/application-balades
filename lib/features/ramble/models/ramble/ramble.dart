@@ -1,3 +1,5 @@
+import 'package:balade/themes/valeurs.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/serializers.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:flutter/material.dart';
@@ -7,14 +9,14 @@ part 'ramble.freezed.dart';
 part 'ramble.g.dart';
 
 Map<String, IconData> rambleTypeIcons = {
-  'champignons': Icons.park,
-  'oiseaux': Icons.flutter_dash,
-  'plantes': Icons.local_florist,
-  'faune': Icons.pets,
-  'geologie': Icons.landscape,
-  'astronomie': Icons.star,
-  'botanique': Icons.eco,
-  'decouverte': Icons.explore,
+  'champignons': LucideIcons.treePine,
+  'oiseaux': LucideIcons.bird,
+  'plantes': LucideIcons.flower2,
+  'faune': LucideIcons.pawPrint,
+  'geologie': LucideIcons.mountain,
+  'astronomie': LucideIcons.star,
+  'botanique': LucideIcons.sprout,
+  'decouverte': LucideIcons.compass,
 };
 
 Map<String, String> rambleTypeLabels = {
@@ -28,7 +30,7 @@ Map<String, String> rambleTypeLabels = {
   'decouverte': 'Découverte',
 };
 
-Map<String, Color> rambleDifficultyColors = {'facile': Colors.green, 'modere': Colors.orange, 'difficile': Colors.red};
+Map<String, Color> rambleDifficultyColors = {'facile': Valeurs.couleurVert, 'modere': Valeurs.couleurAvertissement, 'difficile': Valeurs.couleurErreur};
 
 Map<String, String> rambleDifficultyLabels = {'facile': 'Facile', 'modere': 'Modéré', 'difficile': 'Difficile'};
 

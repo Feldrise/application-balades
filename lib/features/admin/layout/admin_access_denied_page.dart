@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,7 +21,7 @@ class AdminAccessDeniedPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.lock_outline, size: 64, color: theme.colorScheme.error),
+                  Icon(LucideIcons.lock, size: 64, color: theme.colorScheme.error),
                   const SizedBox(height: 24),
                   Text(
                     'Accès refusé',
@@ -36,7 +37,7 @@ class AdminAccessDeniedPage extends StatelessWidget {
                   const SizedBox(height: 32),
                   FilledButton.icon(
                     onPressed: () => context.go('/'),
-                    icon: const Icon(Icons.home),
+                    icon: const Icon(LucideIcons.house),
                     label: const Text('Retour à l\'accueil'),
                   ),
                 ],

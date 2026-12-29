@@ -1,3 +1,5 @@
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'dart:convert';
 
 import 'package:balade/core/api_error_message.dart';
@@ -323,7 +325,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                 DateTimeFormField(
                   initialValue: _selectedDate,
                   dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-                  decoration: const InputDecoration(labelText: 'Date et heure', suffixIcon: Icon(Icons.calendar_today)),
+                  decoration: const InputDecoration(labelText: 'Date et heure', suffixIcon: Icon(LucideIcons.calendarDays)),
                   mode: DateTimeFieldPickerMode.dateAndTime,
                   onChanged: (date) {
                     setState(() {
@@ -369,7 +371,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       labelText: 'Coller un lien Google Maps ou des coordonnées',
                       hintText: 'https://maps.google.com/… ou 48.8566, 2.3522',
                       helperText: _meetingLatitudeController.text.isNotEmpty && _meetingLongitudeController.text.isNotEmpty ? 'Latitude et longitude renseignées ci-dessous' : null,
-                      prefixIcon: const Icon(Icons.place_outlined),
+                      prefixIcon: const Icon(LucideIcons.mapPin),
                     ),
                     keyboardType: TextInputType.url,
                     autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -479,9 +481,9 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     runSpacing: 8,
                     children: [
                       for (final (mode, label, icon) in [
-                        (PublicationMode.publishNow, 'Publier maintenant', Icons.publish),
-                        (PublicationMode.draft, 'Brouillon', Icons.edit_note),
-                        (PublicationMode.scheduled, 'Planifier', Icons.schedule),
+                        (PublicationMode.publishNow, 'Publier maintenant', LucideIcons.upload),
+                        (PublicationMode.draft, 'Brouillon', LucideIcons.pencil),
+                        (PublicationMode.scheduled, 'Planifier', LucideIcons.clock),
                       ])
                         ChoiceChip(
                           avatar: Icon(icon, size: 18),
@@ -496,7 +498,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   DateTimeFormField(
                     initialValue: _scheduledPublishDate,
                     dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-                    decoration: const InputDecoration(labelText: 'Date de publication', suffixIcon: Icon(Icons.calendar_today)),
+                    decoration: const InputDecoration(labelText: 'Date de publication', suffixIcon: Icon(LucideIcons.calendarDays)),
                     mode: DateTimeFieldPickerMode.dateAndTime,
                     onChanged: (date) {
                       setState(() {
@@ -551,17 +553,17 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       decoration: InputDecoration(
                         labelText: 'Guide recevant les paiements *',
                         helperText: 'Seuls les guides avec Stripe configuré apparaissent',
-                        suffixIcon: IconButton(icon: const Icon(Icons.refresh), tooltip: 'Actualiser la liste des guides', onPressed: _loadAvailablePaymentGuides),
+                        suffixIcon: IconButton(icon: const Icon(LucideIcons.refreshCw), tooltip: 'Actualiser la liste des guides', onPressed: _loadAvailablePaymentGuides),
                       ),
                       items: _availablePaymentGuides.map((guide) {
                         return DropdownMenuItem<int>(
                           value: guide.id,
                           child: Row(
                             children: [
-                              Icon(Icons.person, size: 20),
+                              Icon(LucideIcons.user, size: 20),
                               const SizedBox(width: 8),
                               Text('${guide.firstName} ${guide.lastName}'),
-                              if (guide.paymentEnabled == true) ...[const SizedBox(width: 8), Icon(Icons.verified, size: 16, color: Colors.green)],
+                              if (guide.paymentEnabled == true) ...[const SizedBox(width: 8), Icon(LucideIcons.badgeCheck, size: 16, color: Valeurs.couleurVert)],
                             ],
                           ),
                         );
@@ -580,18 +582,18 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.1),
+                          color: Valeurs.couleurAvertissement.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                          border: Border.all(color: Valeurs.couleurAvertissement.withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.warning, color: Colors.orange, size: 20),
+                            Icon(LucideIcons.triangleAlert, color: Valeurs.couleurAvertissement, size: 20),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Aucun guide n\'a configuré Stripe pour recevoir des paiements. Ajoutez la configuration de paiement aux guides d\'abord.',
-                                style: TextStyle(color: Colors.orange.shade700),
+                                style: TextStyle(color: Valeurs.couleurAvertissement),
                               ),
                             ),
                           ],

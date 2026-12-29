@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/permission.dart';
 import 'package:flutter/material.dart';
 
@@ -11,12 +12,12 @@ class ManagementDestination {
   final String route;
 }
 
-const _balades = ManagementDestination(icon: Icons.landscape_outlined, selectedIcon: Icons.landscape, label: 'Balades', route: '/admin');
-const _reservations = ManagementDestination(icon: Icons.receipt_long_outlined, selectedIcon: Icons.receipt_long, label: 'Réservations', route: '/admin/reservations');
-const _guides = ManagementDestination(icon: Icons.groups_outlined, selectedIcon: Icons.groups, label: 'Guides', route: '/admin/guides');
-const _giftVouchers = ManagementDestination(icon: Icons.card_giftcard_outlined, selectedIcon: Icons.card_giftcard, label: 'Bons cadeaux', route: '/admin/bons-cadeaux');
-const _settings = ManagementDestination(icon: Icons.settings_outlined, selectedIcon: Icons.settings, label: 'Paramètres', route: '/admin/parametres');
-const _myProfile = ManagementDestination(icon: Icons.account_circle_outlined, selectedIcon: Icons.account_circle, label: 'Mon profil', route: '/admin/mon-profil');
+const _balades = ManagementDestination(icon: LucideIcons.mountain, selectedIcon: LucideIcons.mountain, label: 'Balades', route: '/admin');
+const _reservations = ManagementDestination(icon: LucideIcons.receiptText, selectedIcon: LucideIcons.receiptText, label: 'Réservations', route: '/admin/reservations');
+const _guides = ManagementDestination(icon: LucideIcons.users, selectedIcon: LucideIcons.users, label: 'Guides', route: '/admin/guides');
+const _giftVouchers = ManagementDestination(icon: LucideIcons.gift, selectedIcon: LucideIcons.gift, label: 'Bons cadeaux', route: '/admin/bons-cadeaux');
+const _settings = ManagementDestination(icon: LucideIcons.settings, selectedIcon: LucideIcons.settings, label: 'Paramètres', route: '/admin/parametres');
+const _myProfile = ManagementDestination(icon: LucideIcons.circleUser, selectedIcon: LucideIcons.circleUser, label: 'Mon profil', route: '/admin/mon-profil');
 
 /// The entries the signed-in account sees: Guides for an admin, Bons cadeaux for whoever manages gift vouchers
 /// ([giftVouchers]: a collector, current or former, or an admin managing the payments), Paramètres for an admin

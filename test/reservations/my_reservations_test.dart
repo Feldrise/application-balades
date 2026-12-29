@@ -76,7 +76,8 @@ void main() {
           expect(_top(tester, 'Annulée'), greaterThan(past));
           expect(find.textContaining('Confirmez qui vient avant le 30 novembre'), findsOneWidget);
 
-          expect(_call('Payer 18,50\u00a0€'), findsOneWidget);
+          expect(find.byType(CallToActionButton), findsOneWidget, reason: 'one yellow button: the first thing to do');
+          expect(find.widgetWithText(OutlinedButton, 'Payer 18,50\u00a0€'), findsOneWidget);
           await _tap(tester, _call('Confirmer et payer'));
           expect(currentLocation(tester), '/mes-reservations/12/confirmer');
         },
@@ -124,7 +125,7 @@ void main() {
       bookings: [],
       check: () async {
         expect(find.text('Pas encore de réservation'), findsOneWidget);
-        await _tap(tester, find.widgetWithText(FilledButton, 'Voir le programme'));
+        await _tap(tester, find.widgetWithText(CallToActionButton, 'Voir les balades'));
         expect(currentLocation(tester), '/balades');
       },
     );
@@ -136,7 +137,7 @@ void main() {
       await pumpPublicApp(tester, api: api, location: '/mes-reservations', size: phone);
 
       expect(find.text('Connectez-vous pour voir vos réservations'), findsOneWidget);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Se connecter'));
+      await _tap(tester, find.widgetWithText(CallToActionButton, 'Se connecter'));
       expect(currentLocation(tester), '/connexion?redirection=%2Fmes-reservations');
       expectNoOverflow(tester);
     });

@@ -1,5 +1,6 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// The large roll-call checkbox: a touch zone of 48 px around a 28 px box, for one-handed use at the meeting point.
@@ -31,11 +32,11 @@ class PresenceCheckbox extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: present ? Charte.shadowGreen : Charte.surface,
+                color: present ? Valeurs.couleurVert : Valeurs.couleurSurface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: present ? Charte.shadowGreen : const Color(0xffa9b5ae), width: 2),
+                border: Border.all(color: present ? Valeurs.couleurVert : Valeurs.couleurTexteSecond, width: 2),
               ),
-              child: present ? const Icon(Icons.check, size: 20, color: Colors.white) : null,
+              child: present ? const Icon(LucideIcons.check, size: 20, color: Colors.white) : null,
             ),
           ),
         ),
@@ -57,9 +58,9 @@ class RollCallBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final synced = pendingCount == 0;
-    final color = synced ? Charte.shadowGreen : ManagementColors.pending;
+    final color = synced ? Valeurs.couleurVert : ManagementColors.pending;
     return Container(
-      color: Charte.paleGreen,
+      color: Valeurs.couleurFond,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -69,12 +70,12 @@ class RollCallBar extends StatelessWidget {
         children: [
           Text(
             '$present / $expected présents',
-            style: theme.textTheme.titleMedium?.copyWith(color: Charte.shadowGreen, fontWeight: FontWeight.w800),
+            style: theme.textTheme.titleMedium?.copyWith(color: Valeurs.couleurVert, fontWeight: FontWeight.w700),
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(synced ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined, size: 16, color: color),
+              Icon(synced ? LucideIcons.cloudCheck : LucideIcons.cloudUpload, size: 16, color: color),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -87,7 +88,7 @@ class RollCallBar extends StatelessWidget {
           if (refusal != null && !synced)
             Row(
               children: [
-                const Icon(Icons.error_outline, size: 16, color: ManagementColors.cancelled),
+                const Icon(LucideIcons.circleAlert, size: 16, color: ManagementColors.cancelled),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(refusal!, style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.cancelled)),

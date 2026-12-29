@@ -277,7 +277,7 @@ Future<void> pumpManagementApp(WidgetTester tester, {required FakeApi api, requi
         cardPaymentsProvider.overrideWithValue(cardPayments ?? FakeCardPayments()),
       ],
       child: MaterialApp.router(
-        theme: a2Theme(),
+        theme: appTheme(),
         locale: const Locale('fr'),
         supportedLocales: const [Locale('fr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

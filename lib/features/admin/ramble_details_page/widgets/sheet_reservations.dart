@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/presence_sync.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/roll_call_widgets.dart';
@@ -8,7 +9,7 @@ import 'package:balade/features/admin/reservations_management/widgets/managed_pa
 import 'package:balade/features/admin/reservations_management/widgets/reservation_detail_sheet.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
-import 'package:balade/themes/charte.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// The numbers strip of the feuille de balade: places taken, present, confirmed, to confirm, cancelled.
@@ -28,7 +29,7 @@ class SheetNumbers extends StatelessWidget {
         NumbersStrip(
           numbers: [
             StripNumber(value: max == null ? '${sheet.placesTaken}' : '${sheet.placesTaken}/$max', label: 'places prises'),
-            StripNumber(value: '${sheet.presentCount(presence?.presenceOf)}/${sheet.placesTaken}', label: 'présents', color: Charte.shadowGreen, highlighted: true),
+            StripNumber(value: '${sheet.presentCount(presence?.presenceOf)}/${sheet.placesTaken}', label: 'présents', color: Valeurs.couleurVert, highlighted: true),
             StripNumber(value: '${sheet.count(ReservationStatus.confirmed)}', label: 'confirmées', color: ManagementColors.confirmed),
             StripNumber(value: '${sheet.count(ReservationStatus.pending)}', label: 'à confirmer', color: ManagementColors.pending),
             StripNumber(value: '${sheet.count(ReservationStatus.cancelled)}', label: 'annulées', color: ManagementColors.cancelled),
@@ -93,7 +94,7 @@ class _SheetReservationsState extends State<SheetReservations> {
                   onChanged: (value) => setState(() => _search = value),
                   decoration: InputDecoration(
                     hintText: 'Rechercher un nom ou un email',
-                    prefixIcon: const Icon(Icons.search, size: 20),
+                    prefixIcon: const Icon(LucideIcons.search, size: 20),
                     isDense: true,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -105,9 +106,9 @@ class _SheetReservationsState extends State<SheetReservations> {
         if (presence != null && sheet.expectedParticipants.isNotEmpty)
           RollCallBar(present: sheet.presentCount(presence.presenceOf), expected: sheet.placesTaken, pendingCount: presence.pendingCount, refusal: presence.refusal),
         if (sheet.reservations.isEmpty)
-          const ManagementEmptyState(icon: Icons.group_outlined, title: 'Aucune réservation', message: 'Personne n\'a encore réservé cette balade.')
+          const ManagementEmptyState(icon: LucideIcons.users, title: 'Aucune réservation', message: 'Personne n\'a encore réservé cette balade.')
         else if (shown == 0)
-          const ManagementEmptyState(icon: Icons.search_off, title: 'Aucune réservation trouvée', message: 'Essayez un autre nom ou un autre email.')
+          const ManagementEmptyState(icon: LucideIcons.searchX, title: 'Aucune réservation trouvée', message: 'Essayez un autre nom ou un autre email.')
         else ...[
           if (widget.wide)
             const ManagementTableHeader(
@@ -150,7 +151,7 @@ class _ReservationRow extends StatelessWidget {
       children: [
         Text(
           bookerName(reservation),
-          style: theme.textTheme.titleSmall?.copyWith(color: muted ? Charte.muted : null),
+          style: theme.textTheme.titleSmall?.copyWith(color: muted ? Valeurs.couleurTexteSecond : null),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -158,11 +159,11 @@ class _ReservationRow extends StatelessWidget {
       ],
     );
     final badge = ChangeableStatusBadge(reservation: reservation, onChanged: (_) => onChanged());
-    final payment = Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Charte.shadowGreen : Charte.muted));
+    final payment = Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Valeurs.couleurVert : Valeurs.couleurTexteSecond));
     final contact = BookerContactButtons(reservation: reservation);
 
     return Container(
-      color: muted ? Charte.background : null,
+      color: muted ? Valeurs.couleurFond : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

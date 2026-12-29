@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/public.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'login_app.dart';
+import '../support/fields.dart';
 
 void main() {
   testWidgets('a known email goes straight to the code, without asking for a name', (tester) async {
@@ -18,10 +20,10 @@ void main() {
       expect(api.codeRequests, [
         {'email': 'claire@example.com'},
       ]);
-      expect(find.widgetWithText(TextFormField, 'Code à 6 chiffres'), findsOneWidget);
+      expect(fieldNamed('Code à 6 chiffres'), findsOneWidget);
       expect(find.textContaining('claire@example.com'), findsWidgets);
       expect(find.text('Nouveau compte'), findsNothing);
-      expect(find.widgetWithText(TextFormField, 'Prénom'), findsNothing);
+      expect(fieldNamed('Prénom'), findsNothing);
     });
   });
 
@@ -31,25 +33,30 @@ void main() {
       await pumpSignedOutApp(tester, api: api, location: '/connexion');
 
       await enterEmail(tester, 'leo@example.com');
+      Future<void> submit() async {
+        final button = find.widgetWithText(CallToActionButton, 'Créer le compte et recevoir le code');
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
 
       expect(find.text('Nouveau compte'), findsOneWidget);
       expect(api.codeRequests, isEmpty);
-      expect(find.widgetWithText(TextFormField, 'Code à 6 chiffres'), findsNothing);
+      expect(fieldNamed('Code à 6 chiffres'), findsNothing);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Créer le compte et recevoir le code'));
-      await tester.pumpAndSettle();
+      await submit();
       expect(find.text('Le prénom est requis'), findsOneWidget);
       expect(api.codeRequests, isEmpty);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Prénom'), 'Léo');
-      await tester.enterText(find.widgetWithText(TextFormField, 'Téléphone (facultatif)'), '0612345678');
-      await tester.tap(find.widgetWithText(FilledButton, 'Créer le compte et recevoir le code'));
-      await tester.pumpAndSettle();
+      await tester.enterText(fieldNamed('Prénom'), 'Léo');
+      await tester.enterText(fieldNamed('Téléphone (facultatif)'), '0612345678');
+      await submit();
 
       expect(api.codeRequests, [
         {'email': 'leo@example.com', 'first_name': 'Léo', 'phone': '0612345678'},
       ]);
-      expect(find.widgetWithText(TextFormField, 'Code à 6 chiffres'), findsOneWidget);
+      expect(fieldNamed('Code à 6 chiffres'), findsOneWidget);
 
       await enterCode(tester, goodCode);
       expect(currentLocation(tester), '/mes-reservations');
@@ -64,10 +71,10 @@ void main() {
 
       expect(find.textContaining('Le code expire à'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Renvoyer le code'));
+      await tester.tap(find.text('Renvoyer le code'));
       await tester.pumpAndSettle();
       expect(api.codeRequests, hasLength(2));
-      expect(find.widgetWithText(TextFormField, 'Code à 6 chiffres'), findsOneWidget);
+      expect(fieldNamed('Code à 6 chiffres'), findsOneWidget);
     });
   });
 
@@ -117,8 +124,8 @@ void main() {
       final api = LoginApi();
       await withFakeApi(api, () async {
         await pumpSignedOutApp(tester, api: api, location: '/connexion');
-        await tester.enterText(find.widgetWithText(TextFormField, 'Adresse email'), 'leo@example.com');
-        await leaveThenAnswer(tester, api, find.widgetWithText(FilledButton, 'Recevoir le code'));
+        await tester.enterText(fieldNamed('Adresse email'), 'leo@example.com');
+        await leaveThenAnswer(tester, api, find.widgetWithText(CallToActionButton, 'Recevoir le code'));
       });
     });
 
@@ -126,8 +133,8 @@ void main() {
       final api = LoginApi(accounts: [booker]);
       await withFakeApi(api, () async {
         await pumpSignedOutApp(tester, api: api, location: '/connexion');
-        await tester.enterText(find.widgetWithText(TextFormField, 'Adresse email'), 'claire@example.com');
-        await leaveThenAnswer(tester, api, find.widgetWithText(FilledButton, 'Recevoir le code'));
+        await tester.enterText(fieldNamed('Adresse email'), 'claire@example.com');
+        await leaveThenAnswer(tester, api, find.widgetWithText(CallToActionButton, 'Recevoir le code'));
       });
     });
 
@@ -136,8 +143,8 @@ void main() {
       await withFakeApi(api, () async {
         await pumpSignedOutApp(tester, api: api, location: '/connexion');
         await enterEmail(tester, 'claire@example.com');
-        await tester.enterText(find.widgetWithText(TextFormField, 'Code à 6 chiffres'), '000000');
-        await leaveThenAnswer(tester, api, find.descendant(of: find.byType(Form), matching: find.widgetWithText(FilledButton, 'Se connecter')));
+        await tester.enterText(fieldNamed('Code à 6 chiffres'), '000000');
+        await leaveThenAnswer(tester, api, find.descendant(of: find.byType(Form), matching: find.widgetWithText(CallToActionButton, 'Se connecter')));
       });
     });
 
@@ -147,7 +154,7 @@ void main() {
         await pumpSignedOutApp(tester, api: api, location: '/connexion');
         await enterEmail(tester, 'claire@example.com');
         api.accounts.clear();
-        await leaveThenAnswer(tester, api, find.widgetWithText(TextButton, 'Renvoyer le code'));
+        await leaveThenAnswer(tester, api, find.text('Renvoyer le code'));
       });
     });
   });
