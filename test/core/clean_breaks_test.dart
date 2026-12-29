@@ -15,6 +15,7 @@ void main() {
   test('a word too long is cut between two syllables, with a hyphen', () {
     expect(_broken('Réservations', 9), ['Réserva-', 'tions']);
     expect(_broken('champignons', 8), ['champi-', 'gnons']);
+    expect(_broken('Connexion', 7), ['Con-', 'nexion'], reason: 'never before an x');
     expect(_broken('Mes réservations', 9), ['Mes réserva-', 'tions'], reason: '« Mes » keeps its line, the lines of the text come after');
     expect(_broken('remarquables', 10), ['remar-', 'quables'], reason: 'the mute end stays with its syllable');
   });
@@ -74,5 +75,18 @@ void main() {
     final text = tester.renderObject<RenderParagraph>(find.byType(RichText));
     expect(text.text.toPlainText(includeSemanticsLabels: false), contains('-\n'));
     expect(text.size.height, 96, reason: 'two lines of 48 px');
+  });
+
+  testWidgets('a word given just the width it asks for stays whole', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: IntrinsicWidth(
+            child: CleanBreaks(child: Text('Balades', style: TextStyle(fontFamily: 'Lato', fontSize: 34))),
+          ),
+        ),
+      ),
+    );
+    expect(tester.renderObject<RenderParagraph>(find.byType(RichText)).text.toPlainText(includeSemanticsLabels: false), 'Balades');
   });
 }

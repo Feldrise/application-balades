@@ -46,11 +46,12 @@ String _broken(String word, bool Function(String piece) fits) {
 }
 
 /// Whether a syllable of the lower case [word] starts at [i], with enough of the word on both sides for each to be said.
+/// No cut before an « x », that belongs to both.
 bool _startsSyllable(String word, int i) {
   bool letter(int at) => at >= 0 && at < word.length && _letter.hasMatch(word[at]);
   bool vowel(int at) => letter(at) && _vowels.contains(word[at]);
   if (!letter(i - 2) || !letter(i - 1) || !letter(i + 1) || !letter(i + 2) || vowel(i)) return false;
-  if (_pairs.contains(word.substring(i - 1, i + 1))) return false;
+  if (word[i] == 'x' || _pairs.contains(word.substring(i - 1, i + 1))) return false;
   final starts = vowel(i + 1) || (_pairs.contains(word.substring(i, i + 2)) && vowel(i + 2));
   // Nothing said before, or a mute end after
   final before = word.substring(0, i).split(RegExp(r'[^a-zà-öø-ÿœ]')).last;

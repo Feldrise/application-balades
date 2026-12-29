@@ -60,11 +60,11 @@ class _RenderCleanBreaks extends RenderProxyBox {
   /// The text to show in a room [width] wide.
   TextSpan _textIn(RenderParagraph paragraph, double width) {
     final written = _writtenIn(paragraph);
-    // One pixel less: a browser breaks a word given exactly the width it measures
-    final room = width - _beside(paragraph) - 1;
-    if (!room.isFinite || room <= 0 || _painted(paragraph, written, double.infinity, (painter) => painter.minIntrinsicWidth) <= room) return written;
+    final room = width - _beside(paragraph);
+    if (!room.isFinite || room <= 0 || _painted(paragraph, written, double.infinity, (painter) => painter.minIntrinsicWidth) <= room + 0.01) return written;
     double widthOf(String piece) => _painted(paragraph, TextSpan(text: piece, style: written.style), double.infinity, (painter) => painter.width);
-    final broken = breakWords(written.text!, room: room, widthOf: widthOf);
+    // One pixel less: a browser breaks a piece given exactly the width it measures
+    final broken = breakWords(written.text!, room: room - 1, widthOf: widthOf);
     return broken == written.text ? written : TextSpan(text: broken, style: written.style, semanticsLabel: written.semanticsLabel ?? written.text);
   }
 

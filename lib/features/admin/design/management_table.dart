@@ -183,7 +183,7 @@ class _Cells extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         child: Padding(
-          padding: EdgeInsets.only(left: i == 0 ? 0 : (columns[i - 1].isNumber ? Valeurs.espace24 : Valeurs.espace12)),
+          padding: EdgeInsets.fromLTRB(i == 0 ? 0 : (columns[i - 1].isNumber ? Valeurs.espace24 : Valeurs.espace12), Valeurs.espace4, 0, Valeurs.espace4),
           child: Align(alignment: column.isNumber ? Alignment.centerRight : Alignment.centerLeft, heightFactor: 1, child: cells[i]),
         ),
       );
