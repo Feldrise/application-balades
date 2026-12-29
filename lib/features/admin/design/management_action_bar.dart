@@ -1,4 +1,5 @@
-import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/features/admin/design/management_theme.dart';
+import 'package:balade/core/forms/form_layout.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -20,15 +21,17 @@ class ManagementActionBar extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          child: Center(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 800),
+              constraints: const BoxConstraints(maxWidth: FormLayout.maxWidth),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: ManagementBreakpoints.gutter(context), vertical: Valeurs.espace8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 12), Flexible(child: actions[i])],
+                    for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: Valeurs.espace12), Flexible(child: actions[i])],
                   ],
                 ),
               ),
@@ -47,12 +50,4 @@ void leaveManagementForm(BuildContext context) {
   } else {
     context.go('/admin');
   }
-}
-
-/// The back arrow of the header of a form page.
-class ManagementBackButton extends StatelessWidget {
-  const ManagementBackButton({super.key});
-
-  @override
-  Widget build(BuildContext context) => IconButton(tooltip: 'Retour', onPressed: () => leaveManagementForm(context), icon: const Icon(LucideIcons.arrowLeft));
 }

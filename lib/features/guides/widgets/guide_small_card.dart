@@ -1,3 +1,4 @@
+import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/constants.dart';
 import 'package:balade/core/widgets/loading_overlay.dart';
@@ -29,7 +30,7 @@ class GuideSmallCard extends StatelessWidget {
             }
 
             if (snapshot.hasError || !snapshot.hasData) {
-              return Text('Error: ${snapshot.error}');
+              return const Text('Impossible de charger ce guide.');
             }
 
             final Guide guide = snapshot.data!;
@@ -39,7 +40,7 @@ class GuideSmallCard extends StatelessWidget {
                 // Avatar
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                  backgroundColor: Valeurs.couleurFond,
                   backgroundImage: guide.avatar != null && guide.avatar!.isNotEmpty ? NetworkImage("$kBaseUrl/uploads/guide/$guideId/${guide.avatar!}") : null,
                   child: guide.avatar == null || guide.avatar!.isEmpty ? Icon(LucideIcons.user, color: Theme.of(context).colorScheme.primary, size: 20) : null,
                 ),
@@ -62,17 +63,17 @@ class GuideSmallCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (guide.certificationLevel != null) ...[
-                            Icon(kCertificationLevelIcons[guide.certificationLevel!], size: 14, color: Theme.of(context).colorScheme.primary),
+                            Icon(kCertificationLevelIcons[guide.certificationLevel!], size: 16, color: Theme.of(context).colorScheme.primary),
                             const SizedBox(width: 4),
                             Text(
                               kCertificationLevelLabels[guide.certificationLevel!] ?? '',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
                             ),
                           ],
                           if (guide.specialties != null && guide.specialties!.isNotEmpty) ...[
-                            if (guide.certificationLevel != null) const Text(' • '),
+                            if (guide.certificationLevel != null) const Text(', '),
                             Expanded(
-                              child: Text(guide.specialties!, style: Theme.of(context).textTheme.bodySmall, overflow: TextOverflow.ellipsis),
+                              child: Text(guide.specialties!, style: Theme.of(context).textTheme.labelSmall, overflow: TextOverflow.ellipsis),
                             ),
                           ],
                         ],
@@ -96,22 +97,13 @@ class GuideSmallCard extends StatelessWidget {
                       }
                     },
                     icon: const Icon(LucideIcons.pencil),
-                    iconSize: 18,
                     tooltip: 'Modifier ce guide',
-                    style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                   ),
                   const SizedBox(width: 8),
                 ],
 
                 // Remove button
-                if (onRemove != null)
-                  IconButton(
-                    onPressed: onRemove,
-                    icon: const Icon(LucideIcons.x),
-                    iconSize: 18,
-                    tooltip: 'Retirer ce guide',
-                    style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                  ),
+                if (onRemove != null) IconButton(onPressed: onRemove, icon: const Icon(LucideIcons.x), tooltip: 'Retirer ce guide'),
               ],
             );
           },

@@ -1,3 +1,4 @@
+import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/forms/form_layout.dart';
 import 'package:balade/core/widgets/error_snackbar.dart';
@@ -12,7 +13,6 @@ import 'package:balade/features/guides/providers/current_guide_provider.dart';
 import 'package:balade/features/guides/widgets/guide_form.dart';
 import 'package:balade/core/forms/form_large_field.dart';
 import 'package:balade/core/forms/form_section.dart';
-import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -84,10 +84,10 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
     }
   }
 
-  Widget _page({required Widget body, List<Widget> actions = const [], String? subtitle}) {
+  Widget _page({required Widget body, List<Widget> icons = const [], String? subtitle}) {
     return Column(
       children: [
-        ManagementPageHeader(title: 'Mon profil', subtitle: subtitle, actions: actions),
+        ManagementPageHeader(title: 'Mon profil', subtitle: subtitle, icons: icons),
         Expanded(child: body),
       ],
     );
@@ -107,7 +107,6 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
         body: Center(
           child: SingleChildScrollView(
             child: ManagementEmptyState(
-              icon: LucideIcons.link2Off,
               title: 'Profil non lié',
               message: 'Votre compte n\'est pas encore associé à un profil guide.',
               action: OutlinedButton.icon(onPressed: _refreshRights, icon: const Icon(LucideIcons.refreshCw), label: const Text('Rafraîchir mes droits')),
@@ -119,8 +118,9 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
 
     if (guideState.status == CurrentGuideStatus.error || guideState.guide == null) {
       return _page(
-        body: Center(
-          child: ManagementEmptyState(icon: LucideIcons.cloudOff, title: 'Impossible de charger votre profil guide', message: 'Vérifiez votre connexion puis réessayez.'),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: ManagementBreakpoints.gutter(context)),
+          child: ManagementLoadError(title: 'Impossible de charger votre profil guide', retry: () => ref.read(currentGuideProvider.notifier).load()),
         ),
       );
     }
@@ -130,13 +130,7 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
 
     return _page(
       subtitle: hasStoredPhone(guide.phone) ? formatStoredPhone(guide.phone) : null,
-      actions: [
-        IconButton(
-          tooltip: 'Rafraîchir mes droits',
-          onPressed: _refreshRights,
-          icon: const Icon(LucideIcons.refreshCw, color: Colors.white),
-        ),
-      ],
+      icons: [IconButton(tooltip: 'Rafraîchir mes droits', onPressed: _refreshRights, icon: const Icon(LucideIcons.refreshCw))],
       body: Column(
         children: [
           Expanded(
@@ -159,13 +153,13 @@ class _GuideProfilePageState extends ConsumerState<GuideProfilePage> {
                                 onChanged: (value) => setState(() => _paymentEnabled = value),
                               ),
                             ),
-                            TextField(
-                              controller: _stripeAccountController,
-                              decoration: const InputDecoration(labelText: 'Stripe Account ID'),
+                            ManagementField(
+                              label: 'Identifiant du compte Stripe',
+                              child: TextField(controller: _stripeAccountController),
                             ),
-                            TextField(
-                              controller: _stripePublicKeyController,
-                              decoration: const InputDecoration(labelText: 'Stripe Public Key'),
+                            ManagementField(
+                              label: 'Clé publique Stripe',
+                              child: TextField(controller: _stripePublicKeyController),
                             ),
                             FormLargeField(
                               child: Align(
@@ -202,18 +196,17 @@ class _OwedLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final gutter = ManagementBreakpoints.gutter(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(gutter, gutter, gutter, 0),
+      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, Valeurs.espace16),
       child: Align(
-        alignment: Alignment.topLeft,
+        alignment: Alignment.centerLeft,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: FormLayout.maxWidth - 2 * Valeurs.espace32),
           child: ManagementPanel(
             children: [
-              ListTile(
-                leading: const Icon(LucideIcons.gift, color: Valeurs.couleurVert),
-                title: const Text('Bons cadeaux : ce qui m\'est dû'),
-                subtitle: const Text('Les bons utilisés sur vos balades et leurs reversements'),
-                trailing: const Icon(LucideIcons.chevronRight),
+              ManagementLinkTile(
+                icon: LucideIcons.gift,
+                title: 'Bons cadeaux : ce qui m\'est dû',
+                detail: 'Les bons utilisés sur vos balades et leurs reversements',
                 onTap: () => context.go('/admin/mon-profil/bons-cadeaux'),
               ),
             ],

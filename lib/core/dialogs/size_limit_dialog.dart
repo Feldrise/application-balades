@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:balade/core/dialogs/closable_dialog.dart';
 
 class SizeLimitDialog extends StatelessWidget {
-  const SizeLimitDialog({super.key, this.title = "Image trop lourde", this.content = "L'image ne doit pas dépasser 5MB"});
+  const SizeLimitDialog({super.key, this.title = "Image trop lourde", this.content = "L'image ne doit pas dépasser 5 Mo"});
 
   final String title;
   final String content;
@@ -11,7 +11,7 @@ class SizeLimitDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClosableDialog(
       title: title,
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Ok"))],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text("Fermer"))],
       child: Text(content),
     );
   }

@@ -18,18 +18,23 @@ enum StatusTone {
 
 /// Where a booking, a balade or a voucher stands, in one or two bold words.
 class StatusText extends StatelessWidget {
-  const StatusText(this.label, {super.key, this.tone = StatusTone.plain, this.textAlign});
+  const StatusText(this.label, {super.key, this.tone = StatusTone.plain, this.textAlign, this.dense = false});
 
   final String label;
   final StatusTone tone;
   final TextAlign? textAlign;
+
+  /// At the size of the tables of the Espace guide.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
     final words = Text(
       label,
       textAlign: textAlign,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: tone.color),
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(color: tone.color, fontSize: dense ? Valeurs.texte14 : null, height: dense ? 1.4 : null),
     );
     if (tone != StatusTone.yours) return words;
     return Container(

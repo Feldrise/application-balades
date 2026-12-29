@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:balade/features/admin/design/design.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import 'management_app.dart';
+import '../support/fonts.dart';
 
 final _martins = reservation(
   1,
@@ -22,6 +24,8 @@ List<Object?> _presenceChanges(FakeApi api) => [
 ];
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('before the day of the balade, there is nothing to tick', (tester) async {
     final semantics = tester.ensureSemantics();
     final api = FakeApi(rambles: [balade(1, inDays: 1)], reservations: [_martins], myGuide: vera);
@@ -57,6 +61,18 @@ void main() {
         [1, true],
         [1, null],
       ]);
+    });
+    semantics.dispose();
+  });
+
+  testWidgets('on a phone, the first names to tick are on the screen as the feuille opens', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final ramble = balade(1, inDays: 0, title: 'Initiation à la cueillette des champignons').copyWith(meetingPoint: 'Parking de l\'étang');
+    final api = FakeApi(rambles: [ramble], reservations: [_martins], myGuide: vera);
+    await withFakeApi(api, () async {
+      await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: guide, size: phone);
+
+      expect(tester.getRect(_box('Léo Martin')).bottom, lessThan(tester.getTopLeft(find.byType(ManagementMenu)).dy));
     });
     semantics.dispose();
   });

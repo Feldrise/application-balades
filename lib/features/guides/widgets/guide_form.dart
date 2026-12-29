@@ -1,5 +1,7 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'dart:convert';
 
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/core/api_error_message.dart';
 import 'package:balade/core/phone_utils.dart';
 import 'package:balade/core/widgets/error_snackbar.dart';
@@ -118,29 +120,41 @@ class GuideFormState extends ConsumerState<GuideForm> {
             FormSection(
               title: 'Informations personnelles',
               children: [
-                TextFormField(
-                  controller: _firstNameController,
-                  decoration: const InputDecoration(labelText: 'Prénom', hintText: 'Ex: Jean'),
-                  validator: FormValidator.requiredValidator,
+                ManagementField(
+                  label: 'Prénom',
+                  child: TextFormField(
+                    controller: _firstNameController,
+                    decoration: const InputDecoration(hintText: 'Ex: Jean'),
+                    validator: FormValidator.requiredValidator,
+                  ),
                 ),
 
-                TextFormField(
-                  controller: _lastNameController,
-                  decoration: const InputDecoration(labelText: 'Nom', hintText: 'Ex: Dupont'),
-                  validator: FormValidator.requiredValidator,
+                ManagementField(
+                  label: 'Nom',
+                  child: TextFormField(
+                    controller: _lastNameController,
+                    decoration: const InputDecoration(hintText: 'Ex: Dupont'),
+                    validator: FormValidator.requiredValidator,
+                  ),
                 ),
 
-                TextFormField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(labelText: 'Adresse e-mail', hintText: 'jean.dupont@email.com'),
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) => FormValidator.emailValidator(value, isRequired: true),
+                ManagementField(
+                  label: 'Adresse e-mail',
+                  child: TextFormField(
+                    controller: _emailController,
+                    decoration: const InputDecoration(hintText: 'jean.dupont@email.com'),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) => FormValidator.emailValidator(value, isRequired: true),
+                  ),
                 ),
 
-                PhoneFormField(
-                  controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'Téléphone', hintText: '06 12 34 56 78'),
-                  validator: (value) => FormValidator.phoneValidator(value, isRequired: false),
+                ManagementField(
+                  label: 'Téléphone',
+                  child: PhoneFormField(
+                    controller: _phoneController,
+                    decoration: const InputDecoration(hintText: '06 12 34 56 78'),
+                    validator: (value) => FormValidator.phoneValidator(value, isRequired: false),
+                  ),
                 ),
                 if (!widget.selfEditMode)
                   SwitchListTile(
@@ -159,50 +173,59 @@ class GuideFormState extends ConsumerState<GuideForm> {
             FormSection(
               title: 'Compétences et certification',
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedCertificationLevel,
-                  decoration: const InputDecoration(labelText: 'Niveau de certification'),
-                  items: [
-                    for (final level in kCertificationLevelLabels.keys)
-                      DropdownMenuItem(
-                        value: level,
-                        child: Row(children: [Icon(kCertificationLevelIcons[level], size: 20), const SizedBox(width: 8), Text(kCertificationLevelLabels[level] ?? '')]),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedCertificationLevel = value;
-                      });
-                    }
-                  },
-                ),
-
-                FormLargeField(
-                  child: TextFormField(
-                    controller: _specialtiesController,
-                    decoration: const InputDecoration(labelText: 'Spécialités', hintText: 'Ex: Botanique, Ornithologie, Mycologie...', alignLabelWithHint: true),
-                    maxLines: 2,
+                ManagementField(
+                  label: 'Niveau de certification',
+                  child: DropdownButtonFormField<String>(
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    icon: const Icon(LucideIcons.chevronDown),
+                    initialValue: _selectedCertificationLevel,
+                    items: [
+                      for (final level in kCertificationLevelLabels.keys)
+                        DropdownMenuItem(
+                          value: level,
+                          child: Row(children: [Icon(kCertificationLevelIcons[level], size: 20), const SizedBox(width: 8), Text(kCertificationLevelLabels[level] ?? '')]),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          _selectedCertificationLevel = value;
+                        });
+                      }
+                    },
                   ),
                 ),
 
                 FormLargeField(
-                  child: TextFormField(
-                    controller: _languagesController,
-                    decoration: const InputDecoration(labelText: 'Langues parlées', hintText: 'Ex: Français, Anglais, Espagnol...', alignLabelWithHint: true),
-                    maxLines: 2,
-                  ),
-                ),
-
-                FormLargeField(
-                  child: TextFormField(
-                    controller: _experienceController,
-                    decoration: const InputDecoration(
-                      labelText: 'Expérience professionnelle',
-                      hintText: 'Décrivez votre parcours et vos expériences en tant que guide nature...',
-                      alignLabelWithHint: true,
+                  child: ManagementField(
+                    label: 'Spécialités',
+                    child: TextFormField(
+                      controller: _specialtiesController,
+                      decoration: const InputDecoration(hintText: 'Ex: Botanique, Ornithologie, Mycologie...', alignLabelWithHint: true),
+                      maxLines: 2,
                     ),
-                    maxLines: 4,
+                  ),
+                ),
+
+                FormLargeField(
+                  child: ManagementField(
+                    label: 'Langues parlées',
+                    child: TextFormField(
+                      controller: _languagesController,
+                      decoration: const InputDecoration(hintText: 'Ex: Français, Anglais, Espagnol...', alignLabelWithHint: true),
+                      maxLines: 2,
+                    ),
+                  ),
+                ),
+
+                FormLargeField(
+                  child: ManagementField(
+                    label: 'Expérience professionnelle',
+                    child: TextFormField(
+                      controller: _experienceController,
+                      decoration: const InputDecoration(hintText: 'Décrivez votre parcours et vos expériences en tant que guide nature...', alignLabelWithHint: true),
+                      maxLines: 4,
+                    ),
                   ),
                 ),
               ],
@@ -212,10 +235,13 @@ class GuideFormState extends ConsumerState<GuideForm> {
               title: 'Présentation',
               children: [
                 FormLargeField(
-                  child: TextFormField(
-                    controller: _bioController,
-                    decoration: const InputDecoration(labelText: 'Biographie', hintText: 'Présentez-vous aux futurs participants de vos balades...', alignLabelWithHint: true),
-                    maxLines: 6,
+                  child: ManagementField(
+                    label: 'Biographie',
+                    child: TextFormField(
+                      controller: _bioController,
+                      decoration: const InputDecoration(hintText: 'Présentez-vous aux futurs participants de vos balades...', alignLabelWithHint: true),
+                      maxLines: 6,
+                    ),
                   ),
                 ),
               ],
@@ -224,15 +250,21 @@ class GuideFormState extends ConsumerState<GuideForm> {
             FormSection(
               title: 'Contact d\'urgence',
               children: [
-                TextFormField(
-                  controller: _emergencyContactNameController,
-                  decoration: const InputDecoration(labelText: 'Nom du contact d\'urgence', hintText: 'Ex: Marie Dupont'),
+                ManagementField(
+                  label: 'Nom du contact d\'urgence',
+                  child: TextFormField(
+                    controller: _emergencyContactNameController,
+                    decoration: const InputDecoration(hintText: 'Ex: Marie Dupont'),
+                  ),
                 ),
 
-                PhoneFormField(
-                  controller: _emergencyContactPhoneController,
-                  decoration: const InputDecoration(labelText: 'Téléphone du contact d\'urgence', hintText: '06 12 34 56 78'),
-                  validator: (value) => FormValidator.phoneValidator(value, isRequired: false),
+                ManagementField(
+                  label: 'Téléphone du contact d\'urgence',
+                  child: PhoneFormField(
+                    controller: _emergencyContactPhoneController,
+                    decoration: const InputDecoration(hintText: '06 12 34 56 78'),
+                    validator: (value) => FormValidator.phoneValidator(value, isRequired: false),
+                  ),
                 ),
               ],
             ),

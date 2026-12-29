@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
 import 'package:balade/features/users/models/user/user.dart';
@@ -18,7 +19,7 @@ final _paymentsAdmin = AuthedUser(
 final _guides = [vera.copyWith(paymentEnabled: true), val.copyWith(paymentEnabled: true), const Guide(9, firstName: 'Léa', lastName: 'Sans Stripe', email: 'lea@example.com', isActive: true)];
 
 Future<void> _openSettings(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text('Paramètres')));
+  await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is ManagementMenu), matching: find.text('Paramètres')));
   await tester.pumpAndSettle();
 }
 

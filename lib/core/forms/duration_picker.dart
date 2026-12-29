@@ -1,3 +1,5 @@
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/features/admin/design/management_field.dart';
 import 'package:flutter/material.dart';
 
 class DurationPicker extends StatefulWidget {
@@ -28,32 +30,43 @@ class _DurationPickerState extends State<DurationPicker> {
     return Row(
       children: [
         Expanded(
-          child: DropdownButtonFormField<int>(
-            isExpanded: true,
-            initialValue: _selectedHours,
-            decoration: InputDecoration(labelText: widget.label),
-            items: List.generate(widget.maxHours, (index) => index + 1).map((hours) => DropdownMenuItem(value: hours, child: Text('$hours heure${hours > 1 ? 's' : ''}'))).toList(),
-            onChanged: (value) {
-              setState(() {
-                _selectedHours = value ?? 1;
-                widget.onChanged(Duration(hours: _selectedHours, minutes: _selectedMinutes));
-              });
-            },
+          child: ManagementField(
+            label: widget.label,
+            child: DropdownButtonFormField<int>(
+              style: Theme.of(context).textTheme.bodyLarge,
+              icon: const Icon(LucideIcons.chevronDown),
+              isExpanded: true,
+              initialValue: _selectedHours,
+              items: List.generate(
+                widget.maxHours,
+                (index) => index + 1,
+              ).map((hours) => DropdownMenuItem(value: hours, child: Text('$hours heure${hours > 1 ? 's' : ''}'))).toList(),
+              onChanged: (value) {
+                setState(() {
+                  _selectedHours = value ?? 1;
+                  widget.onChanged(Duration(hours: _selectedHours, minutes: _selectedMinutes));
+                });
+              },
+            ),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: DropdownButtonFormField<int>(
-            isExpanded: true,
-            initialValue: _selectedMinutes,
-            decoration: const InputDecoration(labelText: 'Minutes'),
-            items: const [0, 15, 30, 45].map((min) => DropdownMenuItem(value: min, child: Text('$min min'))).toList(),
-            onChanged: (value) {
-              setState(() {
-                _selectedMinutes = value ?? 0;
-                widget.onChanged(Duration(hours: _selectedHours, minutes: _selectedMinutes));
-              });
-            },
+          child: ManagementField(
+            label: 'Minutes',
+            child: DropdownButtonFormField<int>(
+              style: Theme.of(context).textTheme.bodyLarge,
+              icon: const Icon(LucideIcons.chevronDown),
+              isExpanded: true,
+              initialValue: _selectedMinutes,
+              items: const [0, 15, 30, 45].map((min) => DropdownMenuItem(value: min, child: Text('$min min'))).toList(),
+              onChanged: (value) {
+                setState(() {
+                  _selectedMinutes = value ?? 0;
+                  widget.onChanged(Duration(hours: _selectedHours, minutes: _selectedMinutes));
+                });
+              },
+            ),
           ),
         ),
       ],

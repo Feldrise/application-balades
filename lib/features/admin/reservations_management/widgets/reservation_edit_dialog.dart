@@ -1,3 +1,5 @@
+import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/admin_reservation_messages.dart';
 import 'package:balade/features/admin/reservations_management/providers/admin_reservations_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -5,6 +7,7 @@ import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -98,49 +101,57 @@ class _ReservationEditDialogState extends ConsumerState<ReservationEditDialog> {
     // A migrated participant can have a tariff the ramble does not propose: it has to be chosen again.
     final tariffs = {...labels, if (edit.priceLabel.isNotEmpty && !labels.contains(edit.priceLabel)) edit.priceLabel}.toList();
 
+    final firstName = ManagementField(
+      label: 'Prénom',
+      child: TextField(controller: edit.firstName),
+    );
+    final lastName = ManagementField(
+      label: 'Nom',
+      child: TextField(controller: edit.lastName),
+    );
+    final tariff = tariffs.isEmpty
+        ? null
+        : ManagementField(
+            label: 'Tarif',
+            child: DropdownButtonFormField<String>(
+              style: Theme.of(context).textTheme.bodyLarge,
+              icon: const Icon(LucideIcons.chevronDown),
+              initialValue: tariffs.contains(edit.priceLabel) ? edit.priceLabel : null,
+              isExpanded: true,
+              decoration: InputDecoration(helperText: edit.participant.priceMissing ? 'Tarif à préciser' : null),
+              items: [
+                for (final label in tariffs)
+                  DropdownMenuItem(
+                    value: label,
+                    child: Text(labels.contains(label) ? label : '$label (inconnu)', overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: _isLoading ? null : (value) => setState(() => edit.priceLabel = value ?? edit.priceLabel),
+            ),
+          );
+
+    const gap = SizedBox(width: Valeurs.espace8, height: Valeurs.espace8);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: TextField(
-              controller: edit.firstName,
-              decoration: const InputDecoration(labelText: 'Prénom', border: OutlineInputBorder(), isDense: true),
+      padding: const EdgeInsets.only(bottom: Valeurs.espace24),
+      // On a phone, the names and the tariff would be cut side by side
+      child: ManagementBreakpoints.isPhone(context)
+          ? Column(
+              children: [
+                firstName,
+                gap,
+                lastName,
+                if (tariff != null) ...[gap, tariff],
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: firstName),
+                gap,
+                Expanded(child: lastName),
+                if (tariff != null) ...[gap, Expanded(child: tariff)],
+              ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: edit.lastName,
-              decoration: const InputDecoration(labelText: 'Nom', border: OutlineInputBorder(), isDense: true),
-            ),
-          ),
-          if (tariffs.isNotEmpty) ...[
-            const SizedBox(width: 8),
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: tariffs.contains(edit.priceLabel) ? edit.priceLabel : null,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Tarif',
-                  helperText: edit.participant.priceMissing ? 'Tarif à préciser' : null,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-                items: [
-                  for (final label in tariffs)
-                    DropdownMenuItem(
-                      value: label,
-                      child: Text(labels.contains(label) ? label : '$label (inconnu)', overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: _isLoading ? null : (value) => setState(() => edit.priceLabel = value ?? edit.priceLabel),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 

@@ -1,4 +1,3 @@
-import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/serializers.dart';
 import 'package:balade/features/guides/models/guide/guide.dart';
@@ -29,8 +28,6 @@ Map<String, String> rambleTypeLabels = {
   'botanique': 'Botanique',
   'decouverte': 'Découverte',
 };
-
-Map<String, Color> rambleDifficultyColors = {'facile': Valeurs.couleurVert, 'modere': Valeurs.couleurAvertissement, 'difficile': Valeurs.couleurErreur};
 
 Map<String, String> rambleDifficultyLabels = {'facile': 'Facile', 'modere': 'Modéré', 'difficile': 'Difficile'};
 

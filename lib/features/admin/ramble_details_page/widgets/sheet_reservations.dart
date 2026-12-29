@@ -1,4 +1,3 @@
-import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/presence_sync.dart';
 import 'package:balade/features/admin/ramble_details_page/presence/roll_call_widgets.dart';
@@ -12,7 +11,7 @@ import 'package:balade/features/reservations/reservation_format.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
-/// The numbers strip of the feuille de balade: places taken, present, confirmed, to confirm, cancelled.
+/// The figures of the feuille de balade: places taken, present, confirmed, to confirm, cancelled.
 class SheetNumbers extends StatelessWidget {
   const SheetNumbers({super.key, required this.sheet, this.presence});
 
@@ -24,17 +23,14 @@ class SheetNumbers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final max = sheet.ramble.maxParticipants;
-    return ManagementPanel(
-      children: [
-        NumbersStrip(
-          numbers: [
-            StripNumber(value: max == null ? '${sheet.placesTaken}' : '${sheet.placesTaken}/$max', label: 'places prises'),
-            StripNumber(value: '${sheet.presentCount(presence?.presenceOf)}/${sheet.placesTaken}', label: 'présents', color: Valeurs.couleurVert, highlighted: true),
-            StripNumber(value: '${sheet.count(ReservationStatus.confirmed)}', label: 'confirmées', color: ManagementColors.confirmed),
-            StripNumber(value: '${sheet.count(ReservationStatus.pending)}', label: 'à confirmer', color: ManagementColors.pending),
-            StripNumber(value: '${sheet.count(ReservationStatus.cancelled)}', label: 'annulées', color: ManagementColors.cancelled),
-          ],
-        ),
+    final confirmed = sheet.count(ReservationStatus.confirmed), cancelled = sheet.count(ReservationStatus.cancelled);
+    return NumbersLine(
+      numbers: [
+        (max == null ? '${sheet.placesTaken}' : '${sheet.placesTaken}/$max', 'places prises'),
+        ('${sheet.presentCount(presence?.presenceOf)}/${sheet.placesTaken}', 'présents'),
+        ('$confirmed', confirmed > 1 ? 'confirmées' : 'confirmée'),
+        ('${sheet.count(ReservationStatus.pending)}', 'à confirmer'),
+        ('$cancelled', cancelled > 1 ? 'annulées' : 'annulée'),
       ],
     );
   }
@@ -60,10 +56,16 @@ class SheetReservations extends StatefulWidget {
 }
 
 class _SheetReservationsState extends State<SheetReservations> {
-  String _search = '';
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   bool _matches(Reservation reservation) {
-    final query = _search.trim().toLowerCase();
+    final query = _search.text.trim().toLowerCase();
     if (query.isEmpty) return true;
     return reservation.contactEmail.toLowerCase().contains(query) || reservation.participants.any((p) => '${p.firstName} ${p.lastName}'.toLowerCase().contains(query));
   }
@@ -72,154 +74,129 @@ class _SheetReservationsState extends State<SheetReservations> {
   Widget build(BuildContext context) {
     final sheet = widget.sheet;
     final sections = [
-      ('Attendues', sheet.expected.where(_matches).toList(), false),
-      ('Liste d\'attente', sheet.waitingList.where(_matches).toList(), true),
-      ('Annulées', sheet.cancelled.where(_matches).toList(), true),
+      ('Attendues', sheet.expected.where(_matches).toList(), true),
+      ('Liste d\'attente', sheet.waitingList.where(_matches).toList(), false),
+      ('Annulées', sheet.cancelled.where(_matches).toList(), false),
     ];
     final shown = sections.fold<int>(0, (sum, s) => sum + s.$2.length);
     final presence = widget.presence;
+    const gap = SizedBox(height: Valeurs.espace16);
 
-    return ManagementPanel(
-      divided: false,
+    if (sheet.reservations.isEmpty) {
+      return const ManagementPanel(
+        children: [ManagementEmptyState(title: 'Aucune réservation', message: 'Personne n\'a encore réservé cette balade.')],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        if (presence != null && sheet.expectedParticipants.isNotEmpty) ...[
+          RollCallBar(present: sheet.presentCount(presence.presenceOf), expected: sheet.placesTaken, pendingCount: presence.pendingCount, refusal: presence.refusal),
+          gap,
+        ],
+        ManagementSearchField(label: 'Rechercher un nom ou un e-mail', controller: _search, onChanged: (_) => setState(() {})),
+        gap,
+        if (shown == 0)
+          ManagementPanel(
             children: [
-              Text('Réservations', style: Theme.of(context).textTheme.titleMedium),
-              if (sheet.reservations.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                TextField(
-                  onChanged: (value) => setState(() => _search = value),
-                  decoration: InputDecoration(
-                    hintText: 'Rechercher un nom ou un email',
-                    prefixIcon: const Icon(LucideIcons.search, size: 20),
-                    isDense: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
-              ],
+              ManagementEmptyState(
+                title: 'Aucune réservation trouvée',
+                message: 'Essayez un autre nom ou un autre e-mail.',
+                action: OutlinedButton(onPressed: () => setState(_search.clear), child: const Text('Effacer la recherche')),
+              ),
+            ],
+          )
+        else
+          ManagementTable(
+            // On a phone, the tab says it
+            caption: widget.wide ? 'Réservations' : null,
+            columns: widget.wide ? _columns : null,
+            rows: [
+              for (final (label, reservations, expected) in sections)
+                if (reservations.isNotEmpty) ...[
+                  ManagementTableGroup('$label, ${reservations.length}', inTable: widget.wide),
+                  for (final reservation in reservations)
+                    _ReservationRow(reservation: reservation, wide: widget.wide, onChanged: widget.onChanged, presence: expected ? presence : null),
+                ],
             ],
           ),
-        ),
-        if (presence != null && sheet.expectedParticipants.isNotEmpty)
-          RollCallBar(present: sheet.presentCount(presence.presenceOf), expected: sheet.placesTaken, pendingCount: presence.pendingCount, refusal: presence.refusal),
-        if (sheet.reservations.isEmpty)
-          const ManagementEmptyState(icon: LucideIcons.users, title: 'Aucune réservation', message: 'Personne n\'a encore réservé cette balade.')
-        else if (shown == 0)
-          const ManagementEmptyState(icon: LucideIcons.searchX, title: 'Aucune réservation trouvée', message: 'Essayez un autre nom ou un autre email.')
-        else ...[
-          if (widget.wide)
-            const ManagementTableHeader(
-              child: Row(
-                children: [
-                  Expanded(child: ManagementColumnLabel('Personne qui réserve')),
-                  SizedBox(width: 150, child: ManagementColumnLabel('Statut')),
-                  SizedBox(width: 130, child: ManagementColumnLabel('Paiement')),
-                  SizedBox(width: 96),
-                ],
-              ),
-            ),
-          for (final (label, reservations, apart) in sections)
-            if (reservations.isNotEmpty) ...[
-              ManagementSectionLabel('$label · ${reservations.length}'),
-              for (final reservation in reservations)
-                _ReservationRow(reservation: reservation, wide: widget.wide, muted: apart, onChanged: widget.onChanged, presence: apart ? null : presence),
-            ],
-        ],
       ],
     );
   }
 }
 
+/// The columns of the reservations of a balade on desktop; the participants go under each of them.
+const _columns = [
+  ManagementColumn('Personne qui réserve'),
+  ManagementColumn('Statut', width: 150),
+  ManagementColumn('Paiement', width: 130, isNumber: true),
+  ManagementColumn('Contact', width: 120, isNumber: true),
+];
+
 class _ReservationRow extends StatelessWidget {
-  const _ReservationRow({required this.reservation, required this.wide, required this.muted, required this.onChanged, this.presence});
+  const _ReservationRow({required this.reservation, required this.wide, required this.onChanged, this.presence});
 
   final Reservation reservation;
   final bool wide;
-  final bool muted;
   final VoidCallback onChanged;
   final PresenceSync? presence;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final paid = isReservationPaid(reservation);
     final who = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          bookerName(reservation),
-          style: theme.textTheme.titleSmall?.copyWith(color: muted ? Valeurs.couleurTexteSecond : null),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        Text(reservation.contactEmail, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(bookerName(reservation), style: TableText.name(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(reservation.contactEmail, style: TableText.detail(context), maxLines: 1, overflow: TextOverflow.ellipsis),
       ],
     );
     final badge = ChangeableStatusBadge(reservation: reservation, onChanged: (_) => onChanged());
-    final payment = Text(formatReservationPayment(reservation), style: theme.textTheme.labelMedium?.copyWith(color: paid ? Valeurs.couleurVert : Valeurs.couleurTexteSecond));
+    final payment = Text(formatReservationPayment(reservation), textAlign: TextAlign.end, style: TableText.cell(context));
     final contact = BookerContactButtons(reservation: reservation);
+    final participants = Column(
+      children: [
+        for (final participant in reservation.participants)
+          if (presence case final presence?) _RollCallParticipant(participant: participant, presence: presence) else ManagedParticipantRow(participant: participant),
+      ],
+    );
+    void open() => showReservationDetailSheet(context, reservation: reservation, onChanged: onChanged);
 
-    return Container(
-      color: muted ? Valeurs.couleurFond : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Divider(height: 1),
-          ManagementRow(
-            padding: const EdgeInsets.fromLTRB(14, 10, 6, 2),
-            onTap: () => showReservationDetailSheet(context, reservation: reservation, onChanged: onChanged),
-            child: wide
-                ? Row(
-                    children: [
-                      Expanded(child: who),
-                      SizedBox(
-                        width: 150,
-                        child: Align(alignment: Alignment.centerLeft, child: badge),
-                      ),
-                      SizedBox(width: 130, child: payment),
-                      SizedBox(
-                        width: 96,
-                        child: Align(alignment: Alignment.centerRight, child: contact),
-                      ),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(child: who),
-                          contact,
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          badge,
-                          const SizedBox(width: 10),
-                          Expanded(child: payment),
-                        ],
-                      ),
-                    ],
-                  ),
+    if (wide) {
+      return ManagementTableRow(
+        columns: _columns,
+        label: 'Ouvrir la réservation de ${bookerName(reservation)}',
+        onTap: open,
+        cells: [who, badge, payment, contact],
+        below: Padding(
+          padding: const EdgeInsets.only(bottom: Valeurs.espace8),
+          child: participants,
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ManagementRow(
+          padding: const EdgeInsets.fromLTRB(Valeurs.espace12, Valeurs.espace8, Valeurs.espace4, 0),
+          onTap: open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: who),
+                  contact,
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: Valeurs.espace8),
+                child: ManagementEnds(start: badge, end: payment),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-            child: Column(
-              children: [
-                for (final participant in reservation.participants)
-                  if (presence case final presence?)
-                    _RollCallParticipant(participant: participant, presence: presence)
-                  else
-                    ManagedParticipantRow(participant: participant, muted: muted),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(Valeurs.espace12, 0, Valeurs.espace12, Valeurs.espace8), child: participants),
+      ],
     );
   }
 }
@@ -238,6 +215,7 @@ class _RollCallParticipant extends StatelessWidget {
     return InkWell(
       // The checkbox speaks for the row
       excludeFromSemantics: true,
+      canRequestFocus: false,
       onTap: () => mark(!present),
       child: ManagedParticipantRow(
         participant: participant,

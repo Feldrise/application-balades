@@ -3,14 +3,17 @@ import 'dart:convert';
 
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/features/ramble/widget/ramble_form/widgets/zone_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'management_app.dart';
+import '../support/fields.dart';
+import '../support/fonts.dart';
 
 const _mapsLabel = 'Coller un lien Google Maps ou des coordonnées';
 
-Finder _field(String label) => find.widgetWithText(TextFormField, label);
+Finder _field(String label) => managementField(label, type: TextFormField);
 
 Future<void> _fill(WidgetTester tester, String label, String text) async {
   await tester.ensureVisible(_field(label));
@@ -47,6 +50,8 @@ Future<void> _fillAllButZone(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('on a phone, the creation form fits 390 px with its title, cards and fixed action bar', (tester) async {
     final api = FakeApi();
     await withFakeApi(api, () async {
@@ -80,8 +85,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getSize(publish).height, lessThan(24), reason: 'a single line of text');
 
-      final hours = find.widgetWithText(DropdownButtonFormField<int>, 'Durée estimée');
-      final minutes = find.widgetWithText(DropdownButtonFormField<int>, 'Minutes');
+      final hours = managementField('Durée estimée', type: DropdownButtonFormField<int>);
+      final minutes = managementField('Minutes', type: DropdownButtonFormField<int>);
       await tester.ensureVisible(hours);
       await tester.pumpAndSettle();
       expect(tester.getRect(hours).overlaps(tester.getRect(minutes)), isFalse);
@@ -191,7 +196,11 @@ void main() {
         expect(find.text('Brocéliande'), findsOneWidget);
         expect(tester.getTopLeft(find.text('Lieu et logistique')).dy, lessThan(tester.getTopLeft(rennes).dy));
         expect(tester.getTopLeft(rennes).dy, lessThan(tester.getTopLeft(_field('Lieu général')).dy));
-        expect(find.byIcon(LucideIcons.check), findsNothing, reason: 'no zone chosen beforehand');
+        expect(
+          find.descendant(of: find.byType(ZoneField), matching: find.byIcon(LucideIcons.check)),
+          findsNothing,
+          reason: 'no zone chosen beforehand',
+        );
         expect(tester.takeException(), isNull);
       });
     });

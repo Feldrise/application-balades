@@ -18,13 +18,11 @@ class BookerContactButtons extends StatelessWidget {
       children: [
         if (phone.isNotEmpty)
           IconButton(
-            visualDensity: VisualDensity.compact,
             tooltip: 'Appeler',
             onPressed: () => _open(context, Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[\s.]'), '')), 'Impossible de lancer l\'appel'),
             icon: const Icon(LucideIcons.phone, size: 20, color: Valeurs.couleurVert),
           ),
         IconButton(
-          visualDensity: VisualDensity.compact,
           tooltip: 'Écrire',
           onPressed: () => _open(context, Uri(scheme: 'mailto', path: reservation.contactEmail), 'Impossible d\'ouvrir le client mail'),
           icon: const Icon(LucideIcons.mail, size: 20, color: Valeurs.couleurVert),

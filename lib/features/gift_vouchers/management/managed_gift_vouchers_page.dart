@@ -1,3 +1,4 @@
+import 'package:balade/features/navigation/public/choice_button.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'dart:async';
 import 'package:balade/themes/valeurs.dart';
@@ -21,7 +22,7 @@ final _vouchersProvider = FutureProvider.autoDispose.family<List<ManagedGiftVouc
   return ref.watch(giftVouchersServiceProvider).list(token: token, search: query.search, status: query.status, kind: query.kind);
 });
 
-const _statuses = {null: 'Tous les statuts', 'active': 'Actifs', 'expired': 'Expirés', 'exhausted': 'Épuisés', 'cancelled': 'Annulés'};
+const _statuses = {null: 'Tous les statuts', 'active': 'Valables', 'expired': 'Expirés', 'exhausted': 'Épuisés', 'cancelled': 'Annulés'};
 const _kinds = {null: 'Tous les types', 'purchased': 'Achetés', 'offered': 'Offerts'};
 
 /// The gift vouchers of the collector, found by code or email, status and kind, and the way to offer one.
@@ -30,7 +31,10 @@ class ManagedGiftVouchersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GiftVoucherAccessGate(title: 'Bons cadeaux', builder: (context, access) => _VoucherList(canOffer: access.offer));
+    return GiftVoucherAccessGate(
+      title: 'Bons cadeaux',
+      builder: (context, access) => _VoucherList(canOffer: access.offer),
+    );
   }
 }
 
@@ -62,77 +66,70 @@ class _VoucherListState extends ConsumerState<_VoucherList> {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = ManagementBreakpoints.gutter(context);
     final vouchers = ref.watch(_vouchersProvider(_query));
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ManagementPageHeader(
-            title: 'Bons cadeaux',
-            actions: [if (widget.canOffer) ManagementHeaderButton(label: 'Offrir un bon', icon: LucideIcons.gift, onPressed: () => context.go('/admin/bons-cadeaux/offrir'))],
-            bottom: KeyedSubtree(
-              key: const Key('gift-voucher-search'),
-              child: ManagementHeaderSearchField(hint: 'Code ou email', onChanged: _search),
+    return ManagementScrollPage(
+      header: ManagementPageHeader(
+        title: 'Bons cadeaux',
+        actions: [
+          if (widget.canOffer)
+            FilledButton.icon(
+              onPressed: () => context.go('/admin/bons-cadeaux/offrir'),
+              icon: const Icon(LucideIcons.gift),
+              label: const Text('Offrir un bon'),
             ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.all(gutter),
-              children: [
-                ManagementPanel(
-                  children: [
-                    ListTile(
-                      leading: const Icon(LucideIcons.banknote, color: Valeurs.couleurVert),
-                      title: const Text('Reversements'),
-                      subtitle: const Text('Ce que vous devez aux guides et vos virements'),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => context.go('/admin/bons-cadeaux/reversements'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  children: [
-                    _Filter(
-                      key: const Key('gift-voucher-status'),
-                      value: _query.status,
-                      labels: _statuses,
-                      onChanged: (status) => setState(() => _query = (search: _query.search, status: status, kind: _query.kind)),
-                    ),
-                    _Filter(
-                      key: const Key('gift-voucher-kind'),
-                      value: _query.kind,
-                      labels: _kinds,
-                      onChanged: (kind) => setState(() => _query = (search: _query.search, status: _query.status, kind: kind)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                vouchers.when(
-                  loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
-                  error: (e, _) => ManagementEmptyState(
-                    icon: LucideIcons.circleAlert,
-                    title: 'Impossible de charger les bons cadeaux',
-                    message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null,
-                  ),
-                  data: (vouchers) => vouchers.isEmpty
-                      ? const ManagementEmptyState(icon: LucideIcons.gift, title: 'Aucun bon cadeau', message: 'Aucun bon ne correspond à cette recherche.')
-                      : ManagementPanel(children: [for (final voucher in vouchers) _VoucherRow(voucher: voucher)]),
-                ),
-              ],
-            ),
-          ),
         ],
+        below: ManagementSearchField(key: const Key('gift-voucher-search'), label: 'Rechercher un code ou un e-mail', onChanged: _search),
       ),
+      children: [
+        Wrap(
+          spacing: Valeurs.espace8,
+          runSpacing: Valeurs.espace8,
+          children: [
+            _Filter(
+              key: const Key('gift-voucher-status'),
+              value: _query.status,
+              labels: _statuses,
+              onChanged: (status) => setState(() => _query = (search: _query.search, status: status, kind: _query.kind)),
+            ),
+            _Filter(
+              key: const Key('gift-voucher-kind'),
+              value: _query.kind,
+              labels: _kinds,
+              onChanged: (kind) => setState(() => _query = (search: _query.search, status: _query.status, kind: kind)),
+            ),
+          ],
+        ),
+        const SizedBox(height: Valeurs.espace16),
+        ManagementPanel(
+          children: [
+            ManagementLinkTile(
+              icon: LucideIcons.banknote,
+              title: 'Reversements',
+              detail: 'Ce que vous devez aux guides et vos virements',
+              onTap: () => context.go('/admin/bons-cadeaux/reversements'),
+            ),
+          ],
+        ),
+        const SizedBox(height: Valeurs.espace16),
+        vouchers.when(
+          loading: () => const ManagementLoading(),
+          error: (e, _) => giftVoucherLoadError('Impossible de charger les bons cadeaux', e, () => ref.invalidate(_vouchersProvider(_query))),
+          data: (vouchers) => vouchers.isEmpty
+              ? const ManagementPanel(
+                  children: [ManagementEmptyState(title: 'Aucun bon cadeau', message: 'Aucun bon ne correspond à cette recherche.')],
+                )
+              : ManagementTable(
+                  caption: '${vouchers.length} ${vouchers.length > 1 ? 'bons' : 'bon'}',
+                  rows: [for (final voucher in vouchers) _VoucherRow(voucher: voucher)],
+                ),
+        ),
+      ],
     );
   }
 }
 
+/// A choice among [labels], opened in a menu; the first one, without a value, filters nothing.
 class _Filter extends StatelessWidget {
   const _Filter({super.key, required this.value, required this.labels, required this.onChanged});
 
@@ -141,15 +138,16 @@ class _Filter extends StatelessWidget {
   final ValueChanged<String?> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return DropdownButton<String?>(
-      value: value,
-      underline: const SizedBox.shrink(),
-      borderRadius: BorderRadius.circular(8),
-      items: [for (final entry in labels.entries) DropdownMenuItem(value: entry.key, child: Text(entry.value))],
-      onChanged: onChanged,
-    );
-  }
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: [for (final entry in labels.entries) MenuItemButton(onPressed: () => onChanged(entry.key), child: Text(entry.value))],
+    builder: (context, controller, _) => ChoiceButton(
+      label: labels[value]!,
+      background: Valeurs.couleurSurface,
+      selected: value != null,
+      trailing: LucideIcons.chevronDown,
+      onTap: () => controller.isOpen ? controller.close() : controller.open(),
+    ),
+  );
 }
 
 class _VoucherRow extends StatelessWidget {
@@ -159,35 +157,25 @@ class _VoucherRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond);
-    return InkWell(
+    final detail = TableText.detail(context);
+    return ManagementRow(
       onTap: () => context.go('/admin/bons-cadeaux/${voucher.id}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(voucher.code, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, fontFamily: 'monospace'), overflow: TextOverflow.ellipsis),
-                ),
-                const SizedBox(width: 8),
-                GiftVoucherStatusBadge(status: voucher.status),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              children: [
-                Text(giftVoucherKindLabel(voucher.kind), style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
-                if (voucher.email != null) Text(voucher.email!, style: muted),
-              ],
-            ),
-            Text('${formatMoney(voucher.balance)} sur ${formatMoney(voucher.initialAmount)} · expire le ${DateFormat('dd/MM/yyyy').format(voucher.expiresAt.toLocal())}', style: muted),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(voucher.code, style: TableText.name(context))),
+              const SizedBox(width: Valeurs.espace8),
+              GiftVoucherStatusBadge(status: voucher.status, dense: true),
+            ],
+          ),
+          Text([giftVoucherKindLabel(voucher.kind), ?voucher.email].join(', '), style: detail),
+          Text(
+            '${formatMoney(voucher.balance)} sur ${formatMoney(voucher.initialAmount)}, expire le ${DateFormat('dd/MM/yyyy').format(voucher.expiresAt.toLocal())}',
+            style: detail,
+          ),
+        ],
       ),
     );
   }
