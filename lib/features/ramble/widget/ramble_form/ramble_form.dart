@@ -279,7 +279,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Titre de la balade',
                   child: TextFormField(
                     controller: _titleController,
-                    decoration: const InputDecoration(hintMaxLines: 8, hintText: 'Ex: Découverte des champignons d\'automne'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: 'Ex: Découverte des champignons d\'automne'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -314,6 +314,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       controller: _descriptionController,
                       decoration: InputDecoration(
                         hintMaxLines: 8,
+                        maintainHintSize: false,
                         hintText: 'Décrivez le contenu de la balade, ce que les participants vont découvrir...',
                         alignLabelWithHint: true,
                       ),
@@ -360,7 +361,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Lieu général',
                   child: TextFormField(
                     controller: _locationController,
-                    decoration: const InputDecoration(hintMaxLines: 8, hintText: 'Ex: Forêt de Fontainebleau'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: 'Ex: Forêt de Fontainebleau'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -369,7 +370,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Point de rendez-vous',
                   child: TextFormField(
                     controller: _meetingPointController,
-                    decoration: const InputDecoration(hintMaxLines: 8, hintText: 'Ex: Parking de la Croix du Grand Maître'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: 'Ex: Parking de la Croix du Grand Maître'),
                     validator: FormValidator.requiredValidator,
                   ),
                 ),
@@ -381,6 +382,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       controller: _meetingLocationController,
                       decoration: InputDecoration(
                         hintMaxLines: 8,
+                        maintainHintSize: false,
                         hintText: 'https://maps.google.com/… ou 48.8566, 2.3522',
                         helperText: _meetingLatitudeController.text.isNotEmpty && _meetingLongitudeController.text.isNotEmpty
                             ? 'Latitude et longitude renseignées ci-dessous'
@@ -399,7 +401,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Latitude',
                   child: TextFormField(
                     controller: _meetingLatitudeController,
-                    decoration: const InputDecoration(hintMaxLines: 8, hintText: '48.8566'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: '48.8566'),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                     validator: _validateMeetingCoordinate,
                   ),
@@ -409,7 +411,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   label: 'Longitude',
                   child: TextFormField(
                     controller: _meetingLongitudeController,
-                    decoration: const InputDecoration(hintMaxLines: 8, hintText: '2.3522'),
+                    decoration: const InputDecoration(hintMaxLines: 8, maintainHintSize: false, hintText: '2.3522'),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                     validator: _validateMeetingCoordinate,
                   ),
@@ -452,14 +454,16 @@ class RambleFormState extends ConsumerState<RambleForm> {
             FormSection(
               title: 'Tarifs',
               children: [
-                PricingList(
-                  prices: _prices,
-                  onChanged: (newPrices) {
-                    setState(() {
-                      _prices.clear();
-                      _prices.addAll(newPrices);
-                    });
-                  },
+                FormLargeField(
+                  child: PricingList(
+                    prices: _prices,
+                    onChanged: (newPrices) {
+                      setState(() {
+                        _prices.clear();
+                        _prices.addAll(newPrices);
+                      });
+                    },
+                  ),
                 ),
 
                 FormLargeField(
@@ -467,7 +471,12 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     label: 'Équipements nécessaires et prérequis',
                     child: TextFormField(
                       controller: _equipmentController,
-                      decoration: InputDecoration(hintMaxLines: 8, hintText: 'Ex: Chaussures de marche, bonne condition physique...', alignLabelWithHint: true),
+                      decoration: InputDecoration(
+                        hintMaxLines: 8,
+                        maintainHintSize: false,
+                        hintText: 'Ex: Chaussures de marche, bonne condition physique...',
+                        alignLabelWithHint: true,
+                      ),
                       maxLines: 3,
                       maxLength: 300,
                     ),
@@ -481,6 +490,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
                       controller: _prerequisitesController,
                       decoration: InputDecoration(
                         hintMaxLines: 8,
+                        maintainHintSize: false,
                         hintText: 'Ex: Annulation en cas de pluie, accès limité aux enfants...',
                         alignLabelWithHint: true,
                       ),

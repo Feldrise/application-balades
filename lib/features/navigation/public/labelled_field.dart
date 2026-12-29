@@ -95,6 +95,7 @@ class LabelledField extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hint,
               hintMaxLines: 3,
+              maintainHintSize: false,
               helper: help == null ? null : _underTheField(Text(help!, style: text.bodySmall)),
               prefixIcon: icon == null ? null : Icon(icon, color: Valeurs.couleurTexteSecond),
               suffixText: suffix,

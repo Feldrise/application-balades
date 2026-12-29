@@ -45,6 +45,8 @@ ThemeData managementTheme(ThemeData base, {required bool wide}) {
         side: const WidgetStatePropertyAll(BorderSide(color: Valeurs.couleurVert, width: 2)),
         shape: const WidgetStatePropertyAll(corners),
         minimumSize: const WidgetStatePropertyAll(Size(Valeurs.pageCible, 48)),
+        // One above the other, the buttons keep a height one can touch
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Valeurs.espace12, vertical: Valeurs.espace12)),
         textStyle: WidgetStatePropertyAll(text.labelLarge?.copyWith(height: 1.2)),
       ),
     ),

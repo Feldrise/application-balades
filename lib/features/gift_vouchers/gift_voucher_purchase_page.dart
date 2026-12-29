@@ -254,7 +254,7 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
         LabelledField(
           label: 'Votre nom',
           controller: _name,
-          help: 'Écrit sur le bon : « de la part de … »',
+          help: 'Écrit sur le bon : «\u00a0de la part de …\u00a0»',
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.name],

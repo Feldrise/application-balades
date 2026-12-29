@@ -71,3 +71,11 @@ List<Ramble> datesOf(Ramble ramble, Iterable<Ramble> rambles) {
   if (!dates.any((other) => other.id == ramble.id)) dates.add(ramble);
   return dates..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0)));
 }
+
+/// « Parking de l'étang, devant le panneau, Étang des Gayeulles, Rennes »: where to meet, then the [place] or the town,
+/// unless the meeting [point] already names it.
+String meetingAndPlace(String? point, String? place) {
+  final where = point?.trim() ?? '', town = place?.trim() ?? '';
+  if (where.isEmpty || town.isEmpty) return where + town;
+  return where.toLowerCase().contains(town.toLowerCase()) ? where : '$where, $town';
+}

@@ -129,7 +129,7 @@ void main() {
 
       testWidgets('the help of each field of the form is read whole, never cut', (tester) async {
         await _onPage(size: size, tester, (api) async {
-          for (final help in ['Écrit sur le bon : « de la part de … »', 'Le bon vous y est envoyé, à vous de le transmettre']) {
+          for (final help in ['Écrit sur le bon : «\u00a0de la part de …\u00a0»', 'Le bon vous y est envoyé, à vous de le transmettre']) {
             final paragraph = tester.renderObject<RenderParagraph>(find.text(help));
             expect(paragraph.didExceedMaxLines, isFalse, reason: help);
           }

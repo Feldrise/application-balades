@@ -100,15 +100,6 @@ class _NextAction extends StatelessWidget {
   }
 }
 
-/// « Parking de l'étang, devant le panneau, Étang des Gayeulles, Rennes »: where to meet, then the place or the town,
-/// unless the meeting point already names it.
-String _meetingAndPlace(Ramble? ramble, String? booked) {
-  final point = ramble?.meetingPoint?.trim() ?? '';
-  final place = (ramble?.location ?? booked)?.trim() ?? '';
-  if (point.isEmpty || place.isEmpty) return point + place;
-  return point.toLowerCase().contains(place.toLowerCase()) ? point : '$point, $place';
-}
-
 /// A reservation in the list: the cover (not on a phone), the title, when and where, the status in words, who and how
 /// much, what comes next, and the call when there is something to do. Touching it opens the reservation, as
 /// its chevron tells.
@@ -132,7 +123,7 @@ class _ReservationBlockState extends State<_ReservationBlock> {
     final Reservation reservation = progress.reservation;
     final Ramble? ramble = progress.ramble;
     final date = progress.rambleDate;
-    final place = _meetingAndPlace(ramble, reservation.ramble?.location);
+    final place = meetingAndPlace(ramble?.meetingPoint, ramble?.location ?? reservation.ramble?.location);
     final when = [if (date != null) '${dayAndMonth(date)} à ${hourOf(date)}', if (place.isNotEmpty) place].join(', ');
     const gap = SizedBox(height: Valeurs.espace12);
 

@@ -15,7 +15,7 @@ class RambleStory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final meeting = [?ramble.meetingPoint?.trim(), ?ramble.location?.trim()].where((part) => part.isNotEmpty).join(', ');
+    final meeting = meetingAndPlace(ramble.meetingPoint, ramble.location);
     final length = [?ramble.durationText, ?rambleDifficultyLabels[ramble.difficulty]?.toLowerCase()].join(', ');
     final practical = [
       if (meeting.isNotEmpty) ('Rendez-vous', capitalized(meeting)),

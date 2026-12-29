@@ -18,8 +18,9 @@ class _RenderWholeWords extends RenderProxyBox {
   double _scaleIn(double width) {
     if (child == null || !width.isFinite || width <= 0) return 1;
     final longest = child!.getMinIntrinsicWidth(double.infinity);
-    // A rounding is no missing room
-    return longest <= width + 0.01 ? 1 : width / longest;
+    if (longest <= width) return 1;
+    // One pixel more: a browser breaks a word given exactly the width it measures
+    return width / (longest + 1);
   }
 
   BoxConstraints _inside(BoxConstraints constraints, double scale) => scale == 1 ? constraints : constraints / scale;

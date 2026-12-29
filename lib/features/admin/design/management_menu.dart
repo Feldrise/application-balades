@@ -47,7 +47,8 @@ class ManagementMenu extends StatelessWidget {
     return SafeArea(
       right: false,
       child: SizedBox(
-        width: words ? 216 : 76,
+        // A little wider for a large text, that keeps the same size from one place to the other
+        width: words ? 216 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.25) : 76,
         child: CustomScrollView(
           slivers: [
             SliverPadding(
