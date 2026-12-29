@@ -136,9 +136,9 @@ class _Voucher extends StatelessWidget {
                               child: Text(line, style: _ink(to)),
                             ),
                           if (words.isNotEmpty)
-                            Container(
-                              constraints: BoxConstraints(maxWidth: long ? double.infinity : 42 * unit),
-                              padding: EdgeInsets.only(top: unit, right: (long ? _right : 0) * unit),
+                            Padding(
+                              // Beside the scene, 42 wide: a padding, that the height of the voucher counts, unlike a constraint
+                              padding: EdgeInsets.only(top: unit, right: (long ? _right : 100 - _stub - _left - 42) * unit),
                               child: Text('« $words »', style: _ink(text)),
                             ),
                           SizedBox(height: 1.6 * unit),
