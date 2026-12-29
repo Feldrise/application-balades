@@ -1,3 +1,4 @@
+import 'package:balade/themes/valeurs.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -27,6 +28,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
       height: widget.size,
       width: widget.size,
       child: GestureDetector(
+        excludeFromSemantics: true,
         onTap: _pickImage,
         child: Stack(
           children: [
@@ -34,7 +36,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
               child: Container(
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  border: Border.all(color: Theme.of(context).colorScheme.outline),
                   borderRadius: BorderRadius.circular(widget.size / 2),
                 ),
                 height: widget.size,
@@ -54,7 +56,7 @@ class _ImageInputRoundState extends State<ImageInputRound> {
                       return Image.network(
                         widget.networkImageUrl,
                         errorBuilder: (context, error, stackTrace) =>
-                            Icon(LucideIcons.cloudUpload, color: Theme.of(context).colorScheme.surfaceContainer, size: widget.size * 0.7),
+                            Icon(LucideIcons.cloudUpload, color: Valeurs.couleurTexteSecond, size: widget.size * 0.7),
                         fit: BoxFit.cover,
                       );
                     },
@@ -67,7 +69,11 @@ class _ImageInputRoundState extends State<ImageInputRound> {
             Positioned(
               top: 0,
               right: 0,
-              child: IconButton.filled(onPressed: _pickImage, icon: const Icon(LucideIcons.pencil)),
+              child: IconButton.filled(
+                tooltip: 'Changer la photo',
+                onPressed: _pickImage,
+                icon: const Icon(LucideIcons.pencil, color: Valeurs.couleurSurface),
+              ),
             ),
           ],
         ),

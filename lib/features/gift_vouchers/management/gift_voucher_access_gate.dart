@@ -1,4 +1,4 @@
-import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/features/navigation/public/status_text.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
 import 'package:flutter/material.dart';
@@ -18,45 +18,52 @@ class GiftVoucherAccessGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(giftVoucherAccessProvider);
     return access.when(
-      loading: () => const Scaffold(backgroundColor: Colors.transparent, body: Center(child: CircularProgressIndicator())),
+      loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, _) => _refused(),
       data: (access) => (offering ? access.offer : access.manage) ? builder(context, access) : _refused(),
     );
   }
 
-  Widget _refused() => Scaffold(
-    backgroundColor: Colors.transparent,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ManagementPageHeader(title: title),
-        const ManagementEmptyState(
-          icon: LucideIcons.lock,
-          title: 'Accès réservé',
-          message: 'Les bons cadeaux sont réservés au guide encaisseur et aux administrateurs qui gèrent les paiements.',
-        ),
-      ],
-    ),
+  Widget _refused() => ManagementScrollPage(
+    header: ManagementPageHeader(title: title),
+    maxWidth: managementReadingWidth,
+    children: const [
+      ManagementPanel(
+        children: [
+          ManagementEmptyState(
+            title: 'Accès réservé',
+            message: 'Les bons cadeaux sont réservés au guide encaisseur et aux administrateurs qui gèrent les paiements.',
+          ),
+        ],
+      ),
+    ],
   );
 }
 
-/// The badge of the status of a voucher: « Actif », « Expiré », « Épuisé » or « Annulé ».
+/// The status of a voucher, in a word: « Valable », « Expiré », « Épuisé » or « Annulé ».
 class GiftVoucherStatusBadge extends StatelessWidget {
-  const GiftVoucherStatusBadge({super.key, required this.status});
+  const GiftVoucherStatusBadge({super.key, required this.status, this.dense = false});
 
   final String status;
 
+  /// At the size of a table.
+  final bool dense;
+
   @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
-      'active' => ManagementColors.confirmed,
-      'cancelled' => ManagementColors.cancelled,
-      _ => ManagementColors.draft,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-      child: Text(giftVoucherStatusLabel(status), style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
-    );
-  }
+  Widget build(BuildContext context) => StatusText(
+    giftVoucherStatusLabel(status),
+    tone: switch (status) {
+      'cancelled' || 'expired' => StatusTone.over,
+      'exhausted' => StatusTone.plain,
+      _ => StatusTone.good,
+    },
+    dense: dense,
+  );
 }
+
+/// Why the gift vouchers could not be loaded, and « Réessayer ».
+Widget giftVoucherLoadError(String title, Object error, VoidCallback retry) => ManagementLoadError(
+  title: title,
+  message: error is GiftVoucherException ? giftVoucherErrorMessage(error) : 'Vérifiez votre connexion puis réessayez.',
+  retry: retry,
+);

@@ -1,25 +1,34 @@
-import 'package:balade/themes/lucide_icons.dart';
-import 'package:balade/core/constants.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/rambles_management/managed_rambles.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/features/ramble/public/ramble_facts.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-String _time(DateTime? date) => date == null ? 'Heure à définir' : DateFormat("HH'h'mm", 'fr').format(date);
+/// « Sam 23 janv ».
+String _day(Ramble ramble) => ramble.localDate == null ? 'À définir' : capitalized(DateFormat('EEE d MMM', 'fr').format(ramble.localDate!).replaceAll('.', ''));
+
+/// The zone first, to spot a misplaced balade.
+String _place(Ramble ramble) => [?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!].join(', ');
 
 String _guides(Ramble ramble) => ramble.guides.isEmpty ? 'Sans guide' : ramble.guides.map((g) => g.firstName).join(', ');
 
 void _open(BuildContext context, Ramble ramble) => context.go('/admin/balade/${ramble.id}');
 
-/// Width of the columns of the desktop table, shared by the header and the rows.
-abstract final class RambleTableColumns {
-  static const double date = 66;
-  static const double guide = 140;
-  static const double places = 150;
-  static const double status = 110;
+/// The places taken over the capacity, « 9/12 ».
+class PlacesCount extends StatelessWidget {
+  const PlacesCount({super.key, required this.ramble});
+
+  final Ramble ramble;
+
+  @override
+  Widget build(BuildContext context) {
+    final max = ramble.maxParticipants;
+    final taken = placesTaken(ramble);
+    return Text(max == null ? 'Sans limite' : '$taken/$max', semanticsLabel: max == null ? 'Places sans limite' : '$taken places prises sur $max', style: TableText.cell(context));
+  }
 }
 
 /// A balade in the list, on a phone or a tablet: the whole row opens the feuille de balade.
@@ -30,47 +39,42 @@ class RambleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final place = _place(ramble);
     return ManagementRow(
       onTap: () => _open(context, ramble),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CalendarDateBlock(date: ramble.date),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ramble.title,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  [_time(ramble.date), ?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!, _guides(ramble)].join(' · '),
-                  style: theme.textTheme.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    PlacesGauge(taken: placesTaken(ramble), capacity: ramble.maxParticipants),
-                    const SizedBox(width: 12),
-                    Flexible(child: RambleStatusLabel(ramble: ramble)),
-                  ],
-                ),
-              ],
-            ),
+          Row(
+            children: [
+              Expanded(child: Text([_day(ramble), if (ramble.localDate != null) ramble.hourText].join(', '), style: TableText.cell(context))),
+              const SizedBox(width: Valeurs.espace8),
+              RambleStatusLabel(ramble: ramble, dense: true),
+            ],
           ),
-          const SizedBox(width: 8),
-          RambleThumbnail(ramble: ramble),
+          Text(ramble.title, style: TableText.name(context)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: Text([if (place.isNotEmpty) place, _guides(ramble)].join(', '), style: TableText.detail(context))),
+              const SizedBox(width: Valeurs.espace8),
+              PlacesCount(ramble: ramble),
+            ],
+          ),
         ],
       ),
     );
   }
 }
+
+/// The columns of the desktop table.
+const rambleColumns = [
+  ManagementColumn('Date', width: 120),
+  ManagementColumn('Balade'),
+  ManagementColumn('Guide', width: 180),
+  ManagementColumn('Places', width: 110, isNumber: true),
+  ManagementColumn('État', width: 130),
+];
 
 /// A balade in the desktop table.
 class RambleTableRow extends StatelessWidget {
@@ -80,100 +84,30 @@ class RambleTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ManagementRow(
+    final place = _place(ramble);
+    return ManagementTableRow(
+      columns: rambleColumns,
+      label: 'Ouvrir la balade ${ramble.title}',
       onTap: () => _open(context, ramble),
-      child: Row(
-        children: [
-          SizedBox(
-            width: RambleTableColumns.date,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: CalendarDateBlock(date: ramble.date),
-            ),
-          ),
-          RambleThumbnail(ramble: ramble),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  ramble.title,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text([_time(ramble.date), ?ramble.zoneLabel, if (ramble.location?.isNotEmpty == true) ramble.location!].join(' · '), style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: RambleTableColumns.guide,
-            child: Text(_guides(ramble), style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          SizedBox(
-            width: RambleTableColumns.places,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: PlacesGauge(taken: placesTaken(ramble), capacity: ramble.maxParticipants),
-            ),
-          ),
-          SizedBox(
-            width: RambleTableColumns.status,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: RambleStatusLabel(ramble: ramble),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class RambleTableHeader extends StatelessWidget {
-  const RambleTableHeader({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const ManagementTableHeader(
-      child: Row(
-        children: [
-          SizedBox(width: RambleTableColumns.date, child: ManagementColumnLabel('Date')),
-          Expanded(child: ManagementColumnLabel('Balade')),
-          SizedBox(width: 12),
-          SizedBox(width: RambleTableColumns.guide, child: ManagementColumnLabel('Guide')),
-          SizedBox(width: RambleTableColumns.places, child: ManagementColumnLabel('Places')),
-          SizedBox(width: RambleTableColumns.status, child: ManagementColumnLabel('Statut')),
-        ],
-      ),
-    );
-  }
-}
-
-/// The small cover photo of a balade, a mint square when it has none.
-class RambleThumbnail extends StatelessWidget {
-  const RambleThumbnail({super.key, required this.ramble, this.size = 40});
-
-  final Ramble ramble;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = Container(
-      width: size,
-      height: size,
-      color: Valeurs.couleurFond,
-      child: Icon(LucideIcons.mountain, size: size / 2, color: Valeurs.couleurVert),
-    );
-    final cover = ramble.coverImage;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: cover == null || cover.isEmpty
-          ? placeholder
-          : Image.network('$kBaseUrl/uploads/ramble/${ramble.id}/$cover', width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder),
+      cells: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_day(ramble), style: TableText.cell(context)),
+            if (ramble.localDate != null) Text(ramble.hourText, style: TableText.detail(context)),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(ramble.title, style: TableText.name(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+            if (place.isNotEmpty) Text(place, style: TableText.detail(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+        Text(_guides(ramble), style: TableText.cell(context), maxLines: 2, overflow: TextOverflow.ellipsis),
+        PlacesCount(ramble: ramble),
+        RambleStatusLabel(ramble: ramble, dense: true),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 // Widget for dynamic pricing list
+import 'package:balade/features/admin/design/management_field.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/core/form_validator.dart';
 import 'package:flutter/material.dart';
@@ -30,23 +31,25 @@ class PricingList extends StatelessWidget {
         ),
         for (final price in prices) ...[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 flex: 2,
-                child: TextFormField(
-                  controller: price.$1,
-                  decoration: const InputDecoration(labelText: 'Type (ex: Adulte, Enfant)'),
-                  validator: FormValidator.requiredValidator,
+                child: ManagementField(
+                  label: 'Tarif',
+                  child: TextFormField(controller: price.$1, validator: FormValidator.requiredValidator),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 flex: 1,
-                child: TextFormField(
-                  controller: price.$2,
-                  decoration: const InputDecoration(labelText: 'Prix (€)'),
-                  keyboardType: TextInputType.number,
-                  validator: (value) => FormValidator.numberValidator(value, isRequired: true),
+                child: ManagementField(
+                  label: 'Prix (€)',
+                  child: TextFormField(
+                    controller: price.$2,
+                    keyboardType: TextInputType.number,
+                    validator: (value) => FormValidator.numberValidator(value, isRequired: true),
+                  ),
                 ),
               ),
               IconButton(

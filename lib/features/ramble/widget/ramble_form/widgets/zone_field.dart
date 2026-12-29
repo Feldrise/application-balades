@@ -1,4 +1,5 @@
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:flutter/material.dart';
 
 /// The zone of a balade: one button per zone of [rambleZoneLabels], side by side, none chosen beforehand so that the
@@ -12,12 +13,13 @@ class ZoneField extends FormField<String> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Zone', style: theme.textTheme.labelLarge),
+              Text('Zone', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
               SegmentedButton<String>(
                 segments: [for (final MapEntry(:key, :value) in rambleZoneLabels.entries) ButtonSegment(value: key, label: Text(value))],
                 selected: {?field.value},
                 emptySelectionAllowed: true,
+                selectedIcon: const Icon(LucideIcons.check),
                 onSelectionChanged: (selection) {
                   if (selection.isEmpty) return;
                   field.didChange(selection.single);
@@ -26,7 +28,10 @@ class ZoneField extends FormField<String> {
               ),
               if (field.hasError) ...[
                 const SizedBox(height: 6),
-                Text(field.errorText!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+                Text(
+                  field.errorText!,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w700),
+                ),
               ],
             ],
           );

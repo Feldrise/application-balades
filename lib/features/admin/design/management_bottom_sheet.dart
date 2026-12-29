@@ -1,3 +1,4 @@
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
 /// Opens a bottom sheet of the management area: a drag handle, a [title], an optional [subtitle],
@@ -12,14 +13,14 @@ Future<T?> showManagementBottomSheet<T>({required BuildContext context, required
     builder: (context) => Theme(
       data: theme,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(Valeurs.espace16, 0, Valeurs.espace16, Valeurs.espace24 + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: theme.textTheme.titleLarge),
+            Semantics(header: true, child: Text(title, style: theme.textTheme.titleLarge)),
             if (subtitle != null) Text(subtitle, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
+            const SizedBox(height: Valeurs.espace12),
             builder(context),
           ],
         ),

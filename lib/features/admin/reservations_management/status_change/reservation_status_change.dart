@@ -7,6 +7,7 @@ import 'package:balade/features/authentication/permission_provider.dart';
 import 'package:balade/features/reservations/models/reservation/reservation.dart';
 import 'package:balade/features/reservations/providers/reservation_providers.dart';
 import 'package:balade/features/reservations/reservation_format.dart';
+import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,7 +30,7 @@ Future<Reservation?> changeReservationStatus(BuildContext context, WidgetRef ref
   final picked = await showManagementBottomSheet<ReservationStatus>(
     context: context,
     title: 'Changer le statut',
-    subtitle: '${bookerName(reservation)} · ${_participants(reservation.participants.length)}',
+    subtitle: '${bookerName(reservation)}, ${_participants(reservation.participants.length)}',
     builder: (context) => _StatusPicker(current: current),
   );
   if (picked == null || picked == current || !context.mounted) return null;
@@ -72,7 +73,7 @@ class _StatusPicker extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             enabled: status != current,
-            leading: Icon(status == current ? LucideIcons.circleDot : LucideIcons.circle, color: reservationStatusColor(status)),
+            leading: Icon(status == current ? LucideIcons.circleDot : LucideIcons.circle, color: status == current ? Valeurs.couleurVert : Valeurs.couleurTexteSecond),
             title: Text(reservationStatusLabel(status)),
             subtitle: Text(status == current ? 'Statut actuel' : reservationStatusExplanation(status)),
             onTap: () => Navigator.of(context).pop(status),
@@ -95,7 +96,7 @@ class _StatusConfirmation extends StatelessWidget {
     final (title, message, action) = switch (status) {
       ReservationStatus.cancelled => (
         'Annuler la réservation ?',
-        'Les places de ses ${_participants(reservation.participants.length)} seront libérées et la personne qui réserve sera prévenue par email.'
+        'Les places de ses ${_participants(reservation.participants.length)} seront libérées et la personne qui réserve sera prévenue par e-mail.'
             '${reservation.hasSuccessfulPayment ? ' Elle a déjà payé : la plateforme ne fait aucun remboursement automatique, elle sera invitée à contacter le guide.' : ''}',
         'Annuler la réservation',
       ),
@@ -108,6 +109,7 @@ class _StatusConfirmation extends StatelessWidget {
     };
 
     return AlertDialog(
+      scrollable: true,
       title: Text(title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -116,21 +118,16 @@ class _StatusConfirmation extends StatelessWidget {
           Text(message),
           if (cancelling) ...[
             const SizedBox(height: 16),
-            TextField(
-              decoration: const InputDecoration(labelText: 'Motif (optionnel)', border: OutlineInputBorder()),
-              maxLines: 2,
-              onChanged: (value) => onReason(value.trim().isEmpty ? null : value.trim()),
+            ManagementField(
+              label: 'Motif (facultatif)',
+              child: TextField(maxLines: 2, onChanged: (value) => onReason(value.trim().isEmpty ? null : value.trim())),
             ),
           ],
         ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Retour')),
-        FilledButton(
-          style: cancelling ? FilledButton.styleFrom(backgroundColor: ManagementColors.cancelled) : null,
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(action),
-        ),
+        FilledButton(style: cancelling ? dangerButtonStyle : null, onPressed: () => Navigator.of(context).pop(true), child: Text(action)),
       ],
     );
   }
@@ -174,7 +171,7 @@ class ChangeStatusButton extends ConsumerWidget {
         final updated = await changeReservationStatus(context, ref, reservation);
         if (updated != null) onChanged(updated);
       },
-      icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
+      icon: const Icon(LucideIcons.arrowLeftRight),
       label: const Text('Changer le statut'),
     );
   }

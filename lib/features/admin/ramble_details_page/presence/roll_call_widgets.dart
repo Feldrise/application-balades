@@ -1,3 +1,5 @@
+import 'package:balade/core/motion.dart';
+import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/themes/valeurs.dart';
@@ -20,23 +22,27 @@ class PresenceCheckbox extends StatelessWidget {
       checked: present,
       button: true,
       excludeSemantics: true,
-      child: InkResponse(
-        onTap: () => onChanged(!present),
-        radius: 26,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: present ? Valeurs.couleurVert : Valeurs.couleurSurface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: present ? Valeurs.couleurVert : Valeurs.couleurTexteSecond, width: 2),
+      onTap: () => onChanged(!present),
+      child: FocusRing(
+        gap: -4,
+        child: InkResponse(
+          onTap: () => onChanged(!present),
+          radius: 24,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: AnimatedContainer(
+                duration: gestureDuration(context),
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: present ? Valeurs.couleurVert : Valeurs.couleurSurface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: present ? Valeurs.couleurVert : Valeurs.couleurTexteSecond, width: 2),
+                ),
+                child: present ? const Icon(LucideIcons.check, size: 20, color: Valeurs.couleurSurface) : null,
               ),
-              child: present ? const Icon(LucideIcons.check, size: 20, color: Colors.white) : null,
             ),
           ),
         ),
@@ -58,45 +64,45 @@ class RollCallBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final synced = pendingCount == 0;
-    final color = synced ? Valeurs.couleurVert : ManagementColors.pending;
-    return Container(
-      color: Valeurs.couleurFond,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        runSpacing: 4,
-        children: [
-          Text(
-            '$present / $expected présents',
-            style: theme.textTheme.titleMedium?.copyWith(color: Valeurs.couleurVert, fontWeight: FontWeight.w700),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+    final color = synced ? Valeurs.couleurVert : Valeurs.couleurAvertissement;
+    return ManagementPanel(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Valeurs.espace12, vertical: Valeurs.espace8),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 4,
             children: [
-              Icon(synced ? LucideIcons.cloudCheck : LucideIcons.cloudUpload, size: 16, color: color),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  synced ? 'Synchronisé' : '$pendingCount modification${pendingCount > 1 ? 's' : ''} en attente',
-                  style: theme.textTheme.bodySmall?.copyWith(color: color),
-                ),
+              Text('$present / $expected présents', style: theme.textTheme.titleMedium),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(synced ? LucideIcons.cloudCheck : LucideIcons.cloudUpload, size: 18, color: color),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      synced ? 'Synchronisé' : '$pendingCount modification${pendingCount > 1 ? 's' : ''} en attente',
+                      style: theme.textTheme.labelSmall?.copyWith(color: color),
+                    ),
+                  ),
+                ],
               ),
+              if (refusal != null && !synced)
+                Row(
+                  children: [
+                    const Icon(LucideIcons.circleAlert, size: 18, color: Valeurs.couleurErreur),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(refusal!, style: theme.textTheme.labelSmall?.copyWith(color: Valeurs.couleurErreur)),
+                    ),
+                  ],
+                ),
             ],
           ),
-          if (refusal != null && !synced)
-            Row(
-              children: [
-                const Icon(LucideIcons.circleAlert, size: 16, color: ManagementColors.cancelled),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(refusal!, style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.cancelled)),
-                ),
-              ],
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

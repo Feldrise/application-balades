@@ -1,4 +1,6 @@
-import 'package:balade/themes/lucide_icons.dart';
+import 'package:balade/themes/valeurs.dart';
+import 'package:balade/features/navigation/public/text_links.dart';
+import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
@@ -86,99 +88,91 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final gutter = ManagementBreakpoints.gutter(context);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ManagementPageHeader(
-            title: 'Offrir un bon',
-            leading: IconButton(tooltip: 'Retour aux bons cadeaux', onPressed: () => context.go('/admin/bons-cadeaux'), icon: const Icon(LucideIcons.arrowLeft)),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(gutter),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: ManagementPanel(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Form(
-                          key: _form,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                'Le bon est envoyé par email à son destinataire, avec son code et le bon à imprimer, comme un bon acheté. '
-                                'Ses utilisations chez d\'autres guides ne donnent lieu à aucun reversement.',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                              const SizedBox(height: 16),
-                              TextFormField(
-                                key: const Key('offer-amount'),
-                                controller: _amount,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(labelText: 'Montant', suffixText: '€'),
-                                validator: (text) {
-                                  final amount = parseEuros(text ?? '');
-                                  return amount == null || amount <= 0 ? 'Indiquez un montant en euros.' : null;
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                key: const Key('offer-recipient'),
-                                controller: _recipient,
-                                keyboardType: TextInputType.emailAddress,
-                                decoration: const InputDecoration(labelText: 'Email du destinataire'),
-                                validator: emailInputError,
-                              ),
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                key: const Key('offer-beneficiary'),
-                                controller: _beneficiary,
-                                maxLength: giftVoucherNameMaxLength,
-                                decoration: const InputDecoration(labelText: 'Nom du bénéficiaire (facultatif)'),
-                                validator: (_) => _fieldErrors['beneficiary_name'],
-                              ),
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                key: const Key('offer-message'),
-                                controller: _message,
-                                maxLength: giftVoucherMessageMaxLength,
-                                maxLines: 3,
-                                decoration: const InputDecoration(labelText: 'Message imprimé sur le bon (facultatif)'),
-                                validator: (_) => _fieldErrors['message'],
-                              ),
-                              const SizedBox(height: 12),
-                              TextFormField(
-                                key: const Key('offer-reason'),
-                                controller: _reason,
-                                maxLength: 500,
-                                decoration: const InputDecoration(labelText: 'Motif interne (facultatif)', helperText: 'Jamais montré au destinataire.'),
-                              ),
-                              if (_error != null) ...[const SizedBox(height: 12), Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))],
-                              const SizedBox(height: 16),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: FilledButton(onPressed: _isSaving ? null : _offer, child: const Text('Offrir le bon')),
-                              ),
-                            ],
-                          ),
-                        ),
+    return ManagementScrollPage(
+      header: ManagementPageHeader(
+        title: 'Offrir un bon',
+        back: BackLink(label: 'Bons cadeaux', onTap: () => context.go('/admin/bons-cadeaux')),
+      ),
+      maxWidth: managementReadingWidth,
+      children: [
+        ManagementPanel(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(Valeurs.espace16),
+              child: Form(
+                key: _form,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Le bon est envoyé par e-mail à son destinataire, avec son code et le bon à imprimer, comme un bon acheté. '
+                      'Ses utilisations chez d\'autres guides ne donnent lieu à aucun reversement.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: Valeurs.espace16),
+                    ManagementField(
+                      label: 'Montant',
+                      child: TextFormField(
+                        key: const Key('offer-amount'),
+                        controller: _amount,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(suffixText: '€'),
+                        validator: (text) {
+                          final amount = parseEuros(text ?? '');
+                          return amount == null || amount <= 0 ? 'Indiquez un montant en euros.' : null;
+                        },
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: Valeurs.espace16),
+                    ManagementField(
+                      label: 'E-mail du destinataire',
+                      child: TextFormField(key: const Key('offer-recipient'), controller: _recipient, keyboardType: TextInputType.emailAddress, validator: emailInputError),
+                    ),
+                    const SizedBox(height: Valeurs.espace16),
+                    ManagementField(
+                      label: 'Nom du bénéficiaire (facultatif)',
+                      child: TextFormField(
+                        key: const Key('offer-beneficiary'),
+                        controller: _beneficiary,
+                        maxLength: giftVoucherNameMaxLength,
+                        validator: (_) => _fieldErrors['beneficiary_name'],
+                      ),
+                    ),
+                    const SizedBox(height: Valeurs.espace16),
+                    ManagementField(
+                      label: 'Message imprimé sur le bon (facultatif)',
+                      child: TextFormField(
+                        key: const Key('offer-message'),
+                        controller: _message,
+                        maxLength: giftVoucherMessageMaxLength,
+                        maxLines: 3,
+                        validator: (_) => _fieldErrors['message'],
+                      ),
+                    ),
+                    const SizedBox(height: Valeurs.espace16),
+                    ManagementField(
+                      label: 'Motif interne (facultatif)',
+                      child: TextFormField(
+                        key: const Key('offer-reason'),
+                        controller: _reason,
+                        maxLength: 500,
+                        decoration: const InputDecoration(helperText: 'Jamais montré au destinataire.'),
+                      ),
+                    ),
+                    if (_error != null) ...[const SizedBox(height: Valeurs.espace16), Message(_error!, kind: MessageKind.error)],
+                    const SizedBox(height: Valeurs.espace16),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton(onPressed: _isSaving ? null : _offer, child: const Text('Offrir le bon')),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

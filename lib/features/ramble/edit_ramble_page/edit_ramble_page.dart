@@ -1,3 +1,5 @@
+import 'package:balade/themes/valeurs.dart';
+import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
 import 'package:balade/features/ramble/rambles_service.dart';
@@ -25,7 +27,10 @@ class _EditRamblePageState extends ConsumerState<EditRamblePage> {
         final loaded = snapshot.connectionState == ConnectionState.done && !snapshot.hasError;
         return Column(
           children: [
-            const ManagementPageHeader(title: 'Modifier la balade', leading: ManagementBackButton()),
+            ManagementPageHeader(
+              title: 'Modifier la balade',
+              back: BackLink(label: 'Balades', onTap: () => leaveManagementForm(context)),
+            ),
             Expanded(
               child: Builder(
                 builder: (context) {
@@ -34,7 +39,13 @@ class _EditRamblePageState extends ConsumerState<EditRamblePage> {
                   }
 
                   if (snapshot.hasError) {
-                    return Center(child: Text('Erreur lors de la récupération de la balade : ${snapshot.error}'));
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Valeurs.espace16),
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ManagementLoadError(title: 'Impossible de charger la balade', retry: () => setState(() {})),
+                      ),
+                    );
                   }
 
                   return RambleForm(key: _formKey, initialRamble: snapshot.data!);

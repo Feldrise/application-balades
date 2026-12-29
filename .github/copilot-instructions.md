@@ -102,10 +102,12 @@ balade\_app/
 ### Theming & Design
 
 - Mobile-first avec responsive web
-- Design nature et apaisant
-- Polices recommandées :
-  - **Lato** pour titres
-  - **Lora** pour le corps
+- Design system : [design-balades](https://github.com/Feldrise/design-balades), à lire avant de modifier un écran, un texte ou une couleur
+- Couleurs, tailles et polices : toujours `Valeurs`, dans `lib/themes/valeurs.dart`, un fichier généré à ne pas modifier à la main
+- Polices :
+  - **Zilla Slab** en gras pour les titres
+  - **Lato** pour tout le reste
+- Le jaune ne marque que ce qui attend une action
 
 ### Navigation
 

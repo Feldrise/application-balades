@@ -19,7 +19,6 @@ class _AddGuideDialogState extends State<AddGuideDialog> {
       title: 'Ajouter un guide',
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Annuler')),
-        const SizedBox(width: 8),
         FilledButton.icon(
           onPressed: () async {
             await _formKey.currentState?.save();

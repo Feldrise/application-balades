@@ -1,3 +1,4 @@
+import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/admin/reservations_management/providers/bulk_actions_provider.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -26,30 +27,30 @@ class BulkActionsToolbar extends ConsumerWidget {
 
     final theme = Theme.of(context);
     return Material(
-      color: Valeurs.couleurVert,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: ManagementBreakpoints.gutter(context), vertical: 10),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(_selection(bulk.selectionCount), style: theme.textTheme.titleSmall?.copyWith(color: Colors.white)),
-              TextButton(
-                onPressed: ref.read(bulkActionsProvider.notifier).clearSelection,
-                style: TextButton.styleFrom(foregroundColor: Valeurs.couleurSurface),
-                child: const Text('Désélectionner'),
-              ),
-              const SizedBox(width: 12),
-              for (final action in _BulkAction.quick) _QuickButton(action: action),
-              TextButton(
-                onPressed: () => showDialog<void>(context: context, builder: (context) => const _MoreOptionsDialog()),
-                style: TextButton.styleFrom(foregroundColor: Colors.white),
-                child: const Text('Plus d\'options'),
-              ),
-            ],
+      color: Valeurs.couleurSurface,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Valeurs.couleurFilet)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: ManagementBreakpoints.gutter(context), vertical: Valeurs.espace8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(_selection(bulk.selectionCount), style: theme.textTheme.titleSmall),
+                TextButton(onPressed: ref.read(bulkActionsProvider.notifier).clearSelection, child: const Text('Désélectionner')),
+                const SizedBox(width: 12),
+                for (final action in _BulkAction.quick) _QuickButton(action: action),
+                TextButton(
+                  onPressed: () => showDialog<void>(context: context, builder: (context) => const _MoreOptionsDialog()),
+                  child: const Text('Plus d\'options'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -63,7 +64,7 @@ enum _BulkAction {
     'cancel',
     'Annuler',
     'annuler',
-    'Les places seront libérées et les personnes qui réservent seront prévenues par email. La plateforme ne fait aucun remboursement automatique : celles qui ont déjà payé seront invitées à contacter le guide.',
+    'Les places seront libérées et les personnes qui réservent seront prévenues par e-mail. La plateforme ne fait aucun remboursement automatique : celles qui ont déjà payé seront invitées à contacter le guide.',
   ),
   waiting('move_to_waiting', 'Liste d\'attente', 'mettre en liste d\'attente', 'Les places seront libérées. Elles passeront dès que la place le permet.');
 
@@ -86,10 +87,6 @@ class _QuickButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return OutlinedButton(
       key: ValueKey('bulk-action-${action.api}'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.white,
-        side: const BorderSide(color: Valeurs.couleurSurface),
-      ),
       onPressed: () async {
         if (await _confirm(context, action, ref.read(bulkActionsProvider).selectionCount) && context.mounted) await _perform(context, ref, action.api);
       },
@@ -154,35 +151,40 @@ class _MoreOptionsDialogState extends ConsumerState<_MoreOptionsDialog> {
     final deleting = _action == 'delete';
 
     return AlertDialog(
-      title: Text('Actions groupées · ${_selection(bulk.selectionCount)}'),
+      scrollable: true,
+      title: Text('Actions groupées, ${_selection(bulk.selectionCount)}'),
       content: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<String>(
-              initialValue: _action,
-              decoration: const InputDecoration(labelText: 'Action', border: OutlineInputBorder()),
-              items: const [
-                DropdownMenuItem(value: 'confirm', child: Text('Confirmer les réservations')),
-                DropdownMenuItem(value: 'cancel', child: Text('Annuler les réservations')),
-                DropdownMenuItem(value: 'move_to_waiting', child: Text('Mettre en liste d\'attente')),
-                DropdownMenuItem(value: 'delete', child: Text('Supprimer les réservations')),
-              ],
-              onChanged: (value) => setState(() => _action = value!),
+            ManagementField(
+              label: 'Action',
+              child: DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
+                icon: const Icon(LucideIcons.chevronDown),
+                isExpanded: true,
+                initialValue: _action,
+                items: const [
+                  DropdownMenuItem(value: 'confirm', child: Text('Confirmer les réservations')),
+                  DropdownMenuItem(value: 'cancel', child: Text('Annuler les réservations')),
+                  DropdownMenuItem(value: 'move_to_waiting', child: Text('Mettre en liste d\'attente')),
+                  DropdownMenuItem(value: 'delete', child: Text('Supprimer les réservations')),
+                ],
+                onChanged: (value) => setState(() => _action = value!),
+              ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              decoration: const InputDecoration(labelText: 'Motif (optionnel)', border: OutlineInputBorder()),
-              maxLines: 2,
-              onChanged: (value) => _reason = value.trim().isEmpty ? null : value.trim(),
+            ManagementField(
+              label: 'Motif (facultatif)',
+              child: TextField(maxLines: 2, onChanged: (value) => _reason = value.trim().isEmpty ? null : value.trim()),
             ),
             if (deleting) ...[
               const SizedBox(height: 12),
               Text(
                 'Les réservations seront définitivement supprimées : les places qu\'elles occupent iront à la liste d\'attente.',
-                style: theme.textTheme.bodySmall?.copyWith(color: ManagementColors.cancelled),
+                style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurErreur),
               ),
             ],
           ],
@@ -191,7 +193,7 @@ class _MoreOptionsDialogState extends ConsumerState<_MoreOptionsDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Retour')),
         FilledButton(
-          style: deleting ? FilledButton.styleFrom(backgroundColor: ManagementColors.cancelled) : null,
+          style: deleting ? dangerButtonStyle : null,
           onPressed: bulk.isLoading
               ? null
               : () async {

@@ -1,3 +1,6 @@
+import 'package:balade/features/admin/design/management_field.dart';
+import 'package:balade/features/navigation/public/choice_button.dart';
+import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'dart:convert';
@@ -21,10 +24,8 @@ import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/ramble/rambles_service.dart';
 import 'package:balade/features/ramble/widget/ramble_form/widgets/pricing_list.dart';
 import 'package:balade/features/ramble/widget/ramble_form/widgets/zone_field.dart';
-import 'package:date_field/date_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:balade/core/forms/form_layout.dart';
 import 'package:balade/core/forms/form_section.dart';
 import 'package:balade/core/forms/form_large_field.dart';
@@ -213,7 +214,7 @@ class RambleFormState extends ConsumerState<RambleForm> {
             ),
             if (!isGuideOnly) ...[
               FormSection(
-                title: 'Informations sur le(s) guide(s)',
+                title: 'Guides',
                 children: [
                   SearchableDropdown<Guide>(
                     label: "Rechercher un guide",
@@ -271,49 +272,47 @@ class RambleFormState extends ConsumerState<RambleForm> {
             FormSection(
               title: 'Informations générales',
               children: [
-                TextFormField(
-                  controller: _titleController,
-                  decoration: const InputDecoration(labelText: 'Titre de la balade', hintText: 'Ex: Découverte des champignons d\'automne'),
-                  validator: FormValidator.requiredValidator,
+                ManagementField(
+                  label: 'Titre de la balade',
+                  child: TextFormField(
+                    controller: _titleController,
+                    decoration: const InputDecoration(hintText: 'Ex: Découverte des champignons d\'automne'),
+                    validator: FormValidator.requiredValidator,
+                  ),
                 ),
 
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedType,
-                  decoration: const InputDecoration(labelText: 'Type de balade'),
-                  items: [
-                    for (final type in rambleTypeLabels.keys)
-                      DropdownMenuItem(
-                        value: type,
-                        child: Row(children: [Icon(rambleTypeIcons[type], size: 20), const SizedBox(width: 8), Text(rambleTypeLabels[type] ?? '')]),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedType = value;
-                      });
-                    }
-                  },
+                ManagementField(
+                  label: 'Type de balade',
+                  child: DropdownButtonFormField<String>(
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    icon: const Icon(LucideIcons.chevronDown),
+                    initialValue: _selectedType,
+                    items: [
+                      for (final type in rambleTypeLabels.keys)
+                        DropdownMenuItem(
+                          value: type,
+                          child: Row(children: [Icon(rambleTypeIcons[type], size: 20), const SizedBox(width: 8), Text(rambleTypeLabels[type] ?? '')]),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          _selectedType = value;
+                        });
+                      }
+                    },
+                  ),
                 ),
 
                 FormLargeField(
-                  child: TextFormField(
-                    controller: _descriptionController,
-                    decoration: InputDecoration(
-                      labelText: 'Description',
-                      hintText: 'Décrivez le contenu de la balade, ce que les participants vont découvrir...',
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-                      ),
+                  child: ManagementField(
+                    label: 'Description',
+                    child: TextFormField(
+                      controller: _descriptionController,
+                      decoration: InputDecoration(hintText: 'Décrivez le contenu de la balade, ce que les participants vont découvrir...', alignLabelWithHint: true),
+                      maxLines: 4,
+                      validator: FormValidator.requiredValidator,
                     ),
-                    maxLines: 4,
-                    validator: FormValidator.requiredValidator,
                   ),
                 ),
               ],
@@ -322,11 +321,9 @@ class RambleFormState extends ConsumerState<RambleForm> {
             FormSection(
               title: 'Date et horaires',
               children: [
-                DateTimeFormField(
+                ManagementDateField(
+                  label: 'Date et heure',
                   initialValue: _selectedDate,
-                  dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-                  decoration: const InputDecoration(labelText: 'Date et heure', suffixIcon: Icon(LucideIcons.calendarDays)),
-                  mode: DateTimeFieldPickerMode.dateAndTime,
                   onChanged: (date) {
                     setState(() {
                       _selectedDate = date;
@@ -352,81 +349,94 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   child: ZoneField(initialValue: _selectedZone, onChanged: (zone) => setState(() => _selectedZone = zone)),
                 ),
 
-                TextFormField(
-                  controller: _locationController,
-                  decoration: const InputDecoration(labelText: 'Lieu général', hintText: 'Ex: Forêt de Fontainebleau'),
-                  validator: FormValidator.requiredValidator,
-                ),
-
-                TextFormField(
-                  controller: _meetingPointController,
-                  decoration: const InputDecoration(labelText: 'Point de rendez-vous', hintText: 'Ex: Parking de la Croix du Grand Maître'),
-                  validator: FormValidator.requiredValidator,
-                ),
-
-                FormLargeField(
+                ManagementField(
+                  label: 'Lieu général',
                   child: TextFormField(
-                    controller: _meetingLocationController,
-                    decoration: InputDecoration(
-                      labelText: 'Coller un lien Google Maps ou des coordonnées',
-                      hintText: 'https://maps.google.com/… ou 48.8566, 2.3522',
-                      helperText: _meetingLatitudeController.text.isNotEmpty && _meetingLongitudeController.text.isNotEmpty ? 'Latitude et longitude renseignées ci-dessous' : null,
-                      prefixIcon: const Icon(LucideIcons.mapPin),
-                    ),
-                    keyboardType: TextInputType.url,
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    onChanged: _readMeetingLocation,
-                    validator: (value) => (value ?? '').trim().isEmpty || parseMapLocation(value!) != null ? null : 'Lien ou coordonnées non reconnus',
+                    controller: _locationController,
+                    decoration: const InputDecoration(hintText: 'Ex: Forêt de Fontainebleau'),
+                    validator: FormValidator.requiredValidator,
                   ),
                 ),
 
-                TextFormField(
-                  controller: _meetingLatitudeController,
-                  decoration: const InputDecoration(labelText: 'Latitude', hintText: '48.8566'),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                  validator: _validateMeetingCoordinate,
+                ManagementField(
+                  label: 'Point de rendez-vous',
+                  child: TextFormField(
+                    controller: _meetingPointController,
+                    decoration: const InputDecoration(hintText: 'Ex: Parking de la Croix du Grand Maître'),
+                    validator: FormValidator.requiredValidator,
+                  ),
                 ),
 
-                TextFormField(
-                  controller: _meetingLongitudeController,
-                  decoration: const InputDecoration(labelText: 'Longitude', hintText: '2.3522'),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                  validator: _validateMeetingCoordinate,
-                ),
-
-                TextFormField(
-                  controller: _maxParticipantsController,
-                  decoration: const InputDecoration(labelText: 'Nombre maximum de participants', suffixText: 'personnes'),
-                  keyboardType: TextInputType.number,
-                  validator: (value) => FormValidator.intValidator(value, isRequired: true),
-                ),
-
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedDifficulty,
-                  decoration: const InputDecoration(labelText: 'Niveau de difficulté'),
-                  items: rambleDifficultyLabels.keys.map((difficulty) {
-                    return DropdownMenuItem(
-                      value: difficulty,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(color: rambleDifficultyColors[difficulty], shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(rambleDifficultyLabels[difficulty] ?? ''),
-                        ],
+                FormLargeField(
+                  child: ManagementField(
+                    label: 'Coller un lien Google Maps ou des coordonnées',
+                    child: TextFormField(
+                      controller: _meetingLocationController,
+                      decoration: InputDecoration(
+                        hintText: 'https://maps.google.com/… ou 48.8566, 2.3522',
+                        helperText: _meetingLatitudeController.text.isNotEmpty && _meetingLongitudeController.text.isNotEmpty
+                            ? 'Latitude et longitude renseignées ci-dessous'
+                            : null,
+                        prefixIcon: const Icon(LucideIcons.mapPin),
                       ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        _selectedDifficulty = value;
-                      });
-                    }
-                  },
+                      keyboardType: TextInputType.url,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      onChanged: _readMeetingLocation,
+                      validator: (value) => (value ?? '').trim().isEmpty || parseMapLocation(value!) != null ? null : 'Lien ou coordonnées non reconnus',
+                    ),
+                  ),
+                ),
+
+                ManagementField(
+                  label: 'Latitude',
+                  child: TextFormField(
+                    controller: _meetingLatitudeController,
+                    decoration: const InputDecoration(hintText: '48.8566'),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    validator: _validateMeetingCoordinate,
+                  ),
+                ),
+
+                ManagementField(
+                  label: 'Longitude',
+                  child: TextFormField(
+                    controller: _meetingLongitudeController,
+                    decoration: const InputDecoration(hintText: '2.3522'),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    validator: _validateMeetingCoordinate,
+                  ),
+                ),
+
+                ManagementField(
+                  label: 'Nombre maximum de participants',
+                  child: TextFormField(
+                    controller: _maxParticipantsController,
+                    decoration: const InputDecoration(suffixText: 'personnes'),
+                    keyboardType: TextInputType.number,
+                    validator: (value) => FormValidator.intValidator(value, isRequired: true),
+                  ),
+                ),
+
+                ManagementField(
+                  label: 'Niveau de difficulté',
+                  child: DropdownButtonFormField<String>(
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    icon: const Icon(LucideIcons.chevronDown),
+                    initialValue: _selectedDifficulty,
+                    items: rambleDifficultyLabels.keys.map((difficulty) {
+                      return DropdownMenuItem(
+                        value: difficulty,
+                        child: Row(children: [Text(rambleDifficultyLabels[difficulty] ?? '')]),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          _selectedDifficulty = value;
+                        });
+                      }
+                    },
+                  ),
                 ),
               ],
             ),
@@ -445,28 +455,26 @@ class RambleFormState extends ConsumerState<RambleForm> {
                 ),
 
                 FormLargeField(
-                  child: TextFormField(
-                    controller: _equipmentController,
-                    decoration: InputDecoration(
-                      labelText: 'Équipements nécessaires et prérequis',
-                      hintText: 'Ex: Chaussures de marche, bonne condition physique...',
-                      alignLabelWithHint: true,
+                  child: ManagementField(
+                    label: 'Équipements nécessaires et prérequis',
+                    child: TextFormField(
+                      controller: _equipmentController,
+                      decoration: InputDecoration(hintText: 'Ex: Chaussures de marche, bonne condition physique...', alignLabelWithHint: true),
+                      maxLines: 3,
+                      maxLength: 300,
                     ),
-                    maxLines: 3,
-                    maxLength: 300,
                   ),
                 ),
 
                 FormLargeField(
-                  child: TextFormField(
-                    controller: _prerequisitesController,
-                    decoration: InputDecoration(
-                      labelText: 'Conditions particulières',
-                      hintText: 'Ex: Annulation en cas de pluie, accès limité aux enfants...',
-                      alignLabelWithHint: true,
+                  child: ManagementField(
+                    label: 'Conditions particulières',
+                    child: TextFormField(
+                      controller: _prerequisitesController,
+                      decoration: InputDecoration(hintText: 'Ex: Annulation en cas de pluie, accès limité aux enfants...', alignLabelWithHint: true),
+                      maxLines: 3,
+                      maxLength: 300,
                     ),
-                    maxLines: 3,
-                    maxLength: 300,
                   ),
                 ),
               ],
@@ -480,26 +488,19 @@ class RambleFormState extends ConsumerState<RambleForm> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final (mode, label, icon) in [
-                        (PublicationMode.publishNow, 'Publier maintenant', LucideIcons.upload),
-                        (PublicationMode.draft, 'Brouillon', LucideIcons.pencil),
-                        (PublicationMode.scheduled, 'Planifier', LucideIcons.clock),
+                      for (final (mode, label) in [
+                        (PublicationMode.publishNow, 'Publier maintenant'),
+                        (PublicationMode.draft, 'Brouillon'),
+                        (PublicationMode.scheduled, 'Planifier'),
                       ])
-                        ChoiceChip(
-                          avatar: Icon(icon, size: 18),
-                          label: Text(label),
-                          selected: _publicationMode == mode,
-                          onSelected: (_) => setState(() => _publicationMode = mode),
-                        ),
+                        ChoiceButton(label: label, selected: _publicationMode == mode, onTap: () => setState(() => _publicationMode = mode)),
                     ],
                   ),
                 ),
                 if (_publicationMode == PublicationMode.scheduled) ...[
-                  DateTimeFormField(
+                  ManagementDateField(
+                    label: 'Date de publication',
                     initialValue: _scheduledPublishDate,
-                    dateFormat: DateFormat('EEEE d MMMM yyyy à HH:mm', 'fr_FR'),
-                    decoration: const InputDecoration(labelText: 'Date de publication', suffixIcon: Icon(LucideIcons.calendarDays)),
-                    mode: DateTimeFieldPickerMode.dateAndTime,
                     onChanged: (date) {
                       setState(() {
                         _scheduledPublishDate = date;
@@ -547,57 +548,46 @@ class RambleFormState extends ConsumerState<RambleForm> {
                   ),
 
                   FormLargeField(
-                    child: DropdownButtonFormField<int>(
-                      isExpanded: true,
-                      initialValue: _paymentGuideId,
-                      decoration: InputDecoration(
-                        labelText: 'Guide recevant les paiements *',
-                        helperText: 'Seuls les guides avec Stripe configuré apparaissent',
-                        suffixIcon: IconButton(icon: const Icon(LucideIcons.refreshCw), tooltip: 'Actualiser la liste des guides', onPressed: _loadAvailablePaymentGuides),
+                    child: ManagementField(
+                      label: 'Guide recevant les paiements',
+                      child: DropdownButtonFormField<int>(
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        icon: const Icon(LucideIcons.chevronDown),
+                        isExpanded: true,
+                        initialValue: _paymentGuideId,
+                        decoration: InputDecoration(
+                          helperText: 'Seuls les guides avec Stripe configuré apparaissent',
+                          suffixIcon: IconButton(icon: const Icon(LucideIcons.refreshCw), tooltip: 'Actualiser la liste des guides', onPressed: _loadAvailablePaymentGuides),
+                        ),
+                        items: _availablePaymentGuides.map((guide) {
+                          return DropdownMenuItem<int>(
+                            value: guide.id,
+                            child: Row(
+                              children: [
+                                Icon(LucideIcons.user, size: 20),
+                                const SizedBox(width: 8),
+                                Text('${guide.firstName} ${guide.lastName}'),
+                                if (guide.paymentEnabled == true) ...[const SizedBox(width: 8), Icon(LucideIcons.badgeCheck, size: 16, color: Valeurs.couleurVert)],
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _paymentGuideId = value;
+                          });
+                        },
+                        validator: _paymentEnabled ? (value) => value == null ? 'Veuillez sélectionner un guide pour les paiements' : null : null,
                       ),
-                      items: _availablePaymentGuides.map((guide) {
-                        return DropdownMenuItem<int>(
-                          value: guide.id,
-                          child: Row(
-                            children: [
-                              Icon(LucideIcons.user, size: 20),
-                              const SizedBox(width: 8),
-                              Text('${guide.firstName} ${guide.lastName}'),
-                              if (guide.paymentEnabled == true) ...[const SizedBox(width: 8), Icon(LucideIcons.badgeCheck, size: 16, color: Valeurs.couleurVert)],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _paymentGuideId = value;
-                        });
-                      },
-                      validator: _paymentEnabled ? (value) => value == null ? 'Veuillez sélectionner un guide pour les paiements' : null : null,
                     ),
                   ),
 
                   if (_availablePaymentGuides.isEmpty)
                     FormLargeField(
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Valeurs.couleurAvertissement.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Valeurs.couleurAvertissement.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(LucideIcons.triangleAlert, color: Valeurs.couleurAvertissement, size: 20),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Aucun guide n\'a configuré Stripe pour recevoir des paiements. Ajoutez la configuration de paiement aux guides d\'abord.',
-                                style: TextStyle(color: Valeurs.couleurAvertissement),
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: const Message(
+                        'Ajoutez d\'abord la configuration de paiement à un guide.',
+                        title: 'Aucun guide ne peut recevoir de paiement',
+                        kind: MessageKind.warning,
                       ),
                     ),
                 ],

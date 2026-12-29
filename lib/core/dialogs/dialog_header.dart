@@ -2,12 +2,7 @@ import 'package:balade/themes/lucide_icons.dart';
 import 'package:flutter/material.dart';
 
 class DialogHeader extends StatelessWidget {
-  const DialogHeader({
-    super.key,
-    required this.title,
-    required this.isClosable,
-    this.onClose,
-  });
+  const DialogHeader({super.key, required this.title, required this.isClosable, this.onClose});
 
   final String? title;
   final bool isClosable;
@@ -23,22 +18,15 @@ class DialogHeader extends StatelessWidget {
         children: [
           if (title != null) ...[
             // The title
-            Expanded(
-              child: Text(title!, style: Theme.of(context).textTheme.headlineMedium),
-            ),
-            const SizedBox(
-              width: 8.0,
-            ),
+            Expanded(child: Text(title!, style: Theme.of(context).textTheme.headlineMedium)),
+            const SizedBox(width: 8.0),
           ] else
-            const Expanded(
-              child: SizedBox(
-                width: 8.0,
-              ),
-            ),
+            const Expanded(child: SizedBox(width: 8.0)),
 
           // The closing button
           if (isClosable)
             IconButton(
+              tooltip: 'Fermer',
               icon: const Icon(LucideIcons.x),
               iconSize: 22,
               color: Theme.of(context).colorScheme.onSurface,
@@ -49,7 +37,7 @@ class DialogHeader extends StatelessWidget {
                   Navigator.of(context).pop();
                 }
               },
-            )
+            ),
         ],
       ),
     );

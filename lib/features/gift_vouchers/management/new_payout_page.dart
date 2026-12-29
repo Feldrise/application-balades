@@ -1,3 +1,5 @@
+import 'package:balade/features/navigation/public/text_links.dart';
+import 'package:balade/features/navigation/public/message.dart';
 import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/authentication_provider.dart';
@@ -21,7 +23,10 @@ class NewPayoutPage extends StatelessWidget {
   final int guideId;
 
   @override
-  Widget build(BuildContext context) => GiftVoucherAccessGate(title: 'Reversement', builder: (context, _) => _NewPayout(collectorId: collectorId, guideId: guideId));
+  Widget build(BuildContext context) => GiftVoucherAccessGate(
+    title: 'Reversement',
+    builder: (context, _) => _NewPayout(collectorId: collectorId, guideId: guideId),
+  );
 }
 
 class _NewPayout extends ConsumerWidget {
@@ -35,28 +40,22 @@ class _NewPayout extends ConsumerWidget {
     final debts = ref.watch(giftVoucherDebtsProvider);
     final balance = debts.value?.debts.where((d) => d.collectorGuideId == collectorId && d.guideId == guideId).firstOrNull;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ManagementPageHeader(
-            title: balance == null ? 'Reversement' : 'Reversement à ${balance.guideName}',
-            leading: IconButton(tooltip: 'Retour aux reversements', onPressed: () => context.go('/admin/bons-cadeaux/reversements'), icon: const Icon(LucideIcons.arrowLeft)),
-          ),
-          Expanded(
-            child: debts.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => ManagementEmptyState(
-                icon: LucideIcons.circleAlert,
-                title: 'Impossible de charger ce qui est dû',
-                message: e is GiftVoucherException ? giftVoucherErrorMessage(e) : null,
-              ),
-              data: (_) => balance == null
-                  ? const ManagementEmptyState(icon: LucideIcons.circleCheck, title: 'Rien à reverser', message: 'Rien n\'est dû à ce guide.')
-                  : _PayoutForm(balance: balance),
-            ),
-          ),
+    return ManagementScrollPage(
+      header: ManagementPageHeader(
+        title: balance == null ? 'Reversement' : 'Reversement à ${balance.guideName}',
+        back: BackLink(label: 'Reversements', onTap: () => context.go('/admin/bons-cadeaux/reversements')),
+      ),
+      maxWidth: managementReadingWidth,
+      children: debts.when(
+        loading: () => const [ManagementLoading()],
+        error: (e, _) => [giftVoucherLoadError('Impossible de charger ce qui est dû', e, () => ref.invalidate(giftVoucherDebtsProvider))],
+        data: (_) => [
+          if (balance == null)
+            const ManagementPanel(
+              children: [ManagementEmptyState(title: 'Rien à reverser', message: 'Rien n\'est dû à ce guide.')],
+            )
+          else
+            _PayoutForm(balance: balance),
         ],
       ),
     );
@@ -84,7 +83,12 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
   int get _amount => widget.balance.lines.where(_checked).fold(0, (total, line) => total + line.amount);
 
   Future<void> _pickDay() async {
-    final day = await showDatePicker(context: context, initialDate: _paidOn, firstDate: DateTime(2020), lastDate: DateUtils.dateOnly(clock.now()).add(const Duration(days: 365)));
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _paidOn,
+      firstDate: DateTime(2020),
+      lastDate: DateUtils.dateOnly(clock.now()).add(const Duration(days: 365)),
+    );
     if (day != null) setState(() => _paidOn = day);
   }
 
@@ -104,8 +108,14 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
             collectorGuideId: widget.balance.collectorGuideId,
             guideId: widget.balance.guideId,
             paidOn: _paidOn,
-            useIds: [for (final line in checked) if (!line.isAdjustment) line.id],
-            adjustmentIds: [for (final line in checked) if (line.isAdjustment) line.id],
+            useIds: [
+              for (final line in checked)
+                if (!line.isAdjustment) line.id,
+            ],
+            adjustmentIds: [
+              for (final line in checked)
+                if (line.isAdjustment) line.id,
+            ],
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Reversement de ${formatMoney(payout.amount)} enregistré')));
@@ -121,65 +131,47 @@ class _PayoutFormState extends ConsumerState<_PayoutForm> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final gutter = ManagementBreakpoints.gutter(context);
+    final text = Theme.of(context).textTheme;
     final amount = _amount;
 
-    return ListView(
-      padding: EdgeInsets.all(gutter),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Enregistrez le virement fait à ${widget.balance.guideName} et les lignes qu\'il solde.', style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 12),
-                ManagementPanel(
-                  children: [
-                    ListTile(
-                      key: const Key('payout-day'),
-                      title: const Text('Date du virement'),
-                      subtitle: Text(debtDay.format(_paidOn)),
-                      trailing: const Icon(LucideIcons.calendarDays),
-                      onTap: _pickDay,
-                    ),
-                  ],
-                ),
-                const DebtSectionLabel('LIGNES SOLDÉES'),
-                ManagementPanel(
-                  children: [
-                    for (final line in widget.balance.lines)
-                      CheckboxListTile(
-                        value: _checked(line),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        title: Text(line.rambleTitle),
-                        subtitle: Text('${formatMoney(line.amount)} · ${debtLineDetail(line)}'),
-                        onChanged: (checked) => setState(() => checked == true ? _unchecked.remove((line.kind, line.id)) : _unchecked.add((line.kind, line.id))),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text('Montant du reversement : ${formatMoney(amount)}', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                if (amount <= 0)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      'Le montant d\'un reversement doit être positif : les recrédits après reversement se déduisent du prochain.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: Valeurs.couleurTexteSecond),
-                    ),
-                  ),
-                if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton(onPressed: amount <= 0 || _saving ? null : _save, child: const Text('Enregistrer le reversement')),
-                ),
-              ],
+        Text('Enregistrez le virement fait à ${widget.balance.guideName} et les lignes qu\'il solde.', style: text.bodyMedium),
+        const SizedBox(height: Valeurs.espace12),
+        ManagementPanel(
+          children: [
+            ManagementLinkTile(
+              key: const Key('payout-day'),
+              icon: LucideIcons.calendarDays,
+              title: 'Date du virement',
+              detail: debtDay.format(_paidOn),
+              onTap: _pickDay,
             ),
-          ),
+          ],
+        ),
+        const DebtSectionLabel('Lignes soldées'),
+        ManagementPanel(
+          children: [
+            for (final line in widget.balance.lines)
+              CheckboxListTile(
+                value: _checked(line),
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(line.rambleTitle),
+                subtitle: Text('${formatMoney(line.amount)}, ${debtLineDetail(line)}'),
+                onChanged: (checked) => setState(() => checked == true ? _unchecked.remove((line.kind, line.id)) : _unchecked.add((line.kind, line.id))),
+              ),
+          ],
+        ),
+        const SizedBox(height: Valeurs.espace16),
+        Text('Montant du reversement : ${formatMoney(amount)}', style: text.titleMedium),
+        if (amount <= 0)
+          Text('Le montant d\'un reversement doit être positif : les recrédits après reversement se déduisent du prochain.', style: text.bodySmall),
+        if (_error != null) ...[const SizedBox(height: Valeurs.espace12), Message(_error!, kind: MessageKind.error)],
+        const SizedBox(height: Valeurs.espace16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton(onPressed: amount <= 0 || _saving ? null : _save, child: const Text('Enregistrer le reversement')),
         ),
       ],
     );

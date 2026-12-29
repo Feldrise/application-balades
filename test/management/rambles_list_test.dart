@@ -1,11 +1,13 @@
 import 'package:balade/features/admin/design/design.dart';
+import 'package:balade/features/navigation/public/public.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'management_app.dart';
+import '../support/fonts.dart';
 
-const _months = ['JANV', 'FÉVR', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'];
+const _months = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
 
 /// The feuille de balade is redone by another ticket: tests stop on it while it loads.
 final _feuilleLoading = [RegExp(r'/rambles/\d+$')];
@@ -16,6 +18,8 @@ final _wednesday = DateTime(2026, 11, 4, 8);
 double _top(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dy;
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('« Cette semaine » ends on Sunday and « Ce mois-ci » with the calendar month', (tester) async {
     // Sunday 8 November 2026
     await withClock(Clock.fixed(DateTime(2026, 11, 8, 8)), () async {
@@ -30,7 +34,7 @@ void main() {
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
-        final order = ['CETTE SEMAINE · 1', 'Ce dimanche', 'CE MOIS-CI · 2', 'Lundi prochain', 'Fin novembre', 'PLUS TARD · 1', 'Début décembre'];
+        final order = ['Cette semaine, 1', 'Ce dimanche', 'Ce mois-ci, 2', 'Lundi prochain', 'Fin novembre', 'Plus tard, 1', 'Début décembre'];
         for (var i = 1; i < order.length; i++) {
           expect(_top(tester, order[i]), greaterThan(_top(tester, order[i - 1])), reason: '${order[i]} comes after ${order[i - 1]}');
         }
@@ -51,12 +55,12 @@ void main() {
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
-        expect(find.text('CETTE SEMAINE · 1'), findsOneWidget);
-        expect(find.text('CE MOIS-CI · 1'), findsOneWidget);
-        expect(find.text('PLUS TARD · 1'), findsOneWidget);
+        expect(find.text('Cette semaine, 1'), findsOneWidget);
+        expect(find.text('Ce mois-ci, 1'), findsOneWidget);
+        expect(find.text('Plus tard, 1'), findsOneWidget);
         expect(find.text('Balade passée'), findsNothing);
 
-        final order = ['CETTE SEMAINE · 1', 'Champignons de Paimpont', 'CE MOIS-CI · 1', 'Petits fruits du bocage', 'PLUS TARD · 1', 'Brame du cerf'];
+        final order = ['Cette semaine, 1', 'Champignons de Paimpont', 'Ce mois-ci, 1', 'Petits fruits du bocage', 'Plus tard, 1', 'Brame du cerf'];
         for (var i = 1; i < order.length; i++) {
           expect(_top(tester, order[i]), greaterThan(_top(tester, order[i - 1])), reason: '${order[i]} comes after ${order[i - 1]}');
         }
@@ -73,11 +77,10 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
-      expect(find.textContaining('10h00 · Brocéliande · Forêt de Paimpont · Vera'), findsOneWidget);
+      expect(find.text('Brocéliande, Forêt de Paimpont, Vera'), findsOneWidget);
       expect(find.text('3/10'), findsOneWidget);
       expect(find.text('Publiée'), findsOneWidget);
-      expect(find.text(_months[date.month - 1]), findsOneWidget);
-      expect(find.text('${date.day}'), findsOneWidget);
+      expect(find.textContaining(' ${date.day} ${_months[date.month - 1]}, 10h'), findsOneWidget);
       expect(find.text('Modifier'), findsNothing);
       expect(find.text('Dupliquer'), findsNothing);
       expect(find.text('Annuler'), findsNothing);
@@ -102,13 +105,13 @@ void main() {
       await withFakeApi(api, () async {
         await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: desktop);
 
-        for (final column in ['DATE', 'BALADE', 'GUIDE', 'PLACES', 'STATUT']) {
+        for (final column in ['Date', 'Balade', 'Guide', 'Places', 'État']) {
           expect(find.text(column), findsOneWidget);
         }
-        expect(find.text('CETTE SEMAINE · 1'), findsOneWidget);
-        expect(find.text('PLUS TARD · 1'), findsOneWidget);
+        expect(find.text('Cette semaine, 1'), findsOneWidget);
+        expect(find.text('Plus tard, 1'), findsOneWidget);
         expect(find.text('Val'), findsOneWidget);
-        expect(find.textContaining('Brocéliande · Paimpont'), findsNWidgets(2), reason: 'the zone of each balade, to spot a misplaced one');
+        expect(find.text('Brocéliande, Paimpont'), findsNWidgets(2), reason: 'the zone of each balade, to spot a misplaced one');
 
         await tester.tap(find.text('Brame du cerf'));
         await tester.pump();
@@ -123,7 +126,7 @@ void main() {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: tablet);
 
       expect(find.text('Sortie champignons'), findsOneWidget);
-      expect(find.text('GUIDE'), findsNothing);
+      expect(find.text('Guide'), findsNothing);
     });
   });
 
@@ -140,8 +143,8 @@ void main() {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
       Future<List<String>> shownAfter(String chip) async {
-        await tester.ensureVisible(find.widgetWithText(ChoiceChip, chip));
-        await tester.tap(find.widgetWithText(ChoiceChip, chip));
+        await tester.ensureVisible(find.widgetWithText(ChoiceButton, chip));
+        await tester.tap(find.widgetWithText(ChoiceButton, chip));
         await tester.pumpAndSettle();
         return [
           for (final t in ['Balade publiée', 'Balade en brouillon', 'Balade annulée', 'Balade passée'])
@@ -195,7 +198,6 @@ void main() {
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/admin', user: admin, size: phone);
 
-      // The form it opens overflows until it is redone in the D style: the test stops at the header
       expect(find.descendant(of: find.byType(ManagementPageHeader), matching: find.text('Nouvelle balade')), findsOneWidget);
     });
   });

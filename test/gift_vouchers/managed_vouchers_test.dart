@@ -1,9 +1,11 @@
+import 'package:balade/features/admin/design/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../management/management_app.dart';
 import '../public/public_app.dart' show expectNoOverflow;
 import 'gift_voucher_api.dart';
+import '../support/fonts.dart';
 
 const _collecting = {'manage': true, 'offer': true};
 
@@ -14,13 +16,15 @@ List<Map<String, Object?>> _vouchers() => [
 ];
 
 Future<void> _openGiftVouchers(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail), matching: find.text('Bons cadeaux')));
+  await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is ManagementMenu), matching: find.text('Bons cadeaux')));
   await tester.pumpAndSettle();
 }
 
 Iterable<Uri> _listed(GiftVoucherApi api) => api.requests.where((r) => r.method == 'GET' && r.url.path.endsWith('/gift-vouchers')).map((r) => r.url);
 
 void main() {
+  setUpAll(loadAppFonts);
+
   for (final (name, size) in [('on a 390 px phone', phone), ('on desktop', desktop)]) {
     testWidgets('the collector lists the vouchers, and searches and filters them $name', (tester) async {
       final api = GiftVoucherApi(rambles: [balade(1, inDays: 2)], access: _collecting, managed: _vouchers());
@@ -30,11 +34,10 @@ void main() {
 
         expect(currentLocation(tester), '/admin/bons-cadeaux');
         expect(find.text('ABCD-EFGH-JKMN-PQRS'), findsOneWidget);
-        expect(find.text('alice@example.com'), findsOneWidget);
+        expect(find.textContaining('alice@example.com'), findsOneWidget);
         expect(find.textContaining('26\u00a0€ sur 50\u00a0€'), findsOneWidget);
         expect(find.text('OFRT-WXYZ-2345-6789'), findsOneWidget);
-        expect(find.text('winner@example.com'), findsOneWidget);
-        expect(find.text('Bon offert'), findsWidgets);
+        expect(find.text('Bon offert, winner@example.com'), findsOneWidget);
         expect(find.text('Annulé'), findsOneWidget);
         expectNoOverflow(tester);
 
@@ -74,7 +77,7 @@ void main() {
 
       expect(currentLocation(tester), '/admin/bons-cadeaux/1');
       expect(find.text('Alice Martin'), findsOneWidget);
-      expect(find.text('UTILISATIONS'), findsOneWidget);
+      expect(find.text('Utilisations'), findsOneWidget);
       expect(find.text('Champignons de Paimpont'), findsOneWidget);
       expect(find.textContaining('Val Morin'), findsOneWidget);
       expect(find.text('24\u00a0€'), findsOneWidget);
@@ -93,6 +96,8 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('offer-amount')), 'beaucoup');
       await tester.enterText(find.byKey(const Key('offer-recipient')), 'pas un email');
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Offrir le bon'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Offrir le bon'));
       await tester.pumpAndSettle();
       expect(find.text('Indiquez un montant en euros.'), findsOneWidget);
