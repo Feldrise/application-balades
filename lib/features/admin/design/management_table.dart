@@ -65,6 +65,10 @@ class ManagementTable extends StatelessWidget {
   final Map<int, Widget> headings;
   final List<Widget> rows;
 
+  /// Whether [columns] hold in a [width]: each one without its own keeps enough for a name, at the size of the text.
+  static bool fits(BuildContext context, List<ManagementColumn> columns, double width) =>
+      MediaQuery.textScalerOf(context).scale(columns.fold(0, (sum, column) => sum + (column.width ?? 160))) + 2 * Valeurs.espace12 <= width;
+
   @override
   Widget build(BuildContext context) {
     final columns = this.columns;

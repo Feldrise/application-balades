@@ -1,4 +1,5 @@
 import 'package:balade/core/widgets/clean_breaks.dart';
+import 'package:balade/core/widgets/loading.dart';
 import 'package:balade/features/admin/design/management_theme.dart';
 import 'package:balade/features/navigation/public/text_links.dart';
 import 'package:balade/themes/lucide_icons.dart';
@@ -117,6 +118,41 @@ class ManagementScrollPage extends StatelessWidget {
         ],
       ),
     );
-    return onRefresh == null ? page : RefreshIndicator(onRefresh: onRefresh!, child: page);
+    return onRefresh == null ? page : _PullToRefresh(onRefresh: onRefresh!, child: page);
+  }
+}
+
+/// The ring that follows the finger, or a still one when the device asks for fewer animations.
+class _PullToRefresh extends StatefulWidget {
+  const _PullToRefresh({required this.onRefresh, required this.child});
+
+  final RefreshCallback onRefresh;
+  final Widget child;
+
+  @override
+  State<_PullToRefresh> createState() => _PullToRefreshState();
+}
+
+class _PullToRefreshState extends State<_PullToRefresh> {
+  bool _refreshing = false;
+
+  Future<void> _refresh() async {
+    setState(() => _refreshing = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!MediaQuery.disableAnimationsOf(context)) return RefreshIndicator(onRefresh: widget.onRefresh, child: widget.child);
+    return Stack(
+      children: [
+        RefreshIndicator.noSpinner(onRefresh: _refresh, child: widget.child),
+        if (_refreshing) const Positioned(top: Valeurs.espace16, left: 0, right: 0, child: Center(child: Loading())),
+      ],
+    );
   }
 }

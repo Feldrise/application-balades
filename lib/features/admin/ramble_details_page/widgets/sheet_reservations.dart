@@ -113,18 +113,24 @@ class _SheetReservationsState extends State<SheetReservations> {
             ],
           )
         else
-          ManagementTable(
-            // On a phone, the tab says it
-            caption: widget.wide ? 'Réservations' : null,
-            columns: widget.wide ? _columns : null,
-            rows: [
-              for (final (label, reservations, expected) in sections)
-                if (reservations.isNotEmpty) ...[
-                  ManagementTableGroup('$label, ${reservations.length}', inTable: widget.wide),
-                  for (final reservation in reservations)
-                    _ReservationRow(reservation: reservation, wide: widget.wide, onChanged: widget.onChanged, presence: expected ? presence : null),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // The menu and the panel of the balade may leave too little room for the names
+              final table = widget.wide && ManagementTable.fits(context, _columns, constraints.maxWidth);
+              return ManagementTable(
+                // On a phone, the tab says it
+                caption: widget.wide ? 'Réservations' : null,
+                columns: table ? _columns : null,
+                rows: [
+                  for (final (label, reservations, expected) in sections)
+                    if (reservations.isNotEmpty) ...[
+                      ManagementTableGroup('$label, ${reservations.length}', inTable: table),
+                      for (final reservation in reservations)
+                        _ReservationRow(reservation: reservation, wide: table, onChanged: widget.onChanged, presence: expected ? presence : null),
+                    ],
                 ],
-            ],
+              );
+            },
           ),
       ],
     );

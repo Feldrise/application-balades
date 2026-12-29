@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:balade/core/widgets/loading.dart';
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/authentication/data/models/authed_user/authed_user.dart';
 import 'package:balade/features/ramble/models/ramble/ramble.dart';
 import 'package:balade/features/users/models/user/user.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../public/public_app.dart';
@@ -54,4 +59,56 @@ void main() {
       });
     }
   }
+
+  // The menu and the panel of the balade leave the reservations much less room than the window has
+  for (final (width, scale) in [(1024.0, 1.0), (1152.0, 1.0), (1152.0, 1.25), (1440.0, 1.5)]) {
+    testWidgets('at ${width.round()} px and ${(scale * 100).round()} %, the reservations of a balade keep room for the names', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final api = _api();
+      await withFakeApi(api, () async {
+        await pumpManagementApp(tester, api: api, location: '/admin/balade/1', user: _admin, size: Size(width, 900));
+        expect(unreadableTexts(tester), isEmpty);
+        expectNoOverflow(tester);
+        expect(tester.getSize(find.text('Dominique Inventée').first).width, greaterThan(100 * scale));
+      });
+    });
+  }
+
+  for (final location in ['/admin', '/admin/reservations', '/admin/guides']) {
+    for (final (width, scale) in [(1024.0, 1.0), (1152.0, 1.25), (1360.0, 1.5)]) {
+      testWidgets('at ${width.round()} px and ${(scale * 100).round()} %, $location keeps its table within its room', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final api = _api();
+        await withFakeApi(api, () async {
+          await pumpManagementApp(tester, api: api, location: location, user: _admin, size: Size(width, 900));
+          // At the usual size, a long title ends with « … »
+          if (scale > 1.1) expect(unreadableTexts(tester).where((text) => !text.contains('https://')), isEmpty);
+          expectNoOverflow(tester);
+        });
+      });
+    }
+  }
+
+  testWidgets('pulling a list refreshes it without a turning ring when the device asks for fewer animations', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final done = Completer<void>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ManagementScrollPage(header: const Text('Balades'), onRefresh: () => done.future, children: const [SizedBox(height: 200)]),
+        ),
+      ),
+    );
+    await tester.fling(find.text('Balades'), const Offset(0, 400), 1000);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(Loading), findsOneWidget);
+    expect(tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).value, isNotNull);
+    done.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(Loading), findsNothing);
+  });
 }
