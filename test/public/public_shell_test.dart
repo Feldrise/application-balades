@@ -1,3 +1,4 @@
+import 'package:balade/features/admin/design/design.dart';
 import 'package:balade/features/navigation/public/public.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -244,17 +245,18 @@ void main() {
     });
   }
 
-  testWidgets('the public pages and the Espace guide read in Lato, the titles of the public pages in Zilla Slab', (tester) async {
+  testWidgets('the public pages and the Espace guide read in Lato, their titles in Zilla Slab', (tester) async {
     final api = FakeApi(rambles: [balade(1, inDays: 10)]);
     await withFakeApi(api, () async {
       await pumpManagementApp(tester, api: api, location: '/', user: admin, size: desktop);
       expect(Theme.of(tester.element(find.text('Voir les balades'))).textTheme.bodyMedium?.fontFamily, 'Lato');
       expect(Theme.of(tester.element(find.text('Voir les balades'))).textTheme.displayLarge?.fontFamily, 'Zilla Slab');
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(ManagementMenu), findsNothing);
 
       await tester.tap(find.descendant(of: _topBar, matching: find.text('Administration')));
       await tester.pumpAndSettle();
-      expect(Theme.of(tester.element(find.byType(NavigationRail))).textTheme.bodyMedium?.fontFamily, 'Lato');
+      expect(Theme.of(tester.element(find.byType(ManagementMenu))).textTheme.bodyMedium?.fontFamily, 'Lato');
+      expect(Theme.of(tester.element(find.byType(ManagementMenu))).textTheme.displayLarge?.fontFamily, 'Zilla Slab');
     });
   });
 }
