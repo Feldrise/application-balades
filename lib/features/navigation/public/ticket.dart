@@ -52,7 +52,7 @@ class _HalfPainter extends CustomPainter {
     final notches = Path()
       ..addOval(Rect.fromCircle(center: Offset(0, joint), radius: _notch))
       ..addOval(Rect.fromCircle(center: Offset(size.width, joint), radius: _notch));
-    canvas.drawPath(Path.combine(PathOperation.difference, half, notches), Paint()..color = Valeurs.couleurTicket);
+    canvas.drawPath(Path.combine(PathOperation.difference, half, notches), Paint()..color = Valeurs.couleurVanille);
     if (top) return;
     drawDashes(
       canvas,

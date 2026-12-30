@@ -70,6 +70,18 @@ void main() {
         });
       });
 
+      for (final (what, ramble, pose) in [
+        ('with a photo, a character looks at it', () => _champignons(7, inDays: 20).copyWith(coverImage: 'foret.webp'), Pose.loupe),
+        ('without a photo, a character points at the title', () => _champignons(7, inDays: 20), Pose.dos),
+        ('a cancelled balade has no character', () => _champignons(7, inDays: 20, cancelled: true), null),
+      ]) {
+        testWidgets(what, (tester) async {
+          await _onPage(tester, size, '/balades/7', () => [ramble()], (api) async {
+            expect([for (final character in tester.widgetList<Character>(find.byType(Character))) character.pose], [?pose]);
+          });
+        });
+      }
+
       testWidgets('its ticket is for the date of the page, and the other dates of the balade open theirs', (tester) async {
         await _onPage(tester, size, '/balades/7', _sortie, (api) async {
           expect(find.descendant(of: find.byType(Ticket), matching: find.text('Samedi 19 décembre')), findsOneWidget);
@@ -275,7 +287,7 @@ void main() {
     });
   });
 
-  testWidgets('the other dates are in ink, their line alone in green', (tester) async {
+  testWidgets('the other dates are in ink, their line alone in green, and in white on a green card', (tester) async {
     await _onPage(tester, phone, '/balades/7', _sortie, (api) async {
       final style = tester.widget<Text>(find.text('lundi 21 décembre à 10h')).style!;
       expect(style.color, Valeurs.couleurEncre);
@@ -283,8 +295,8 @@ void main() {
     });
     await _onPage(tester, phone, '/balades', _sortie, (api) async {
       final style = tester.widget<Text>(find.text('lundi 21 décembre')).style!;
-      expect(style.color, Valeurs.couleurEncre);
-      expect(style.decorationColor, Valeurs.couleurVert);
+      expect(style.color, Valeurs.couleurSurface);
+      expect(style.decorationColor, Valeurs.couleurSurface);
     });
   });
 }

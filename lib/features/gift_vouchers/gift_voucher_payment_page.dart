@@ -48,7 +48,7 @@ class _GiftVoucherPaymentPageState extends ConsumerState<GiftVoucherPaymentPage>
         children: [
           const PageHeading(title: 'Plus qu\'à payer'),
           gap,
-          VoucherPreview(amount: amount, fromLine: purchase.fromLine, message: purchase.message),
+          VoucherPreview(amount: amount, beneficiary: purchase.beneficiary, buyer: purchase.buyerName, message: purchase.message),
           const SizedBox(height: Valeurs.espace12),
           Text('Envoyé à ${purchase.buyerEmail.trim()} dès le paiement confirmé.', style: text.bodySmall),
           gap,

@@ -1,3 +1,4 @@
+import 'package:balade/core/widgets/clean_breaks.dart';
 import 'package:balade/core/widgets/focus_ring.dart';
 import 'package:balade/features/gift_vouchers/email_input.dart';
 import 'package:balade/features/navigation/public/public.dart';
@@ -106,7 +107,9 @@ class _NewsletterSignupState extends ConsumerState<NewsletterSignup> {
         Semantics(
           header: true,
           headingLevel: 2,
-          child: Text(widget.title, style: text.headlineMedium?.copyWith(color: ink)),
+          child: CleanBreaks(
+            child: Text(widget.title, style: text.headlineMedium?.copyWith(color: ink)),
+          ),
         ),
         const SizedBox(height: Valeurs.espace8),
         Text(widget.detail, style: text.bodyMedium?.copyWith(color: ink)),

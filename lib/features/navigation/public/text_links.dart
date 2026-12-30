@@ -4,7 +4,7 @@ import 'package:balade/themes/lucide_icons.dart';
 import 'package:balade/themes/valeurs.dart';
 import 'package:flutter/material.dart';
 
-/// An underlined green link alone on its line, or among others, in a 48 px target: « Tout le programme »,
+/// An underlined link, green unless it stands on a colour, alone on its line, or among others, in a 48 px target: « Tout le programme »,
 /// « Modifier ». Nothing glued to it. Read as a link, or as a button when it [acts] on the page.
 class UnderlinedLink extends StatelessWidget {
   const UnderlinedLink({
@@ -31,6 +31,7 @@ class UnderlinedLink extends StatelessWidget {
     return _TextTarget(
       onTap: onTap,
       link: !acts,
+      ring: color == Valeurs.couleurSurface ? color : Valeurs.couleurEncre,
       child: CleanBreaks(
         child: Text(
           label,
@@ -49,10 +50,13 @@ class UnderlinedLink extends StatelessWidget {
 
 /// « Toutes les balades » after an arrow: back to the page before.
 class BackLink extends StatelessWidget {
-  const BackLink({super.key, required this.label, required this.onTap});
+  const BackLink({super.key, required this.label, required this.onTap, this.color = Valeurs.couleurVert});
 
   final String label;
   final VoidCallback onTap;
+
+  /// In ink on the mint of a [PageTop].
+  final Color color;
 
   @override
   Widget build(BuildContext context) => _TextTarget(
@@ -61,10 +65,10 @@ class BackLink extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(LucideIcons.arrowLeft),
+        Icon(LucideIcons.arrowLeft, color: color),
         const SizedBox(width: Valeurs.espace8),
         Flexible(
-          child: Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Valeurs.couleurVert)),
+          child: Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color)),
         ),
       ],
     ),
@@ -72,11 +76,12 @@ class BackLink extends StatelessWidget {
 }
 
 class _TextTarget extends StatelessWidget {
-  const _TextTarget({required this.onTap, required this.link, required this.child});
+  const _TextTarget({required this.onTap, required this.link, required this.child, this.ring = Valeurs.couleurEncre});
 
   final VoidCallback? onTap;
   final bool link;
   final Widget child;
+  final Color ring;
 
   @override
   // Never stretched: only the words can be touched, whatever the column around
@@ -89,6 +94,7 @@ class _TextTarget extends StatelessWidget {
       button: !link,
       child: FocusRing(
         gap: 0,
+        color: ring,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(Valeurs.coinVignette),

@@ -14,7 +14,7 @@ const _shown = 4;
 typedef RambleDay = List<Ramble>;
 
 /// [rambles] (soonest first) grouped by balade and by day: two sessions of the same balade on the same day make one
-/// line, « 10h, 10 places » and « 14h, plus que 2 places ».
+/// card, « 10h, 10 places » and « 14h, plus que 2 places ».
 List<RambleDay> rambleDays(List<Ramble> rambles) {
   final days = <RambleDay>[];
   for (final ramble in rambles) {
@@ -39,7 +39,7 @@ List<RambleDay> rambleDays(List<Ramble> rambles) {
 
 String _guideIds(Ramble ramble) => (ramble.guides.map((guide) => guide.id).toList()..sort()).join(',');
 
-/// « Les prochaines balades », from the API: a row per day and balade, with the sessions of the day and their places.
+/// « Les prochaines balades », from the API: a card per day and balade, with the sessions of the day and their places.
 /// « Tout le programme » leads to the catalogue.
 class NextRambles extends StatelessWidget {
   const NextRambles({super.key, required this.upcoming, required this.onRetry});
@@ -61,8 +61,7 @@ class NextRambles extends StatelessWidget {
         ),
         const SizedBox(height: Valeurs.espace16),
         upcoming.when(
-          // The room of four rows
-          loading: () => const PublicLoading(height: 4 * 128),
+          loading: () => const LandscapesLoading(),
           error: (_, _) => ProgrammeFailed(onRetry: onRetry),
           data: (rambles) {
             final days = rambleDays(rambles).take(_shown).toList();
@@ -76,7 +75,7 @@ class NextRambles extends StatelessWidget {
                 ],
               );
             }
-            return ProgrammeList(rows: [for (final day in days) ProgrammeRow(sessions: day)]);
+            return Landscapes(rambles: [for (final day in days) (sessions: day, otherDates: const [])]);
           },
         ),
       ],

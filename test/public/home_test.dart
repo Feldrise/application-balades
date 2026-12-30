@@ -101,7 +101,7 @@ void main() {
           ],
           (api) async {
             for (final guide in ['Vera Lorenzetti', 'Valentin Legendre', 'Val Fortina']) {
-              expect(find.text(guide), findsOneWidget, reason: guide);
+              expect(find.text(guide), findsWidgets, reason: guide);
             }
             expect(
               find.bySemanticsLabel(RegExp(r"^Sa prochaine balade, avec Vera Lorenzetti : Champignons complets, .*complète, liste d'attente")),

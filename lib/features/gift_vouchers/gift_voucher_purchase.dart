@@ -1,6 +1,5 @@
 import 'package:balade/features/gift_vouchers/gift_voucher_coverage.dart';
 import 'package:balade/features/gift_vouchers/gift_vouchers_service.dart';
-import 'package:balade/features/gift_vouchers/widgets/voucher_preview.dart';
 import 'package:balade/features/payments/card_payments.dart';
 import 'package:balade/features/reservations/reservations_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,9 +57,6 @@ abstract class GiftVoucherPurchase with _$GiftVoucherPurchase {
     final euros = int.tryParse(freeAmount.trim());
     return euros == null || euros < giftVoucherMinimumAmount || euros > giftVoucherMaximumAmount ? null : euros;
   }
-
-  /// « Pour Léa, de la part de Alice », as printed on the voucher.
-  String get fromLine => voucherFromLine(beneficiary: beneficiary, buyer: buyerName);
 
   /// The free amount is still the adult tariff of the balade the buyer comes from.
   bool get offersTheBalade => freeAmountChosen && rambleId != null && amount == tariffAmount;

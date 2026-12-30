@@ -15,6 +15,7 @@ class FocusRing extends StatefulWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(Valeurs.coinVignette)),
     this.color = Valeurs.couleurEncre,
     this.gap = 3,
+    this.focused,
   });
 
   final Widget child;
@@ -23,6 +24,9 @@ class FocusRing extends StatefulWidget {
   final BorderRadius borderRadius;
   final Color color;
   final double gap;
+
+  /// Whether to draw the ring, when only one of the controls inside [child] calls for it; null to follow them all.
+  final bool? focused;
 
   /// The width of the ring.
   static const double width = 3;
@@ -52,7 +56,7 @@ class _FocusRingState extends State<FocusRing> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _focused && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final visible = (widget.focused ?? _focused) && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     return Focus(
       // Only listens: the focus stays on the control inside
       canRequestFocus: false,
