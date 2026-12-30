@@ -30,14 +30,17 @@ class ReservationBookedPage extends ConsumerWidget {
     return PublicPage(
       title: title,
       children: [
+        PageTop(
+          child: PublicOpening(
+            onHill: true,
+            words: PageHeading(title: title, lead: 'Un récapitulatif part à ${reservation.contactEmail}. Pensez à regarder vos courriers indésirables.'),
+            scene: const Scene(living: Living.chanterelle, pose: Pose.loupe, height: 270),
+          ),
+        ),
         PublicGrid(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PublicOpening(
-                words: PageHeading(title: title, lead: 'Un récapitulatif part à ${reservation.contactEmail}. Pensez à regarder vos courriers indésirables.'),
-                scene: const Scene(living: Living.chanterelle, pose: Pose.loupe, height: 270),
-              ),
               PublicColumns(
                 asideFirst: true,
                 aside: ReservationTicket(

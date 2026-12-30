@@ -275,7 +275,7 @@ void main() {
     });
   });
 
-  testWidgets('the other dates are in ink, their line alone in green', (tester) async {
+  testWidgets('the other dates are in ink, their line alone in green, and in white on a green card', (tester) async {
     await _onPage(tester, phone, '/balades/7', _sortie, (api) async {
       final style = tester.widget<Text>(find.text('lundi 21 décembre à 10h')).style!;
       expect(style.color, Valeurs.couleurEncre);
@@ -283,8 +283,8 @@ void main() {
     });
     await _onPage(tester, phone, '/balades', _sortie, (api) async {
       final style = tester.widget<Text>(find.text('lundi 21 décembre')).style!;
-      expect(style.color, Valeurs.couleurEncre);
-      expect(style.decorationColor, Valeurs.couleurVert);
+      expect(style.color, Valeurs.couleurSurface);
+      expect(style.decorationColor, Valeurs.couleurSurface);
     });
   });
 }

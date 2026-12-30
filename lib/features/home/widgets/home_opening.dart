@@ -10,6 +10,7 @@ class HomeOpening extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PublicOpening(
+    onHill: true,
     scene: const Scene(living: Living.deer, pose: Pose.dos, height: 340),
     words: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,7 +27,7 @@ class HomeOpening extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             CallToActionButton(label: 'Voir les balades', onPressed: () => context.go('/balades')),
-            UnderlinedLink(label: 'Offrir une balade', onTap: () => context.go('/bon-cadeau')),
+            UnderlinedLink(label: 'Offrir une balade', color: Valeurs.couleurEncre, onTap: () => context.go('/bon-cadeau')),
           ],
         ),
       ],

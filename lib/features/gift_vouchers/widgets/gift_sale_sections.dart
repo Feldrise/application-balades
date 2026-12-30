@@ -123,9 +123,9 @@ class GiftProgramme extends StatelessWidget {
         trailing: UnderlinedLink(label: 'Tout le programme', onTap: () => context.go('/balades')),
       ),
       const SizedBox(height: Valeurs.espace16),
-      ProgrammeList(
-        rows: [
-          for (final ramble in payable.take(3)) ProgrammeRow(sessions: [ramble]),
+      Landscapes(
+        rambles: [
+          for (final ramble in payable.take(3)) (sessions: [ramble], otherDates: const []),
         ],
       ),
     ],

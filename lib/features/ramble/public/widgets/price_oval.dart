@@ -28,7 +28,7 @@ class PriceOval extends StatelessWidget {
         child: Container(
           constraints: BoxConstraints(minWidth: 104 * scale, minHeight: 68 * scale),
           padding: EdgeInsets.symmetric(horizontal: Valeurs.espace16 * scale, vertical: Valeurs.espace8 * scale),
-          decoration: const ShapeDecoration(color: Valeurs.couleurOvale, shape: OvalBorder()),
+          decoration: const ShapeDecoration(color: Valeurs.couleurVert, shape: OvalBorder()),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
