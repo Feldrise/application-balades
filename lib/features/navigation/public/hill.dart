@@ -20,17 +20,22 @@ enum Hill {
 
   /// What is above the hill standing in [box], from [top]. The colour of the hill goes behind it, so that no line shows
   /// between the hill and what follows.
-  Path above(Rect box, {double top = 0}) {
+  Path above(Rect box, {double top = 0}) => _closedAt(top, box);
+
+  /// The hill standing in [box] and its flat colour, down to [bottom]: one that has something behind it.
+  Path below(Rect box, {required double bottom}) => _closedAt(bottom, box);
+
+  Path _closedAt(double end, Rect box) {
     double x(double fraction) => box.left + fraction * box.width;
     double y(double fraction) => box.top + fraction * box.height;
     final path = Path()
-      ..moveTo(box.left, top)
+      ..moveTo(box.left, end)
       ..lineTo(x(_start[0]), y(_start[1]));
     for (final c in [_first, _second]) {
       path.cubicTo(x(c[0]), y(c[1]), x(c[2]), y(c[3]), x(c[4]), y(c[5]));
     }
     return path
-      ..lineTo(box.right, top)
+      ..lineTo(box.right, end)
       ..close();
   }
 }

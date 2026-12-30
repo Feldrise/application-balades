@@ -185,7 +185,13 @@ class _GiftVoucherPurchasePageState extends ConsumerState<GiftVoucherPurchasePag
       children: [
         const SectionHeading(title: 'L\'aperçu du bon'),
         const SizedBox(height: Valeurs.espace12),
-        VoucherPreview(amount: amount ?? defaultSuggestedAmount, faded: amount == null, fromLine: purchase.fromLine, message: purchase.message),
+        VoucherPreview(
+          amount: amount ?? defaultSuggestedAmount,
+          faded: amount == null,
+          beneficiary: purchase.beneficiary,
+          buyer: purchase.buyerName,
+          message: purchase.message,
+        ),
         const SizedBox(height: Valeurs.espace12),
         Text('Le code arrive par email, une fois le bon payé.', style: text.bodySmall),
       ],
