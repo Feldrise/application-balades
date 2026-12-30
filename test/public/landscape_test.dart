@@ -85,6 +85,35 @@ void main() {
     );
   });
 
+  testWidgets('side by side, a place on two lines or missing leaves the guides level', (tester) async {
+    const long = 'Forêt domaniale de Rennes, parking de la maison forestière';
+    await _on(
+      tester,
+      '/balades',
+      const Size(1280, 3000),
+      () => [_ramble(1, 'Lichens', inDays: 20).copyWith(location: 'Concoret'), _ramble(2, 'Mousses', inDays: 21).copyWith(location: long)],
+      () async {
+        expect(tester.getSize(find.text(long)).height, greaterThan(tester.getSize(find.text('Concoret')).height * 1.5));
+        for (final words in ['Vera Lemoine', '8 places']) {
+          final tops = [for (final element in find.text(words).evaluate()) tester.getTopLeft(find.byWidget(element.widget)).dy];
+          expect(tops, hasLength(2), reason: words);
+          expect(tops[0], closeTo(tops[1], 0.01), reason: words);
+        }
+      },
+    );
+    await _on(
+      tester,
+      '/balades',
+      const Size(1280, 3000),
+      () => [_ramble(1, 'Lichens', inDays: 20).copyWith(location: null), _ramble(2, 'Mousses', inDays: 21)],
+      () async {
+        final tops = [for (final element in find.text('Vera Lemoine').evaluate()) tester.getTopLeft(find.byWidget(element.widget)).dy];
+        expect(tops, hasLength(2));
+        expect(tops[0], closeTo(tops[1], 0.01));
+      },
+    );
+  });
+
   testWidgets('the whole card opens the balade, and another date its own page', (tester) async {
     List<Ramble> dates() => [_ramble(1, 'Lichens', inDays: 20), _ramble(2, 'Lichens', inDays: 22)];
     // On the picture, without a word: on the left, above the date

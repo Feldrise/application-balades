@@ -38,10 +38,9 @@ class Landscapes extends StatelessWidget {
       explicitChildNodes: true,
       child: _AlignedGrid(
         columns: _columnsIn(context, constraints.maxWidth),
-        children: [
-          for (final (i, ramble) in rambles.indexed)
-            _Landscape(ramble, look: _Look.at(i), narrow: constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 256),
-        ],
+        count: rambles.length,
+        card: (i, parts) =>
+            _Landscape(rambles[i], parts: parts, look: _Look.at(i), narrow: constraints.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 256),
       ),
     ),
   );
@@ -102,9 +101,10 @@ enum _Look {
 /// « Un Paysage »: the picture of a balade closed by a hill, then when, what, where and with whom, and how much, always
 /// in this order. The whole card opens [sessionToOpen]; for the keyboard and a screen reader, its title does.
 class _Landscape extends StatefulWidget {
-  const _Landscape(this.ramble, {required this.look, required this.narrow});
+  const _Landscape(this.ramble, {required this.parts, required this.look, required this.narrow});
 
   final LandscapeOf ramble;
+  final _PartsLink parts;
   final _Look look;
 
   /// With a large text on a phone, the time goes under the date rather than beside it.
@@ -177,6 +177,7 @@ class _LandscapeState extends State<_Landscape> {
                 child: CustomPaint(
                   painter: _GroundPainter(look.ground),
                   child: _Parts(
+                    link: widget.parts,
                     children: [
                       _Picture(ramble: ramble, look: look),
                       Padding(
@@ -184,15 +185,23 @@ class _LandscapeState extends State<_Landscape> {
                         child: _When(sessions: sessions, style: strong, narrow: widget.narrow),
                       ),
                       Semantics(container: true, link: true, header: true, headingLevel: 3, child: title),
+                      // One part each, empty or not: a place on two lines, or none, leaves the guides level.
                       Padding(
                         padding: _side,
+                        child: place.isEmpty ? null : _Line(LucideIcons.mapPin, place, style: words),
+                      ),
+                      Padding(
+                        padding: _side.copyWith(top: ramble.guides.isEmpty ? 0 : Valeurs.espace4),
+                        child: ramble.guides.isEmpty
+                            ? null
+                            : _Line(LucideIcons.user, guideNames(ramble.guides), semanticsLabel: 'Avec ${guideNames(ramble.guides)}', style: words),
+                      ),
+                      Padding(
+                        padding: _side.copyWith(top: several || otherDates.isNotEmpty ? Valeurs.espace4 : 0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: Valeurs.espace4,
                           children: [
-                            if (place.isNotEmpty) _Line(LucideIcons.mapPin, place, style: words),
-                            if (ramble.guides.isNotEmpty)
-                              _Line(LucideIcons.user, guideNames(ramble.guides), semanticsLabel: 'Avec ${guideNames(ramble.guides)}', style: words),
                             if (several)
                               for (final session in sessions) _Line(LucideIcons.clock, sessionText(session), style: strong),
                             if (otherDates.isNotEmpty)
@@ -519,17 +528,30 @@ String sessionText(Ramble ramble) {
   return [ramble.hourText, ?places].where((part) => part.isNotEmpty).join(', ');
 }
 
-/// Lays the cards out in [columns], the [_Parts] of the cards of a row sharing their heights.
+/// Between the grid and one of its cards: the card gives it to its [_Parts], where the grid finds them.
+class _PartsLink {
+  _RenderParts? parts;
+}
+
+/// Lays the cards out in [columns], the [_Parts] of the cards of a row sharing their heights. Each card gets the link to
+/// give to its parts.
 class _AlignedGrid extends MultiChildRenderObjectWidget {
-  const _AlignedGrid({required this.columns, super.children});
+  _AlignedGrid({required int columns, required int count, required Widget Function(int place, _PartsLink parts) card})
+    : this._(columns, [for (var i = 0; i < count; i++) _PartsLink()], card);
+
+  _AlignedGrid._(this.columns, this._links, Widget Function(int place, _PartsLink parts) card)
+    : super(children: [for (final (i, link) in _links.indexed) card(i, link)]);
 
   final int columns;
+  final List<_PartsLink> _links;
 
   @override
-  _RenderAlignedGrid createRenderObject(BuildContext context) => _RenderAlignedGrid(columns);
+  _RenderAlignedGrid createRenderObject(BuildContext context) => _RenderAlignedGrid(columns, _links);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderAlignedGrid renderObject) => renderObject.columns = columns;
+  void updateRenderObject(BuildContext context, _RenderAlignedGrid renderObject) => renderObject
+    ..columns = columns
+    ..links = _links;
 }
 
 class _PlaceInStack extends ContainerBoxParentData<RenderBox> {}
@@ -552,7 +574,7 @@ abstract class _RenderPlaced extends RenderBox
 }
 
 class _RenderAlignedGrid extends _RenderPlaced {
-  _RenderAlignedGrid(this._columns);
+  _RenderAlignedGrid(this._columns, this.links);
 
   static const _gap = Valeurs.espace24;
 
@@ -563,19 +585,8 @@ class _RenderAlignedGrid extends _RenderPlaced {
     markNeedsLayout();
   }
 
-  static _RenderParts _partsOf(RenderObject card) {
-    _RenderParts? found;
-    void visit(RenderObject object) {
-      if (object is _RenderParts) {
-        found = object;
-      } else {
-        object.visitChildren(visit);
-      }
-    }
-
-    visit(card);
-    return found!;
-  }
+  /// Of the cards, in their order. No layout to ask for: other links come with other cards.
+  List<_PartsLink> links;
 
   @override
   void performLayout() {
@@ -583,8 +594,9 @@ class _RenderAlignedGrid extends _RenderPlaced {
     final cards = getChildrenAsList();
     var y = 0.0;
     for (var start = 0; start < cards.length; start += _columns) {
-      final row = cards.sublist(start, math.min(start + _columns, cards.length));
-      final parts = [for (final card in row) _partsOf(card)];
+      final end = math.min(start + _columns, cards.length);
+      final row = cards.sublist(start, end);
+      final parts = [for (final link in links.sublist(start, end)) link.parts!];
       final wanted = [for (final part in parts) part.heightsIn(width)];
       final shared = [for (var i = 0; i < wanted.first.length; i++) wanted.map((heights) => heights[i]).reduce(math.max)];
       invokeLayoutCallback<BoxConstraints>((_) {
@@ -605,10 +617,15 @@ class _RenderAlignedGrid extends _RenderPlaced {
 
 /// The parts of a card, one under the other, each as high as the [_AlignedGrid] asks.
 class _Parts extends MultiChildRenderObjectWidget {
-  const _Parts({super.children});
+  const _Parts({required this.link, super.children});
+
+  final _PartsLink link;
 
   @override
-  _RenderParts createRenderObject(BuildContext context) => _RenderParts();
+  _RenderParts createRenderObject(BuildContext context) => link.parts = _RenderParts();
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderParts renderObject) => link.parts = renderObject;
 }
 
 class _RenderParts extends _RenderPlaced {
