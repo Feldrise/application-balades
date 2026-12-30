@@ -5,6 +5,7 @@ library;
 export 'call_to_action_button.dart';
 export 'choice_button.dart';
 export 'empty_state.dart';
+export 'hill.dart';
 export 'labelled_field.dart';
 export 'message.dart';
 export 'public_bottom_bar.dart';

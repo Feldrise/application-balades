@@ -107,7 +107,7 @@ void main() {
       testWidgets('touching a day shows its balades only, and « Tout le mois » the whole month again', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(1, inDays: 20), _gayeulles(2, inDays: 23)]), (api) async {
           await _openFilters(tester);
-          await _tap(tester, _day('samedi 19 décembre'));
+          await _tap(tester, _day('samedi 19 décembre, '));
           expect(find.text('Samedi 19 décembre'), findsOneWidget);
           expect(find.text('Sortie champignons'), findsOneWidget);
           expect(find.text('Balade des Gayeulles'), findsNothing);
@@ -186,17 +186,16 @@ void main() {
         });
       });
 
-      testWidgets('a row shows the date, the time, the place, the guide and the starting price, and opens the balade page', (tester) async {
+      testWidgets('a card shows the date, the time, the place, the guide and the starting price, and opens the balade page', (tester) async {
         await _onCatalogue(tester, size, () => FakeApi(rambles: [_champignons(7, inDays: 20)]), (api) async {
-          final row = find.byType(ProgrammeRow);
-          for (final text in ['samedi', '19', 'décembre', '10h, pendant 2h', 'dès 6\u00a0€']) {
+          final row = find.byType(Landscapes);
+          for (final text in ['samedi', '19', 'décembre', '10h', 'dure 2h', 'Vera Lemoine', 'dès 6\u00a0€']) {
             expect(
               find.descendant(of: row, matching: find.text(text)),
               findsOneWidget,
               reason: text,
             );
           }
-          expect(find.descendant(of: row, matching: find.textContaining('avec Vera Lemoine')), findsOneWidget);
           expect(
             find.descendant(of: row, matching: find.byType(PriceOval)),
             findsNothing,
@@ -208,7 +207,7 @@ void main() {
         });
       });
 
-      testWidgets('the dates of one title share a row, « Aussi » opening the first three of them', (tester) async {
+      testWidgets('the dates of one title share a card, « Aussi » opening the first three of them', (tester) async {
         await _onCatalogue(
           tester,
           size,
@@ -329,12 +328,12 @@ void main() {
     });
   }
 
-  testWidgets('on a phone, the list of the programme starts in the upper half of the screen', (tester) async {
+  testWidgets('on a phone, the picture and the date of the first balade show without scrolling, under a scene', (tester) async {
     await loadAppFonts();
     final api = FakeApi(rambles: [balade(1, inDays: 10)]);
     await withFakeApi(api, () async {
       await pumpPublicApp(tester, api: api, location: '/balades', size: phone);
-      expect(tester.getTopLeft(find.byType(ProgrammeList)).dy, lessThan(500));
+      expect(tester.getBottomLeft(find.descendant(of: find.byType(Landscapes), matching: find.text('10h'))).dy, lessThan(phone.height));
       expect(find.byType(Scene), findsOneWidget);
     });
   });

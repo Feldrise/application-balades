@@ -21,11 +21,11 @@ class HomePage extends ConsumerWidget {
     const gap = SizedBox(height: Valeurs.espace48);
     return PublicPage(
       children: [
+        const PageTop(child: HomeOpening()),
         PublicGrid(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HomeOpening(),
               NextRambles(upcoming: upcoming, onRetry: () => ref.invalidate(upcomingRamblesProvider(null))),
               gap,
               const _GoodToKnow(),

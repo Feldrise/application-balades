@@ -64,6 +64,8 @@ flutter:
     - assets/fonts/LICENSE-Lucide.txt
   # Zilla Slab and Lato are embedded, subsetted to Latin (SIL Open Font License, see assets/fonts/OFL-*.txt), so the first
   # frame already uses them: no font swap. Lucide is whole here: the build keeps only the icons of lib/themes/lucide_icons.dart.
+  # Zilla Slab has one change of ours: its lining figures also work for a number alone, as the large day of a card (GSUB,
+  # the features of the script latn given to DFLT).
   fonts:
     - family: Lato
       fonts:

@@ -16,7 +16,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 /// The catalogue `/balades`: the programme of the month in a calendar, filtered by zone (by the API), guide and
-/// words, then a row per balade, the dates of one title grouped on its row.
+/// words, then a card per balade, the dates of one title grouped on it.
 class PublicRamblesPage extends ConsumerStatefulWidget {
   const PublicRamblesPage({super.key});
 
@@ -93,7 +93,7 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
     final distinctGuides = {for (final guide in guides) guide.id: guide}.values.toList();
 
     final next = DateTime(month.year, month.month + 1);
-    final nextCount = _rowCount([
+    final nextCount = _cardCount([
       for (final ramble in inScope)
         if (ramble.localDate!.year == next.year && ramble.localDate!.month == next.month) ramble,
     ]);
@@ -106,8 +106,9 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
     return PublicPage(
       title: 'Le programme des balades',
       children: [
-        PublicGrid(
+        PageTop(
           child: PublicOpening(
+            onHill: true,
             words: const PageHeading(
               title: 'Le programme des balades',
               lead: 'Petits groupes de 8 à 10 personnes, dès 6 ans, avec un guide naturaliste. Choisissez une date, on s\'occupe du reste.',
@@ -158,8 +159,8 @@ class _PublicRamblesPageState extends ConsumerState<PublicRamblesPage> {
   }
 }
 
-/// The number of rows [rambles] make: one per title.
-int _rowCount(Iterable<Ramble> rambles) => rambles.map((ramble) => ramble.title).toSet().length;
+/// The number of cards [rambles] make: one per title.
+int _cardCount(Iterable<Ramble> rambles) => rambles.map((ramble) => ramble.title).toSet().length;
 
 /// Lower case, without accents, for the search.
 String _folded(String text) {
@@ -184,7 +185,7 @@ String _folded(String text) {
   return text.toLowerCase().split('').map((char) => accents[char] ?? char).join();
 }
 
-/// The balades of the month or of the day chosen: a row per title, its other dates in « Aussi ».
+/// The balades of the month or of the day chosen: a card per title, its other dates in « Aussi ».
 class _RamblesList extends StatelessWidget {
   const _RamblesList({
     required this.headingKey,
@@ -202,7 +203,7 @@ class _RamblesList extends StatelessWidget {
   final Key headingKey;
   final AsyncValue<List<Ramble>> upcoming;
 
-  /// Every balade to come in the zone, where the other dates of a row are found.
+  /// Every balade to come in the zone, where the other dates of a card are found.
   final List<Ramble> rambles;
   final List<Ramble> shown;
   final String heading;
@@ -254,15 +255,14 @@ class _RamblesList extends StatelessWidget {
         ),
         const SizedBox(height: Valeurs.espace12),
         if (upcoming.isLoading)
-          // The room of four rows
-          const PublicLoading(height: 4 * 128)
+          const LandscapesLoading()
         else if (nothing)
           _NothingFound(onClearFilters: onClearFilters, nextMonthLink: nextLink)
         else ...[
-          ProgrammeList(
-            rows: [
+          Landscapes(
+            rambles: [
               for (final card in cards)
-                ProgrammeRow(
+                (
                   sessions: [card],
                   otherDates: [
                     for (final date in datesOf(card, rambles))
