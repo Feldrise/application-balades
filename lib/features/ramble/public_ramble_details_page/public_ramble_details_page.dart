@@ -96,8 +96,8 @@ class _Head extends StatelessWidget {
   }
 }
 
-/// The character standing on the hill, who looks through a magnifying glass at the photo on the left: only when there
-/// is a photo to look at, and the balade can still be booked.
+/// The character standing on the hill, only when the balade can still be booked: looking through a magnifying glass at
+/// the photo on the left; without a photo, pointing at the title.
 class _Onlooker extends StatelessWidget {
   const _Onlooker({required this.ramble});
 
@@ -105,10 +105,8 @@ class _Onlooker extends StatelessWidget {
 
   static const height = 124.0;
 
-  static bool shows(Ramble ramble) => ramble.coverUrl != null && canReserve(ramble);
-
   @override
-  Widget build(BuildContext context) => const Center(child: Character(Pose.loupe, height: height, flipped: true));
+  Widget build(BuildContext context) => Center(child: Character(ramble.coverUrl == null ? Pose.dos : Pose.loupe, height: height, flipped: true));
 }
 
 /// The photo of the balade; without one, no room is kept for it.
@@ -178,8 +176,8 @@ class _PhonePageState extends State<_PhonePage> {
               children: [
                 const SizedBox(height: Valeurs.espace12),
                 _Head(ramble: ramble),
-                SizedBox(height: _Onlooker.shows(ramble) ? Valeurs.espace24 : PageTop.clearance(context)),
-                if (_Onlooker.shows(ramble)) _Onlooker(ramble: ramble),
+                SizedBox(height: canReserve(ramble) ? Valeurs.espace24 : PageTop.clearance(context)),
+                if (canReserve(ramble)) _Onlooker(ramble: ramble),
               ],
             ),
           ),
@@ -275,7 +273,7 @@ class _WidePageState extends State<_WidePage> {
               const SizedBox(width: Valeurs.espace48),
               SizedBox(
                 width: PublicColumns.asideWidth,
-                child: _Onlooker.shows(ramble) ? _Onlooker(ramble: ramble) : null,
+                child: canReserve(ramble) ? _Onlooker(ramble: ramble) : null,
               ),
             ],
           ),
