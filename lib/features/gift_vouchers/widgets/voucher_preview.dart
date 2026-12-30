@@ -167,7 +167,7 @@ class _Voucher extends StatelessWidget {
               foregroundPainter: _Perforation(width: (0.4 * unit).clamp(2, 3)),
               child: Container(
                 width: _stub * unit,
-                color: Valeurs.couleurTicket,
+                color: Valeurs.couleurVanille,
                 padding: EdgeInsets.all(3 * unit),
                 child: Opacity(
                   opacity: preview.faded ? 0.35 : 1,

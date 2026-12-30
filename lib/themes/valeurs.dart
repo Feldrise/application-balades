@@ -1,45 +1,39 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // Généré par le design system de Balade EcoLogique : ne pas modifier à la main.
 // Pour changer une valeur : valeurs/balade.tokens.json dans github.com/Feldrise/design-balades, puis « pnpm generer » et « pnpm copier ».
-// Commit d’origine : 9e665c7.
+// Commit d’origine : 5687512.
 
 import 'dart:ui' show Color;
 
 /// Les valeurs du design system. Un nom vaut partout : `Valeurs.couleurVert` est `--couleur-vert` en CSS et
 /// `valeurs.CouleurVert` en Go.
 abstract final class Valeurs {
-  /// Vert. La couleur de la maison : titres des affiches, liens, icônes, pied de page, menu de l'espace guide.
-  static const couleurVert = Color(0xFF0B6D14);
+  /// Menthe. Les grands aplats : un haut de page, une affiche, un Paysage. Seule l'encre s'y écrit.
+  static const couleurMenthe = Color(0xFF5BBA84);
 
-  /// Encre. Le texte, la date, le lieu et le prix, le contour du bouton jaune.
-  static const couleurEncre = Color(0xFF1C2A1E);
+  /// Vanille. La seconde couleur : le Ticket et sa souche, un Paysage, un fond d'affiche. En texte, seulement sur le vert.
+  static const couleurVanille = Color(0xFFF7DFA8);
+
+  /// Vert. Les titres et les liens sur un fond clair, le pied de page, le menu de l'espace guide, l'ovale du prix, un Paysage.
+  static const couleurVert = Color(0xFF0E4B33);
+
+  /// Encre. Le texte, la date, le lieu et le prix, le contour du bouton jaune. Le seul texte courant permis sur la menthe.
+  static const couleurEncre = Color(0xFF0A1F14);
 
   /// Texte second. Une aide, une légende, une mention, le contour d'un champ.
   static const couleurTexteSecond = Color(0xFF4C5A4F);
 
-  /// Jaune, « à vous ». Ce qui attend un geste de la personne : réserver, offrir, payer, confirmer. Toujours cerné d'encre sur un bouton.
+  /// Jaune, « à vous ». Ce qui attend un geste de la personne : réserver, offrir, payer, confirmer. Toujours cerné d'encre : sans son contour, il se perd sur la menthe et sur la vanille.
   static const couleurJaune = Color(0xFFFFCB00);
 
-  /// Ovale du prix, en aplat. Le fond de l'ovale du prix, et rien d'autre.
-  static const couleurOvale = Color(0xFF0C7D16);
-
-  /// Ticket. Le fond du Ticket et de sa souche.
-  static const couleurTicket = Color(0xFFFFF3C4);
-
   /// Fond de page. Le fond des pages de Se repérer, sous les blocs blancs.
-  static const couleurFond = Color(0xFFEFF4EC);
+  static const couleurFond = Color(0xFFEDF6F0);
 
-  /// Surface. Les blocs posés sur le fond, le fond d'une affiche, le texte sur le vert.
+  /// Surface. Les blocs posés sur le fond, l'étiquette du logo, le texte sur le vert.
   static const couleurSurface = Color(0xFFFFFFFF);
 
   /// Filet. Le trait fin entre les rangées d'une liste ou d'une table, seulement.
-  static const couleurFilet = Color(0xFFD9E2D7);
-
-  /// Rose, petites surfaces. Une petite surface pour une vraie comparaison ou une curiosité.
-  static const couleurRose = Color(0xFFFFBAB6);
-
-  /// Bleu, petites surfaces. Une petite surface pour une vraie comparaison ou une curiosité.
-  static const couleurBleu = Color(0xFF37DBFF);
+  static const couleurFilet = Color(0xFFD3E3D8);
 
   /// Erreur, complet. Le texte d'une erreur, « Complet », « Annulée ». Toujours avec le mot.
   static const couleurErreur = Color(0xFFB3000C);
